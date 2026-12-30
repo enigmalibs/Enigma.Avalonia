@@ -1,6 +1,6 @@
 # CODE-REVIEW-FCB8 — [Medium] `CollectionViewSource` depends on the order its members are set
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-fcb8-source-order`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -24,11 +24,11 @@ A `Filter` handler attached after `Source` is ignored in silence. A description 
 
 ## 3. Acceptance criteria
 
-- [ ] One edit gives one refresh, whatever the order.
-- [ ] Removed and cleared descriptions no longer refresh the view.
-- [ ] A filter attached after `Source` applies at once.
-- [ ] Guide and showcase drop the ordering rules.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] One edit gives one refresh, whatever the order.
+- [x] Removed and cleared descriptions no longer refresh the view.
+- [x] A filter attached after `Source` applies at once.
+- [x] Guide and showcase drop the ordering rules.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

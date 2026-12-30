@@ -64,7 +64,8 @@ Knowing what does and does not trigger a rebuild is most of the subsystem:
 | A description added to or removed from `SortDescriptions` / `GroupDescriptions` | No refresh | Refreshes |
 | `SortDescription.PropertyName` or `.Direction` changed | No refresh | Refreshes |
 | `PropertyGroupDescription.PropertyName` or `.ValueConverter` changed | No refresh | Refreshes |
-| `Filter` assigned, or the state a filter reads changed | No refresh | No refresh |
+| `Filter` assigned; a handler added to or removed from the wrapper's `Filter` | No refresh | Refreshes |
+| The state a filter reads changed | No refresh | No refresh |
 | A property of an item changed | No refresh | No refresh |
 
 Everywhere the table says "no refresh", the fix is a `Refresh()` call. A source that does not
@@ -263,7 +264,7 @@ public partial class PeopleView : UserControl
 ### Driving the view from a ViewModel
 
 The same wrapper works entirely from code, which is what you want when the filter reads ViewModel
-state. The two ordering rules in the constructor are the only sharp edges in the type. A view binds
+state. The members can be set in any order. A view binds
 to it with `ItemsSource="{Binding PeopleView.View}"`, `Text="{Binding PeopleView.View.Count}"`, and
 `{Binding PeopleView.View.Groups}` for the grouped shape.
 
@@ -290,13 +291,9 @@ public class PeopleViewModel : ObservableObject
 
         PeopleView = new CollectionViewSource();
 
-        // Before Source: the Filter event is read once, while Source is being assigned.
         PeopleView.Filter += OnFilter;
-        PeopleView.Source = People;
-
-        // After Source: a description already in the list when Source is assigned gets its change
-        // handler attached twice, and every later edit to it then refreshes the view twice.
         PeopleView.SortDescriptions.Add(_sort);
+        PeopleView.Source = People;
     }
 
     public ObservableCollection<Person> People { get; } = [];
@@ -356,6 +353,4 @@ public class PeopleViewModel : ObservableObject
 - Assigning `CollectionViewSource.Source` a second time builds a brand new `CollectionView` and
   detaches the old one from its source. Anything holding the previous `View` is stale, so re-read
   `View` rather than caching it. Assigning `null` leaves `View` as `null`.
-- A `Filter` handler attached to a `CollectionViewSource` *after* `Source` was assigned is never
-  consulted, and nothing is raised to tell you. Subscribe first.
 - Sorting is not stable: add a tie-breaking `SortDescription` when the order of equal keys matters.
