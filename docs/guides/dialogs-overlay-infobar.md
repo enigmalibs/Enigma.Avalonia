@@ -48,7 +48,8 @@ nothing to close. The timed `IInfoBarService.ShowAsync(TimeSpan, …)` throws
 `ArgumentOutOfRangeException` with `ParamName` `"displayDuration"` for a zero, negative or longer than
 `int.MaxValue` ms duration — before it touches the host. `IOverlayService.ShowAsync(null!)` throws `ArgumentNullException` with `ParamName`
 `"control"`, but only once a host exists: the host check runs first. Calling `RegisterHost` twice
-replaces the host rather than stacking one on another.
+replaces the host rather than stacking one on another, and calling it with `null` throws
+`ArgumentNullException`.
 
 ## Key types
 

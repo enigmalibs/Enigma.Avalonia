@@ -1,6 +1,6 @@
 # CODE-REVIEW-F313 — [Low] Registering a null host is accepted and reported later, wrongly
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-f313-null-host`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -25,9 +25,9 @@ A null host passes start-up, and the first dialog fails with "has not been regis
 
 ## 3. Acceptance criteria
 
-- [ ] The five methods throw `ArgumentNullException`.
-- [ ] The interfaces document it.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] The five methods throw `ArgumentNullException`.
+- [x] The interfaces document it.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

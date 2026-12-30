@@ -15,6 +15,7 @@ public interface IContentDialogService
     /// This must be called once during application initialization before showing any dialogs.
     /// </summary>
     /// <param name="dialog">The ContentDialog control to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="dialog"/> is <see langword="null"/>.</exception>
     void RegisterHost(ContentDialog dialog);
 
     /// <summary>

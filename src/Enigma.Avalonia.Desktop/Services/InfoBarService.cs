@@ -20,8 +20,11 @@ public class InfoBarService : IInfoBarService
     /// This must be called once during application initialization before showing any info bars.
     /// </summary>
     /// <param name="infoBar">The InfoBar to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="infoBar"/> is <see langword="null"/>.</exception>
     public void RegisterHost(InfoBar infoBar)
     {
+        ArgumentNullException.ThrowIfNull(infoBar);
+
         _host = infoBar;
     }
 

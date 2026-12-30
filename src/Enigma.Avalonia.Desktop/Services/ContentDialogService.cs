@@ -31,8 +31,11 @@ public class ContentDialogService : IContentDialogService
     /// This must be called once during application initialization before showing any dialogs.
     /// </summary>
     /// <param name="dialog">The ContentDialog control to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="dialog"/> is <see langword="null"/>.</exception>
     public void RegisterHost(ContentDialog dialog)
     {
+        ArgumentNullException.ThrowIfNull(dialog);
+
         // A dialog left open on the previous host may never close: it must not hold back the new one.
         if (!ReferenceEquals(dialog, _host))
             _lastDialog = Task.CompletedTask;

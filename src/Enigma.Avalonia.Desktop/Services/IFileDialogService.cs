@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Platform.Storage;
@@ -20,6 +21,7 @@ public interface IFileDialogService
     /// This must be called once during application initialization before showing any dialogs.
     /// </summary>
     /// <param name="storageProvider">The storage provider to register.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="storageProvider"/> is <see langword="null"/>.</exception>
     void SetStorageProvider(IStorageProvider storageProvider);
 
     /// <summary>

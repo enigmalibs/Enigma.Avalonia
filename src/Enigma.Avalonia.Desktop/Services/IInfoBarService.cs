@@ -15,6 +15,7 @@ public interface IInfoBarService
     /// This must be called once during application initialization before showing any info bars.
     /// </summary>
     /// <param name="infoBar">The InfoBar to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="infoBar"/> is <see langword="null"/>.</exception>
     void RegisterHost(InfoBar infoBar);
 
     /// <summary>
