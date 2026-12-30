@@ -36,6 +36,12 @@ public class ContentDialog : ContentControl
     /// <summary>How <see cref="_previousFocus"/> had been focused, so that a visible focus comes back visible.</summary>
     private NavigationMethod _previousFocusMethod;
 
+    /// <summary>What <see cref="ShowAsync"/> awaits, or <see langword="null"/> when nobody awaits the dialog.</summary>
+    private TaskCompletionSource<DialogResult>? _answer;
+
+    /// <summary>Whether <see cref="CloseDialog"/> is the one closing the dialog.</summary>
+    private bool _isAnswering;
+
     /// <summary>Defines the <see cref="Title"/> property.</summary>
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<ContentDialog, string?>(nameof(Title));
@@ -305,7 +311,11 @@ public class ContentDialog : ContentControl
         set => SetValue(DialogMaxHeightProperty, value);
     }
 
-    /// <summary>Raised when the dialog is closed, with the <see cref="DialogResult"/> indicating which button was pressed.</summary>
+    /// <summary>
+    /// Raised once each time the dialog closes, with the <see cref="DialogResult"/> indicating which button was
+    /// pressed. Setting <see cref="IsOpen"/> to <see langword="false"/> reports <see cref="DialogResult.None"/>,
+    /// once the property change has been processed.
+    /// </summary>
     public event EventHandler<DialogResult>? Closed;
 
     /// <summary>
@@ -333,7 +343,10 @@ public class ContentDialog : ContentControl
         if (_closeButton is not null) _closeButton.Click += OnCloseButtonClick;
     }
 
-    /// <summary>Moves the focus into the dialog when it opens, and back when it closes.</summary>
+    /// <summary>
+    /// Moves the focus into the dialog when it opens, and back when it closes. Reports a closing that came
+    /// from <see cref="IsOpen"/> itself.
+    /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -345,7 +358,19 @@ public class ContentDialog : ContentControl
         if (change.GetNewValue<bool>())
             OnOpened();
         else
+        {
             OnClosing();
+
+            if (!_isAnswering)
+            {
+                DialogResult = DialogResult.None;
+                var answer = TakeAnswer();
+
+                // Later: code that awaits the dialog may open the next one, and IsOpen must not change again
+                // while this change is still being delivered.
+                Dispatcher.UIThread.Post(() => ReportClosed(DialogResult.None, answer));
+            }
+        }
     }
 
     /// <summary>Focuses the main button of a dialog that was already open when it was added to a window.</summary>
@@ -475,53 +500,66 @@ public class ContentDialog : ContentControl
         CloseDialog(DialogResult.Close);
     }
 
-    /// <summary>Sets <see cref="DialogResult"/>, closes the dialog, and raises the <see cref="Closed"/> event.</summary>
+    /// <summary>
+    /// Sets <see cref="DialogResult"/>, closes the dialog, and reports the result. Does nothing when the
+    /// dialog is closed already, as after a button command that closed it.
+    /// </summary>
     /// <param name="result">The result to report.</param>
     private void CloseDialog(DialogResult result)
     {
-        DialogResult = result;
-        IsOpen = false;
+        if (!IsOpen)
+            return;
+
+        _isAnswering = true;
+        try
+        {
+            DialogResult = result;
+            IsOpen = false;
+        }
+        finally
+        {
+            _isAnswering = false;
+        }
+
+        ReportClosed(result, TakeAnswer());
+    }
+
+    /// <summary>Takes what <see cref="ShowAsync"/> awaits, so that a dialog opened from now on gets its own.</summary>
+    /// <returns>The pending answer, or <see langword="null"/>.</returns>
+    private TaskCompletionSource<DialogResult>? TakeAnswer()
+    {
+        var answer = _answer;
+        _answer = null;
+        return answer;
+    }
+
+    /// <summary>Raises <see cref="Closed"/>, then completes the task of <see cref="ShowAsync"/>.</summary>
+    /// <param name="result">The result to report.</param>
+    /// <param name="answer">The pending answer, or <see langword="null"/>.</param>
+    private void ReportClosed(DialogResult result, TaskCompletionSource<DialogResult>? answer)
+    {
         Closed?.Invoke(this, result);
+        answer?.SetResult(result);
     }
 
     /// <summary>Closes the dialog immediately, setting <see cref="DialogResult"/> to <see cref="DialogResult.None"/>.</summary>
-    /// <returns>A task that completes when the dialog has closed.</returns>
+    /// <returns>A completed task: the dialog has closed when the method returns.</returns>
     public Task HideAsync()
     {
-        if (!IsOpen)
-            return Task.CompletedTask;
-
-        var tcs = new TaskCompletionSource();
-        EventHandler<DialogResult>? handler = null;
-
-        handler = (s, result) =>
-        {
-            Closed -= handler;
-            tcs.SetResult();
-        };
-
-        Closed += handler;
         CloseDialog(DialogResult.None);
-
-        return tcs.Task;
+        return Task.CompletedTask;
     }
 
-    /// <summary>Opens the dialog and returns a task that resolves to the <see cref="DialogResult"/> when it closes.</summary>
+    /// <summary>
+    /// Opens the dialog and returns a task that resolves to the <see cref="DialogResult"/> when it closes,
+    /// whatever closes it.
+    /// </summary>
     /// <returns>A task that completes with the <see cref="DialogResult"/> when the dialog is dismissed.</returns>
     public Task<DialogResult> ShowAsync()
     {
-        var tcs = new TaskCompletionSource<DialogResult>();
-        EventHandler<DialogResult>? handler = null;
-
-        handler = (s, result) =>
-        {
-            Closed -= handler;
-            tcs.SetResult(result);
-        };
-
-        Closed += handler;
+        _answer ??= new TaskCompletionSource<DialogResult>();
+        var answer = _answer.Task;
         IsOpen = true;
-
-        return tcs.Task;
+        return answer;
     }
 }

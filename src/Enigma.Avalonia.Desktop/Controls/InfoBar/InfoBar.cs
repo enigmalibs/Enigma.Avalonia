@@ -21,6 +21,12 @@ public class InfoBar : ContentControl
     /// <summary>The pending auto-close countdown, disposed to cancel it; <see langword="null"/> when none runs.</summary>
     private IDisposable? _displayCountdown;
 
+    /// <summary>What <see cref="ShowAsync"/> awaits, or <see langword="null"/> when nobody awaits the info bar.</summary>
+    private TaskCompletionSource? _dismissal;
+
+    /// <summary>Whether <see cref="Close"/> is the one closing the info bar.</summary>
+    private bool _isClosing;
+
     /// <summary>Defines the <see cref="Title"/> property.</summary>
     public static readonly StyledProperty<string?> TitleProperty =
         AvaloniaProperty.Register<InfoBar, string?>(nameof(Title));
@@ -88,8 +94,9 @@ public class InfoBar : ContentControl
     }
 
     /// <summary>
-    /// Raised when the info bar is dismissed via its close button or <see cref="Close"/>, or closes itself
-    /// once its <see cref="DisplayDuration"/> has elapsed.
+    /// Raised once each time the info bar closes: by its close button, by <see cref="Close"/>, once its
+    /// <see cref="DisplayDuration"/> has elapsed, or because <see cref="IsOpen"/> was set to
+    /// <see langword="false"/>, in which case it is raised once the property change has been processed.
     /// </summary>
     public event EventHandler? Closed;
 
@@ -103,7 +110,10 @@ public class InfoBar : ContentControl
     internal static bool IsValidDisplayDuration(TimeSpan? value) =>
         value is not { } duration || (duration > TimeSpan.Zero && duration.TotalMilliseconds <= int.MaxValue);
 
-    /// <summary>Restarts or stops the auto-close countdown when <see cref="IsOpen"/> or <see cref="DisplayDuration"/> changes.</summary>
+    /// <summary>
+    /// Restarts or stops the auto-close countdown when <see cref="IsOpen"/> or <see cref="DisplayDuration"/>
+    /// changes. Reports a closing that came from <see cref="IsOpen"/> itself.
+    /// </summary>
     /// <param name="change">The property change data.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -111,6 +121,15 @@ public class InfoBar : ContentControl
 
         if (change.Property == IsOpenProperty || change.Property == DisplayDurationProperty)
             RestartDisplayCountdown();
+
+        if (change.Property == IsOpenProperty && !change.GetNewValue<bool>() && !_isClosing)
+        {
+            var dismissal = TakeDismissal();
+
+            // Later: code that awaits the info bar may open it again, and IsOpen must not change again while
+            // this change is still being delivered.
+            Dispatcher.UIThread.Post(() => ReportClosed(dismissal));
+        }
     }
 
     /// <summary>Finds <c>PART_CloseButton</c> and wires the click handler.</summary>
@@ -130,11 +149,26 @@ public class InfoBar : ContentControl
         Close();
     }
 
-    /// <summary>Hides the info bar and raises the <see cref="Closed"/> event.</summary>
+    /// <summary>
+    /// Hides the info bar and raises the <see cref="Closed"/> event. Does nothing when the info bar is closed
+    /// already.
+    /// </summary>
     public void Close()
     {
-        IsOpen = false;
-        Closed?.Invoke(this, EventArgs.Empty);
+        if (!IsOpen)
+            return;
+
+        _isClosing = true;
+        try
+        {
+            IsOpen = false;
+        }
+        finally
+        {
+            _isClosing = false;
+        }
+
+        ReportClosed(TakeDismissal());
     }
 
     /// <summary>Closes the info bar and returns a completed task.</summary>
@@ -145,27 +179,38 @@ public class InfoBar : ContentControl
         return Task.CompletedTask;
     }
 
-    /// <summary>Makes the info bar visible and returns a task that completes when it is dismissed.</summary>
+    /// <summary>
+    /// Makes the info bar visible and returns a task that completes when it closes, whatever closes it.
+    /// </summary>
     /// <returns>A task that completes when the info bar is closed.</returns>
     public Task ShowAsync()
     {
-        var tcs = new TaskCompletionSource();
-        EventHandler? handler = null;
-
-        handler = (s, e) =>
-        {
-            Closed -= handler;
-            tcs.SetResult();
-        };
-
-        Closed += handler;
+        _dismissal ??= new TaskCompletionSource();
+        Task dismissal = _dismissal.Task;
 
         if (IsOpen)
             RestartDisplayCountdown(); // Already open: the new message gets its full duration.
         else
             IsOpen = true;             // Opening starts the countdown through OnPropertyChanged.
 
-        return tcs.Task;
+        return dismissal;
+    }
+
+    /// <summary>Takes what <see cref="ShowAsync"/> awaits, so that a message shown from now on gets its own.</summary>
+    /// <returns>The pending dismissal, or <see langword="null"/>.</returns>
+    private TaskCompletionSource? TakeDismissal()
+    {
+        var dismissal = _dismissal;
+        _dismissal = null;
+        return dismissal;
+    }
+
+    /// <summary>Raises <see cref="Closed"/>, then completes the task of <see cref="ShowAsync"/>.</summary>
+    /// <param name="dismissal">The pending dismissal, or <see langword="null"/>.</param>
+    private void ReportClosed(TaskCompletionSource? dismissal)
+    {
+        Closed?.Invoke(this, EventArgs.Empty);
+        dismissal?.SetResult();
     }
 
     /// <summary>

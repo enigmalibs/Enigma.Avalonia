@@ -1,6 +1,6 @@
 # CODE-REVIEW-EF9F — [High] Closing a dialog or info bar through `IsOpen` leaves its `ShowAsync` pending for ever
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-ef9f-isopen-close`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -22,10 +22,10 @@ Raise `Closed` when `IsOpen` goes from `true` to `false`, whatever changed it; r
 
 ## 3. Acceptance criteria
 
-- [ ] `IsOpen = false` completes `ShowAsync` on both controls, with `None` for the dialog.
-- [ ] `Closed` is raised once per closing.
-- [ ] A result from an earlier dialog is never reported again.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] `IsOpen = false` completes `ShowAsync` on both controls, with `None` for the dialog.
+- [x] `Closed` is raised once per closing.
+- [x] A result from an earlier dialog is never reported again.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

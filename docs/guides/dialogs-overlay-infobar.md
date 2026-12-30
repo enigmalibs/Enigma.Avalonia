@@ -79,7 +79,7 @@ replaces the host rather than stacking one on another.
 | `DefaultButton` | `DefaultButton.None` | The main button, focused when the dialog opens. With `None`, or when that button is hidden or disabled: the first usable one of primary, secondary and close. |
 | `FocusMainButton` | `true` | Whether the main button gets the focus when the dialog opens. |
 | `DialogResult` | `DialogResult.None` | Set to the closing button just before `Closed` fires. |
-| `IsOpen` | `false` | Drives visibility; `ShowAsync` sets it. |
+| `IsOpen` | `false` | Drives visibility; `ShowAsync` sets it. Setting it to `false` closes the dialog with `DialogResult.None`. |
 | `OverlayBrush` | `#4D000000` | The scrim behind the card. Clicking it closes with `DialogResult.None`. |
 | `Background` | `EnigmaSurfaceHighBrush` | The card's fill. `Classes="secondary"` switches it to the darker `EnigmaDialogSecondaryBackgroundBrush` — the window-background tone — for content laid out for the window's own background. |
 | `DialogWidth`, `DialogHeight` | `double.NaN` | Explicit card size; `NaN` auto-sizes within the bounds below. |
@@ -101,11 +101,11 @@ page-local host that nothing registers:
 |---------|--------|-----------|
 | `ContentDialog` | `Task<DialogResult> ShowAsync()` | Sets `IsOpen`; completes when the dialog closes. |
 | | `Task HideAsync()` | Closes with `DialogResult.None`; already completed if the dialog was not open. |
-| | `event EventHandler<DialogResult>? Closed` | Raised after `DialogResult` and `IsOpen` are updated. |
+| | `event EventHandler<DialogResult>? Closed` | Raised once per closing, after `DialogResult` and `IsOpen` are updated. |
 | `InfoBar` | `Task ShowAsync()` | Sets `IsOpen`; completes when the bar is dismissed or closes itself. On a bar that is already open it restarts the `DisplayDuration` countdown. |
-| | `void Close()` | Clears `IsOpen` and raises `Closed`. |
+| | `void Close()` | Clears `IsOpen` and raises `Closed`; does nothing on a closed bar. |
 | | `Task CloseAsync()` | Calls `Close()` and returns an already-completed task. |
-| | `event EventHandler? Closed` | Raised by the close button, by `Close()`, and when `DisplayDuration` elapses. |
+| | `event EventHandler? Closed` | Raised once per closing: by the close button, by `Close()`, when `DisplayDuration` elapses, or when `IsOpen` is set to `false`. |
 | `Overlay` | — | No methods at all: assign `Content`, then set `IsOpen`. That is exactly what `OverlayService` does. |
 
 ## Usage
