@@ -1,6 +1,6 @@
 # FEATURE-782D — .NET 10 only, fewer dependencies
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branches:** `feature/feature-782d-phase01-drop-net8`, `feature/feature-782d-phase02-drop-enigma-core`, `feature/feature-782d-phase03-nuget-refresh`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -53,7 +53,7 @@ refreshing.
 
 ## 5. PHASE03 — NuGet package refresh
 
-**Status:** TODO
+**Status:** DONE
 
 | Package | From | To |
 |---|---|---|
@@ -65,9 +65,9 @@ refreshing.
 | `xunit.v3` | 3.2.2 | held: Avalonia's headless package excludes 4.x |
 
 **Acceptance**
-- [ ] The three showcase bumps build with 0 warnings and the showcase starts.
-- [ ] The suite passes on the held 12.1.4 and, in a throwaway copy, on 12.2.2.
-- [ ] `Directory.Packages.props` says why each held package is held.
+- [x] The three showcase bumps build with 0 warnings and the showcase starts.
+- [x] The suite passes on the held 12.1.4 and, in a throwaway copy, on 12.2.2.
+- [x] `Directory.Packages.props` says why each held package is held.
 
 ## 6. Out of scope
 

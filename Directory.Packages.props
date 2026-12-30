@@ -10,8 +10,12 @@
 
   <!-- Avalonia ecosystem — version-coupled: ALWAYS bumped together, never one package at a time.
        Mixing versions within the set breaks the build, so the whole group moves as a unit.
-       12.1.4 is the current stable release and satisfies Enigma.Icons.Avalonia 1.0.0's published
-       floor of Avalonia 12.1.0.
+       "Avalonia" and "Avalonia.Themes.Fluent" ship: their version is the MINIMUM an app needs to
+       install our packages. An app on a newer version is unaffected by it; an app pinned to an older
+       one fails to restore (NU1605). So the set stays at 12.1.4 although 12.2.2 is out (checked on
+       2026-12-30: no known vulnerability, and the tests pass on both). Raise it only when a library
+       needs a newer API, or when the minimum has a known vulnerability, and say so in
+       RELEASENOTES.md.
        AvaloniaUI.DiagnosticsSupport is versioned independently of Avalonia but belongs to the same
        coupled set. There is NO Avalonia.Diagnostics package for Avalonia 12 — never reintroduce
        that id. -->
@@ -32,18 +36,21 @@
 
   <!-- Showcase only (samples/Enigma.Avalonia.Desktop.Showcase) — the sample app is not packable, so
        nothing here reaches a consumer of the control library.
-       LiveChartsCore is pinned to the exact prerelease the Charts page is written against; bumping
-       it is a deliberate decision, not a routine refresh. -->
+       Microsoft.Extensions.Hosting stays on 10.x, the version of .NET the app targets; 11.x is not
+       an LTS release. -->
   <ItemGroup>
-    <PackageVersion Include="Enigma.Icons.Avalonia" Version="1.0.0" />
-    <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.1.0-dev-365" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
+    <PackageVersion Include="Enigma.Icons.Avalonia" Version="1.1.1" />
+    <PackageVersion Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
   <!-- Tests — MTP-native. The runner comes from global.json; there is deliberately no
        Microsoft.NET.Test.Sdk and no xunit.runner.visualstudio (VSTest-era boilerplate that breaks
        the Microsoft Testing Platform). Avalonia.Headless.XUnit is xUnit v3-native and lives in the
-       coupled Avalonia group above. -->
+       coupled Avalonia group above.
+       xunit.v3 stays on 3.x although 4.x is out: Avalonia.Headless.XUnit requires
+       xunit.v3.extensibility.core [3.2.2, 4.0.0), still so in its newest version, 12.2.2 (checked on
+       2026-12-30). -->
   <ItemGroup>
     <PackageVersion Include="xunit.v3" Version="3.2.2" />
   </ItemGroup>
