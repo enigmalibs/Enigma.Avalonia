@@ -17,7 +17,7 @@ public interface INavigationService
     Control? CurrentPage { get; }
 
     /// <summary>
-    /// Navigates to the specified page Control.
+    /// Navigates to the specified page Control. Does nothing while another navigation is running.
     /// </summary>
     /// <param name="page">The page Control to navigate to (with DataContext already set).</param>
     /// <param name="parameter">Optional parameter to pass to the page's <see cref="INavigationViewModel.OnAppearingAsync"/>.</param>
@@ -35,7 +35,8 @@ public interface INavigationService
 
     /// <summary>
     /// Gets or sets the currently selected navigation item.
-    /// Setting this property triggers navigation to the corresponding page.
+    /// Setting this property triggers navigation to the corresponding page. During a navigation, the item
+    /// selected last is opened when that navigation ends.
     /// </summary>
     NavigationItem? SelectedItem { get; set; }
 

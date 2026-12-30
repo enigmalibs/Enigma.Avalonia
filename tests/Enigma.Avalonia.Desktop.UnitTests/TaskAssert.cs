@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -22,5 +23,19 @@ internal static class TaskAssert
 
         Assert.Same(task, winner);
         await task;
+    }
+
+    /// <summary>Asserts that a state is reached within <see cref="Timeout"/>, letting the dispatcher run.</summary>
+    /// <param name="condition">Whether the state is reached.</param>
+    /// <returns>A task that completes once the state is reached.</returns>
+    public static async Task IsReachedAsync(Func<bool> condition)
+    {
+        var started = Stopwatch.GetTimestamp();
+
+        while (!condition())
+        {
+            Assert.True(Stopwatch.GetElapsedTime(started) < Timeout, "The expected state was not reached.");
+            await Task.Yield();
+        }
     }
 }

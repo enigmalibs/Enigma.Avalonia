@@ -18,6 +18,9 @@ public class NavigationService : ObservableObject, INavigationService
     /// </summary>
     private readonly SemaphoreSlim _navigationLock = new(1, 1);
 
+    /// <summary>The item of the page on screen, or <see langword="null"/> when no item opened it.</summary>
+    private NavigationItem? _currentPageItem;
+
     /// <inheritdoc />
     public event EventHandler<NavigationFailedEventArgs>? NavigationFailed;
 
@@ -49,18 +52,18 @@ public class NavigationService : ObservableObject, INavigationService
 
     /// <summary>
     /// Gets or sets the currently selected navigation item.
-    /// Changing this property triggers navigation to the selected item.
+    /// Changing this property triggers navigation to the selected item. During a navigation, the item selected
+    /// last is opened when that navigation ends.
     /// </summary>
     public NavigationItem? SelectedItem
     {
         get;
         set
         {
-            var previousItem = field;
             if (SetProperty(ref field, value))
                 // OnlyOnFaulted runs this continuation for a faulted task exclusively, so
                 // t.Exception is never null here — hence the two null-forgiving operators.
-                _ = TryNavigateToItemAsync(value, previousItem).ContinueWith(
+                _ = TryNavigateToSelectedItemAsync().ContinueWith(
                     t => OnNavigationFailed(t.Exception!.InnerException ?? t.Exception!, "TryNavigateToItemAsync"),
                     TaskContinuationOptions.OnlyOnFaulted);
         }
@@ -95,18 +98,19 @@ public class NavigationService : ObservableObject, INavigationService
 
         try
         {
-            if (CurrentPage is not null)
-            {
-                var allowed = await InvokeDisappearingAsync(CurrentPage);
-                if (!allowed)
-                    return;
-            }
+            var selectedItem = SelectedItem;
+            if (!await LeaveCurrentPageAsync())
+                return;
 
             CurrentPage = page;
+            _currentPageItem = FindItemForPage(page);
 
-            SelectedItem = FindItemForPage(page);
+            // An item the user selected while the previous page was closing keeps its place: it opens next.
+            if (ReferenceEquals(SelectedItem, selectedItem))
+                SelectedItem = _currentPageItem;
 
             await InvokeAppearingAsync(page, parameter);
+            await OpenSelectedItemAsync();
         }
         finally
         {
@@ -139,54 +143,63 @@ public class NavigationService : ObservableObject, INavigationService
     }
 
     /// <summary>
-    /// Attempts to navigate to the specified navigation item.
+    /// Navigates to the selected item, unless a navigation is running: that one opens the selected item itself
+    /// before it ends.
     /// </summary>
-    /// <param name="targetItem">The target navigation item.</param>
-    /// <param name="previousItem">The previously selected navigation item, to be restored if navigation is cancelled.</param>
-    private async Task TryNavigateToItemAsync(NavigationItem? targetItem, NavigationItem? previousItem)
+    private async Task TryNavigateToSelectedItemAsync()
     {
         if (!await _navigationLock.WaitAsync(0))
             return;
 
         try
         {
-            if (CurrentPage is not null)
-            {
-                var allowed = await InvokeDisappearingAsync(CurrentPage);
-
-                if (!allowed)
-                {
-                    // Navigation canceled - restore previous selection
-                    SelectedItem = previousItem;
-                    return;
-                }
-            }
-
-            if (targetItem is not null)
-            {
-                try
-                {
-                    CurrentPage = PageFactory(targetItem);
-                }
-                catch (Exception ex)
-                {
-                    CurrentPage = null;
-                    OnNavigationFailed(ex, "PageFactory");
-                    return;
-                }
-            }
-            else
-            {
-                CurrentPage = null;
-            }
-
-            if (CurrentPage is not null)
-                await InvokeAppearingAsync(CurrentPage, null);
+            await OpenSelectedItemAsync();
         }
         finally
         {
             _navigationLock.Release();
         }
+    }
+
+    /// <summary>
+    /// Opens the selected item, and again as long as another one was selected in the meantime, so that the
+    /// selection and the page on screen agree when the navigation ends. The navigation lock is held.
+    /// </summary>
+    private async Task OpenSelectedItemAsync()
+    {
+        while (!ReferenceEquals(SelectedItem, _currentPageItem) && await LeaveCurrentPageAsync())
+            await OpenItemAsync(SelectedItem);
+    }
+
+    /// <summary>Asks the page on screen whether it can be left. If not, selects its item again.</summary>
+    /// <returns><see langword="true"/> if the page can be left, or if there is none.</returns>
+    private async Task<bool> LeaveCurrentPageAsync()
+    {
+        if (CurrentPage is null || await InvokeDisappearingAsync(CurrentPage))
+            return true;
+
+        SelectedItem = _currentPageItem;
+        return false;
+    }
+
+    /// <summary>Creates and shows the page of a navigation item.</summary>
+    /// <param name="item">The item, or <see langword="null"/> to show no page.</param>
+    private async Task OpenItemAsync(NavigationItem? item)
+    {
+        _currentPageItem = item;
+
+        try
+        {
+            CurrentPage = item is null ? null : PageFactory(item);
+        }
+        catch (Exception ex)
+        {
+            CurrentPage = null;
+            OnNavigationFailed(ex, "PageFactory");
+        }
+
+        if (CurrentPage is not null)
+            await InvokeAppearingAsync(CurrentPage, null);
     }
 
     /// <summary>

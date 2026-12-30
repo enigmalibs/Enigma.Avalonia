@@ -1,6 +1,6 @@
 # CODE-REVIEW-22D5 — [High] A selection made while a page is loading leaves the rail on a page that never opens
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-22d5-rail-page`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -22,10 +22,10 @@ While `OnAppearingAsync` of page A runs, a click on B moves the highlight to B a
 
 ## 3. Acceptance criteria
 
-- [ ] The item selected during a navigation is opened when that navigation ends; with several, the last one.
-- [ ] A veto puts the rail back on the page on screen.
-- [ ] `NavigateToAsync` during a navigation is still dropped, as documented.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] The item selected during a navigation is opened when that navigation ends; with several, the last one.
+- [x] A veto puts the rail back on the page on screen.
+- [x] `NavigateToAsync` during a navigation is still dropped, as documented.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

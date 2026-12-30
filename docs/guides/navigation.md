@@ -11,9 +11,9 @@ Pages are never constructed by the library itself. `INavigationService.PageFacto
 `DataContext` already set. The default factory calls `Activator.CreateInstance` on the entry's
 `PageType` and `PageViewModelType`; replacing it is how you resolve both halves from a DI container.
 
-Navigation is serialized by a single `SemaphoreSlim` taken with a **zero** timeout, so a navigation
-raised while another is still awaiting a lifecycle callback is *dropped*, not queued behind it — and
-nothing here ever throws at the caller. A page factory that blows up, or a lifecycle callback that
+Navigations never overlap. While one is awaiting a lifecycle callback, a `NavigateToAsync` call is
+*dropped*, not queued behind it; an entry the user selects in the meantime is opened when it ends, the
+last one if there are several. Nothing here ever throws at the caller. A page factory that blows up, or a lifecycle callback that
 throws, is reported on the `NavigationFailed` event instead.
 
 ## Operations
@@ -338,14 +338,14 @@ clears the selection instead of highlighting the page it just opened. Put the en
 
 - Setting `SelectedItem` is fire-and-forget: the setter returns immediately and the navigation runs
   unawaited. `NavigateToAsync` is the awaitable path, and the only one that takes a parameter.
-- The navigation lock uses a zero timeout, so a second navigation raised while one is still awaiting a
-  lifecycle callback is dropped outright. `NavigateToAsync` returns a completed task in that case; it
-  does not report that it did nothing. Assigning `SelectedItem` mid-flight is worse — the property
-  change sticks and the rail highlights the new entry, but the page never changes. Gate rapid
-  re-entry with `CanExecute` rather than relying on the service.
-- The two paths differ on cancellation. When `OnDisappearingAsync` returns `false` for a rail-driven
-  navigation the previous `SelectedItem` is restored, so the rail never highlights a page that was not
-  shown; `NavigateToAsync` has no selection to roll back and returns with `CurrentPage` unchanged. A
+- `NavigateToAsync` does nothing while another navigation is still awaiting a lifecycle callback. It
+  returns a completed task in that case and does not report that it did nothing: gate rapid re-entry with
+  `CanExecute`.
+- `SelectedItem` can change at any time, and the last selection wins. An entry selected while a page is
+  loading is opened once that page has loaded, so the rail and the page on screen always agree in the end.
+  A page can use it to redirect: select another entry in its `OnAppearingAsync`.
+- When `OnDisappearingAsync` returns `false`, the page on screen stays, and so does its entry: whatever was
+  selected in the meantime, `SelectedItem` goes back to it. A
   *throwing* `OnDisappearingAsync` is reported and then treated as consent — a broken guard must not
   trap the user on a page, so only an explicit `false` cancels.
 - `PageFactory` failures clear `CurrentPage` to `null`, so the content area empties rather than
