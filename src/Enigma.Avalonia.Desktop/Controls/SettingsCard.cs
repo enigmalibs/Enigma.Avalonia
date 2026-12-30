@@ -100,12 +100,16 @@ public class SettingsCard : TemplatedControl
 
 
     /// <summary>Handles the pointer pressed event. Executes the command if applicable and updates the visual state.</summary>
+    /// <remarks>
+    /// Only the left button acts (a touch or a pen counts as one). Any other press is left unhandled, so
+    /// a right click opens the context menu the application sets.
+    /// </remarks>
     /// <param name="e">The event data for the pointer press.</param>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
 
-        if (Content is not null)
+        if (Content is not null || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
             return;
 
         PseudoClasses.Add(":pressed");

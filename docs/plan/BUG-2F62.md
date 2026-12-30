@@ -1,6 +1,6 @@
 # BUG-2F62 — Buttons react to the right mouse button
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** BUG
 **Branches:** `bugfix/bug-2f62-phase01-settings-cards`, `bugfix/bug-2f62-phase02-ribbon-buttons`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -18,7 +18,7 @@ the command, expands the card or toggles the button, and marks the event handled
 
 ## 3. PHASE01 — Settings cards
 
-**Status:** TODO
+**Status:** DONE
 
 1. Both cards return early, unhandled and without `:pressed`, unless the left button is pressed.
 2. Tests with real headless mouse input: left acts, right and middle do nothing, a `ContextFlyout` set
@@ -26,8 +26,8 @@ the command, expands the card or toggles the button, and marks the event handled
 3. `docs/guides/settings-cards.md`: the left-button rule and a context-menu sample.
 
 **Acceptance**
-- [ ] Right and middle clicks neither execute, expand, nor show the pressed state.
-- [ ] A `ContextFlyout` on either card opens on right click.
+- [x] Right and middle clicks neither execute, expand, nor show the pressed state.
+- [x] A `ContextFlyout` on either card opens on right click.
 
 ## 4. PHASE02 — Ribbon buttons
 

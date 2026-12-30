@@ -11,16 +11,16 @@ Both expose `Content` as their `[Content]` property, so the child element writte
 
 The one thing to internalise is that `SettingsCard` has two mutually exclusive modes and `Content`
 alone decides which: set it and the card hosts your control and is otherwise inert; leave it null
-and the whole row becomes a button — chevron, hover highlight, and `Command` fired on press. A card
-is never both, so hosting a `Button` is how you get a clickable control on a card that also shows
-state.
+and the whole row becomes a button — chevron, hover highlight, and `Command` fired on a left press.
+A card is never both, so hosting a `Button` is how you get a clickable control on a card that also
+shows state.
 
 ## Controls
 
 | Control | Condition | Behaviour |
 |---|---|---|
 | `SettingsCard` | `Content` set | Icon, header and description on the left; the content control right-aligned and vertically centred. Pointer input goes to the hosted control — `Command` is ignored and no hover highlight is drawn. |
-| `SettingsCard` | `Content` null | The same row with a chevron on the right. The whole row is the button: it highlights on hover and invokes `Command` with `CommandParameter` on press. |
+| `SettingsCard` | `Content` null | The same row with a chevron on the right. The whole row is the button: it highlights on hover and invokes `Command` with `CommandParameter` on a left press. |
 | `SettingsCardExpander` | — | The same header row, always clickable, plus `Content` as a body revealed below the header while `IsExpanded` is true. The chevron rotates 90°, a separator appears, and the body sits on `EnigmaSurfaceLowBrush`. |
 
 Every property on the two controls:
@@ -31,7 +31,7 @@ Every property on the two controls:
 | `Description` | `string?` | both | Wrapping subtitle below the header. The whole text block is collapsed when the value is null or empty. |
 | `IconData` | `Geometry?` | both | Drawn as a 20×20 `PathIcon` in a 40×40 leading slot; the slot is collapsed when null. Any SVG path-markup string converts to `Geometry` in XAML; from C# use `Geometry.Parse`. |
 | `Content` | `object?` | both | The `[Content]` property. Right-hand slot on `SettingsCard`, expandable body on `SettingsCardExpander`. |
-| `Command` | `ICommand?` | `SettingsCard` | Invoked on pointer press, and only while `Content` is null. |
+| `Command` | `ICommand?` | `SettingsCard` | Invoked on a left press, and only while `Content` is null. |
 | `CommandParameter` | `object?` | `SettingsCard` | Passed to both `CanExecute` and `Execute`. |
 | `IsExpanded` | `bool` | `SettingsCardExpander` | Defaults to `false`; clicking the header toggles it. Bind it `Mode=TwoWay` — the property's default binding mode is one-way. |
 
@@ -121,6 +121,32 @@ Controls inside the body take pointer input normally — only the header row tog
 </UserControl>
 ```
 
+### A context menu on a card
+
+The cards act on the left button only and define no menu of their own. Set `ContextFlyout` and it opens
+on a right click:
+
+```xml
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
+             xmlns:vm="using:MyApp.ViewModels"
+             x:Class="MyApp.Views.LanguageView"
+             x:DataType="vm:SettingsViewModel">
+  <controls:SettingsCard Header="Language"
+                         Command="{Binding OpenPageCommand}"
+                         CommandParameter="Language">
+    <controls:SettingsCard.ContextFlyout>
+      <MenuFlyout>
+        <MenuItem Header="Reset to default"
+                  Command="{Binding OpenPageCommand}"
+                  CommandParameter="Reset language" />
+      </MenuFlyout>
+    </controls:SettingsCard.ContextFlyout>
+  </controls:SettingsCard>
+</UserControl>
+```
+
 ### A settings page and its ViewModel
 
 Sections are plain `TextBlock` headings; the `StackPanel` supplies the rhythm and a `MaxWidth` keeps
@@ -204,6 +230,8 @@ public class SettingsViewModel : ObservableObject
   on the card when that state has to be visible.
 - Both controls act on `PointerPressed`, not on click, so there is no press-and-drag-off to cancel:
   the command fires, or the expander toggles, the instant the pointer goes down.
+- Only the left button acts; a touch or a pen press counts as one. Right and middle presses are left
+  unhandled, so they reach your own handlers and context menus.
 - Restyling hooks — `SettingsCard` exposes `PART_Root`, `PART_ContentPresenter` and `PART_Chevron`
   with the `:hasContent` and `:pressed` pseudo-classes; `SettingsCardExpander` exposes `PART_Root`,
   `PART_Header`, `PART_Separator`, `PART_Content` and `PART_Chevron` with `:expanded` and
