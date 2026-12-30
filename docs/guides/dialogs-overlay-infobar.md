@@ -74,8 +74,8 @@ replaces the host rather than stacking one on another.
 | `IconData` | `null` | 48×48 `Geometry` left of the content; the slot is hidden when null. |
 | `IconBrush` | `EnigmaForegroundBrush` | Fill for `IconData`. |
 | `PrimaryButtonText`, `SecondaryButtonText`, `CloseButtonText` | `null` | Each button is visible only while its text is non-empty. The primary button carries the `accent` class. |
-| `IsPrimaryButtonEnabled`, `IsSecondaryButtonEnabled`, `IsCloseButtonEnabled` | `true` | Per-button enablement. |
-| `PrimaryButtonCommand`, `SecondaryButtonCommand`, `CloseButtonCommand` | `null` | Executed with a `null` parameter on click, *before* the dialog closes. |
+| `IsPrimaryButtonEnabled`, `IsSecondaryButtonEnabled`, `IsCloseButtonEnabled` | `true` | Per-button enablement. A button is also disabled while its command cannot execute. |
+| `PrimaryButtonCommand`, `SecondaryButtonCommand`, `CloseButtonCommand` | `null` | Executed with a `null` parameter on click, *before* the dialog closes. The button follows `CanExecute` while the dialog is open. |
 | `DefaultButton` | `DefaultButton.None` | The main button, focused when the dialog opens. With `None`, or when that button is hidden or disabled: the first usable one of primary, secondary and close. |
 | `FocusMainButton` | `true` | Whether the main button gets the focus when the dialog opens. |
 | `DialogResult` | `DialogResult.None` | Set to the closing button just before `Closed` fires. |

@@ -36,6 +36,15 @@ public class ContentDialog : ContentControl
     /// <summary>How <see cref="_previousFocus"/> had been focused, so that a visible focus comes back visible.</summary>
     private NavigationMethod _previousFocusMethod;
 
+    /// <summary>Follows <see cref="PrimaryButtonCommand"/> while the dialog is open.</summary>
+    private readonly CommandWatcher _primaryCommandWatcher;
+
+    /// <summary>Follows <see cref="SecondaryButtonCommand"/> while the dialog is open.</summary>
+    private readonly CommandWatcher _secondaryCommandWatcher;
+
+    /// <summary>Follows <see cref="CloseButtonCommand"/> while the dialog is open.</summary>
+    private readonly CommandWatcher _closeCommandWatcher;
+
     /// <summary>What <see cref="ShowAsync"/> awaits, or <see langword="null"/> when nobody awaits the dialog.</summary>
     private TaskCompletionSource<DialogResult>? _answer;
 
@@ -318,6 +327,14 @@ public class ContentDialog : ContentControl
     /// </summary>
     public event EventHandler<DialogResult>? Closed;
 
+    /// <summary>Initializes a new instance of the <see cref="ContentDialog"/> class.</summary>
+    public ContentDialog()
+    {
+        _primaryCommandWatcher = new CommandWatcher(UpdateButtons);
+        _secondaryCommandWatcher = new CommandWatcher(UpdateButtons);
+        _closeCommandWatcher = new CommandWatcher(UpdateButtons);
+    }
+
     /// <summary>
     /// Finds template parts for the overlay and all three buttons, and wires click and pointer handlers.
     /// </summary>
@@ -341,6 +358,8 @@ public class ContentDialog : ContentControl
         if (_primaryButton is not null) _primaryButton.Click += OnPrimaryButtonClick;
         if (_secondaryButton is not null) _secondaryButton.Click += OnSecondaryButtonClick;
         if (_closeButton is not null) _closeButton.Click += OnCloseButtonClick;
+
+        UpdateButtons();
     }
 
     /// <summary>
@@ -351,6 +370,12 @@ public class ContentDialog : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+
+        if (change.Property == IsOpenProperty
+            || change.Property == PrimaryButtonCommandProperty || change.Property == IsPrimaryButtonEnabledProperty
+            || change.Property == SecondaryButtonCommandProperty || change.Property == IsSecondaryButtonEnabledProperty
+            || change.Property == CloseButtonCommandProperty || change.Property == IsCloseButtonEnabledProperty)
+            UpdateButtons();
 
         if (change.Property != IsOpenProperty)
             return;
@@ -379,16 +404,49 @@ public class ContentDialog : ContentControl
     {
         base.OnAttachedToVisualTree(e);
 
-        if (IsOpen)
-            OnOpened();
+        if (!IsOpen)
+            return;
+
+        UpdateButtons();
+        OnOpened();
     }
 
-    /// <summary>Forgets the element to give the focus back to: it belongs to the window the dialog leaves.</summary>
+    /// <summary>
+    /// Forgets the element to give the focus back to, which belongs to the window the dialog leaves, and stops
+    /// watching the commands, which may live longer than that window.
+    /// </summary>
     /// <param name="e">The event data.</param>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         _previousFocus = null;
+        _primaryCommandWatcher.Watch(null);
+        _secondaryCommandWatcher.Watch(null);
+        _closeCommandWatcher.Watch(null);
+    }
+
+    /// <summary>
+    /// Enables the buttons of an open dialog: a button works when its own flag is set and its command, if it
+    /// has one, can execute.
+    /// </summary>
+    private void UpdateButtons()
+    {
+        UpdateButton(_primaryButton, _primaryCommandWatcher, PrimaryButtonCommand, IsPrimaryButtonEnabled);
+        UpdateButton(_secondaryButton, _secondaryCommandWatcher, SecondaryButtonCommand, IsSecondaryButtonEnabled);
+        UpdateButton(_closeButton, _closeCommandWatcher, CloseButtonCommand, IsCloseButtonEnabled);
+    }
+
+    /// <summary>Enables one button, and follows its command as long as the dialog is open.</summary>
+    /// <param name="button">The button, or <see langword="null"/> when the template has none.</param>
+    /// <param name="watcher">The watcher of the button's command.</param>
+    /// <param name="command">The command, or <see langword="null"/>.</param>
+    /// <param name="isEnabled">The button's own flag.</param>
+    private void UpdateButton(Button? button, CommandWatcher watcher, ICommand? command, bool isEnabled)
+    {
+        watcher.Watch(IsOpen ? command : null);
+
+        if (IsOpen && button is not null)
+            button.IsEnabled = isEnabled && command?.CanExecute(null) != false;
     }
 
     /// <summary>Remembers the focused element, then focuses the main button once the dialog is on screen.</summary>
@@ -480,24 +538,28 @@ public class ContentDialog : ContentControl
     }
 
     /// <summary>Executes <see cref="PrimaryButtonCommand"/> and closes the dialog with <see cref="DialogResult.Primary"/>.</summary>
-    private void OnPrimaryButtonClick(object? sender, RoutedEventArgs e)
-    {
-        PrimaryButtonCommand?.Execute(null);
-        CloseDialog(DialogResult.Primary);
-    }
+    private void OnPrimaryButtonClick(object? sender, RoutedEventArgs e) => Answer(PrimaryButtonCommand, DialogResult.Primary);
 
     /// <summary>Executes <see cref="SecondaryButtonCommand"/> and closes the dialog with <see cref="DialogResult.Secondary"/>.</summary>
-    private void OnSecondaryButtonClick(object? sender, RoutedEventArgs e)
-    {
-        SecondaryButtonCommand?.Execute(null);
-        CloseDialog(DialogResult.Secondary);
-    }
+    private void OnSecondaryButtonClick(object? sender, RoutedEventArgs e) => Answer(SecondaryButtonCommand, DialogResult.Secondary);
 
     /// <summary>Executes <see cref="CloseButtonCommand"/> and closes the dialog with <see cref="DialogResult.Close"/>.</summary>
-    private void OnCloseButtonClick(object? sender, RoutedEventArgs e)
+    private void OnCloseButtonClick(object? sender, RoutedEventArgs e) => Answer(CloseButtonCommand, DialogResult.Close);
+
+    /// <summary>Executes a button's command and closes the dialog, unless the command refuses to execute.</summary>
+    /// <param name="command">The command, or <see langword="null"/>.</param>
+    /// <param name="result">The result to report.</param>
+    private void Answer(ICommand? command, DialogResult result)
     {
-        CloseButtonCommand?.Execute(null);
-        CloseDialog(DialogResult.Close);
+        // Not every command announces that it can no longer execute.
+        if (command?.CanExecute(null) == false)
+        {
+            UpdateButtons();
+            return;
+        }
+
+        command?.Execute(null);
+        CloseDialog(result);
     }
 
     /// <summary>

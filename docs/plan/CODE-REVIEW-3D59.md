@@ -1,6 +1,6 @@
 # CODE-REVIEW-3D59 — [High] Dialog buttons execute commands whose `CanExecute` says no
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-3d59-dialog-canexecute`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -21,10 +21,10 @@ The three buttons call `Execute` without asking `CanExecute`, and they look enab
 
 ## 3. Acceptance criteria
 
-- [ ] A button whose command cannot execute is disabled and never runs it.
-- [ ] It follows `CanExecuteChanged` while the dialog is open.
-- [ ] `Is…ButtonEnabled` still works, alone or combined.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] A button whose command cannot execute is disabled and never runs it.
+- [x] It follows `CanExecuteChanged` while the dialog is open.
+- [x] `Is…ButtonEnabled` still works, alone or combined.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
