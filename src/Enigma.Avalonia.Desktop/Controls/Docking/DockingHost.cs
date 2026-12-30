@@ -59,7 +59,10 @@ public class DockingHost : TemplatedControl
         {
             _rootPanel.RemoveHandler(PointerMovedEvent, OnRootPointerMoved);
             _rootPanel.RemoveHandler(PointerReleasedEvent, OnRootPointerReleased);
+            _rootPanel.PointerCaptureLost -= OnRootPointerCaptureLost;
         }
+
+        EndDrag();
 
         _rootHost = e.NameScope.Find<ContentControl>("PART_RootHost");
         _dropOverlay = e.NameScope.Find<Border>("PART_DropOverlay");
@@ -69,6 +72,7 @@ public class DockingHost : TemplatedControl
         {
             _rootPanel.AddHandler(PointerMovedEvent, OnRootPointerMoved, RoutingStrategies.Bubble, true);
             _rootPanel.AddHandler(PointerReleasedEvent, OnRootPointerReleased, RoutingStrategies.Bubble, true);
+            _rootPanel.PointerCaptureLost += OnRootPointerCaptureLost;
         }
 
         InitializeLayout();
@@ -275,6 +279,12 @@ public class DockingHost : TemplatedControl
         if (_dragSession == null || _dropOverlay == null || _rootPanel == null)
             return;
 
+        if (!e.GetCurrentPoint(_rootPanel).Properties.IsLeftButtonPressed)
+        {
+            EndDrag();
+            return;
+        }
+
         var position = e.GetPosition(_rootPanel);
         var targetGroup = HitTestTabGroup(position);
 
@@ -308,22 +318,31 @@ public class DockingHost : TemplatedControl
     /// <summary>Finalises a drag session on pointer release, executing the drop if a valid target group is present.</summary>
     private void OnRootPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (_dragSession == null)
+        // Taken first: giving the capture back raises PointerCaptureLost, which ends the drag.
+        var session = EndDrag();
+        if (session == null)
             return;
 
-        // Release pointer capture
         e.Pointer.Capture(null);
 
+        if (session.TargetGroup != null)
+            ExecuteDrop(session);
+    }
+
+    /// <summary>Abandons the drag when something else takes the pointer: no release will come to end it.</summary>
+    private void OnRootPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => EndDrag();
+
+    /// <summary>Ends the drag session, if there is one, and hides the drop overlay.</summary>
+    /// <returns>The session that was running, or <see langword="null"/>.</returns>
+    private DockDragSession? EndDrag()
+    {
         var session = _dragSession;
         _dragSession = null;
 
         if (_dropOverlay != null)
             _dropOverlay.IsVisible = false;
 
-        if (session.TargetGroup == null)
-            return;
-
-        ExecuteDrop(session);
+        return session;
     }
 
     /// <summary>

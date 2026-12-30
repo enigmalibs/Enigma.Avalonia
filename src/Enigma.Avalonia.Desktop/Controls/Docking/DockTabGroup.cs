@@ -96,6 +96,7 @@ public class DockTabGroup : TemplatedControl
             _tabStrip.RemoveHandler(PointerPressedEvent, OnTabStripPointerPressed);
             _tabStrip.RemoveHandler(PointerMovedEvent, OnTabStripPointerMoved);
             _tabStrip.RemoveHandler(PointerReleasedEvent, OnTabStripPointerReleased);
+            _tabStrip.PointerCaptureLost -= OnTabStripPointerCaptureLost;
         }
 
         _tabStrip = e.NameScope.Find<ListBox>("PART_TabStrip");
@@ -106,6 +107,7 @@ public class DockTabGroup : TemplatedControl
             _tabStrip.AddHandler(PointerPressedEvent, OnTabStripPointerPressed, RoutingStrategies.Bubble, true);
             _tabStrip.AddHandler(PointerMovedEvent, OnTabStripPointerMoved, RoutingStrategies.Bubble, true);
             _tabStrip.AddHandler(PointerReleasedEvent, OnTabStripPointerReleased, RoutingStrategies.Bubble, true);
+            _tabStrip.PointerCaptureLost += OnTabStripPointerCaptureLost;
         }
 
         if (SelectedPane is null && Panes.Count > 0)
@@ -192,7 +194,13 @@ public class DockTabGroup : TemplatedControl
     }
 
     /// <summary>Clears the drag candidate and drag state when the pointer is released.</summary>
-    private void OnTabStripPointerReleased(object? sender, PointerReleasedEventArgs e)
+    private void OnTabStripPointerReleased(object? sender, PointerReleasedEventArgs e) => ForgetPress();
+
+    /// <summary>Clears the drag candidate and drag state when something else takes the pointer.</summary>
+    private void OnTabStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => ForgetPress();
+
+    /// <summary>Clears the drag candidate and drag state.</summary>
+    private void ForgetPress()
     {
         _dragCandidate = null;
         _isDragging = false;

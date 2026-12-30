@@ -1,6 +1,6 @@
 # CODE-REVIEW-DFB5 — [High] A docking drag goes on after the pointer capture is lost
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-dfb5-dock-capture`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,10 +23,10 @@ When the capture goes away during a drag (another window takes the pointer, a di
 
 ## 3. Acceptance criteria
 
-- [ ] Losing the capture hides the preview and leaves the layout as it was.
-- [ ] A later move or release does nothing.
-- [ ] A normal drop still docks the pane.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Losing the capture hides the preview and leaves the layout as it was.
+- [x] A later move or release does nothing.
+- [x] A normal drop still docks the pane.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
