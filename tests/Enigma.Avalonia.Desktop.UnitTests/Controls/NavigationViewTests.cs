@@ -2,9 +2,11 @@ using System;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
@@ -31,6 +33,49 @@ public sealed class NavigationViewTests
         .OfType<ListBox>()
         .Single(list => list.Name == (footer ? "PART_FooterListBox" : "PART_ItemsListBox"))
         .SelectedItem;
+
+    /// <summary>Clicks an entry of the rail.</summary>
+    /// <param name="window">The rail's window.</param>
+    /// <param name="item">The entry.</param>
+    private static void Click(Window window, NavigationItem item)
+    {
+        var point = item.TranslatePoint(new Point(item.Bounds.Width / 2, item.Bounds.Height / 2), window);
+        Assert.NotNull(point);
+        window.MouseDown(point.Value, MouseButton.Left);
+        window.MouseUp(point.Value, MouseButton.Left);
+        Settle(window);
+    }
+
+    /// <summary>
+    /// The two lists hold one selection: a click in one clears the other, and an entry can be clicked again
+    /// after an excursion to the other list.
+    /// </summary>
+    [AvaloniaFact]
+    public void ClicksInBothLists_MoveOneSelection()
+    {
+        NavigationItem home = new() { Header = "Home" };
+        NavigationItem reports = new() { Header = "Reports" };
+        NavigationItem settings = new() { Header = "Settings" };
+        NavigationView rail = new() { Items = [home, reports], FooterItems = [settings] };
+        var window = ControlCatalog.Realise(rail);
+
+        foreach (var (entry, footer) in new[] { (home, false), (settings, true), (home, false), (reports, false), (settings, true) })
+        {
+            Click(window, entry);
+
+            Assert.Same(entry, rail.SelectedItem);
+            Assert.Same(entry, Highlighted(rail, footer));
+            Assert.Null(Highlighted(rail, !footer));
+        }
+
+        rail.SelectedItem = reports;
+        Assert.Same(reports, Highlighted(rail, footer: false));
+        Assert.Null(Highlighted(rail, footer: true));
+
+        rail.SelectedItem = null;
+        Assert.Null(Highlighted(rail, footer: false));
+        window.Close();
+    }
 
     /// <summary>An entry looks the same whether it was there from the start or not.</summary>
     /// <param name="orientation">The rail's orientation.</param>

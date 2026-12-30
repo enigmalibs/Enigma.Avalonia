@@ -1,6 +1,6 @@
 # CODE-REVIEW-D1F1 — [Medium] The docking and navigation controls have no behaviour tests
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-d1f1-dock-tests`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -24,9 +24,9 @@ The largest control of the library, which moves and closes the user's panes, is 
 
 ## 3. Acceptance criteria
 
-- [ ] Each behaviour named above has a test driven by real headless input.
-- [ ] The suite stays under 15 s.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Each behaviour named above has a test driven by real headless input.
+- [x] The suite stays under 15 s.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
