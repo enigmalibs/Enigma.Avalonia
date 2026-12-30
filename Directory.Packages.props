@@ -24,13 +24,10 @@
     <PackageVersion Include="AvaloniaUI.DiagnosticsSupport" Version="2.2.3" />
   </ItemGroup>
 
-  <!-- Control library (src/Enigma.Avalonia.Desktop). These two flow transitively to every consumer
-       of the published package, so a change here is a compatibility decision, not housekeeping.
-       Enigma.Core brings BouncyCastle.Cryptography with it; it backs the Base64 and hexadecimal
-       byte-array editors. -->
+  <!-- Control library (src/Enigma.Avalonia.Desktop). It flows transitively to every consumer of the
+       published package, so a change here is a compatibility decision, not housekeeping. -->
   <ItemGroup>
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Enigma.Core" Version="1.0.0" />
   </ItemGroup>
 
   <!-- Showcase only (samples/Enigma.Avalonia.Desktop.Showcase) — the sample app is not packable, so

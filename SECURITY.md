@@ -46,16 +46,9 @@ Enigma.Avalonia.Desktop are in scope, and so are reports concerning the theme di
 companion package Enigma.Avalonia.Mobile — released from this repository at the same version, so the
 supported-versions table above covers both.
 
-Two boundaries are worth naming, because issues on the far side of them belong to another project's
-process:
+One boundary is worth naming, because issues on the far side of it belong to another project's
+process: **rendering, input handling, and the storage provider behind the file and folder pickers are
+Avalonia's.** Issues that reproduce with plain Avalonia controls belong upstream to Avalonia.
 
-- **Cryptographic and encoding operations reached through `Base64Editor` and `HexadecimalEditor` are
-  implemented by [Enigma.Core](https://github.com/enigmalibs/Enigma.Core)**, which in turn builds on
-  BouncyCastle. This library only calls those services and renders the result; a defect in the
-  encoding or decoding itself should be reported to Enigma.Core, and one rooted in BouncyCastle to
-  the BouncyCastle project.
-- **Rendering, input handling, and the storage provider behind the file and folder pickers are
-  Avalonia's.** Issues that reproduce with plain Avalonia controls belong upstream to Avalonia.
-
-If you are unsure which side of a boundary an issue falls on, report it here — triage is the
+If you are unsure which side of the boundary an issue falls on, report it here — triage is the
 maintainers' job, not the reporter's.

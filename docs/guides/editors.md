@@ -57,13 +57,9 @@ magnitude because of the machine's locale.
 | `BaseEditor<T>` | `Enigma.Avalonia.Desktop.Controls.Editors` | Abstract base for typed struct editors (`where T : struct`). Adds `Value`, `FormatString`, `NullWhenEmpty` and the `TryParse` / `FormatValue` extension points. |
 | `ByteArrayEditor` | `Enigma.Avalonia.Desktop.Controls.Editors` | Abstract `MultiLineTextEditor` that edits a `byte[]?` as encoded text. |
 | `TextEditor`, `MultiLineTextEditor` | `Enigma.Avalonia.Desktop.Controls.Editors` | The string editors; the multi-line one is also the base of the binary editors. |
-| `Base64Service`, `HexService` | `Enigma.Core.Encoding` | Perform the encoding for `Base64Editor` and `HexadecimalEditor`. |
 
-The Base64 and hexadecimal encoding is not hand-rolled here. `Base64Editor` and `HexadecimalEditor`
-each hold a static `Enigma.Core.Encoding.Base64Service` / `HexService` from the **Enigma.Core**
-package and call `Encode(byte[])` and `Decode(string)` on it. Enigma.Core is a package dependency of
-`Enigma.Avalonia.Desktop`, so it arrives transitively — you never reference it yourself unless you
-use it directly.
+The Base64 and hexadecimal encoding is .NET's own (`System.Convert`), so the two editors bring no
+dependency.
 
 `BaseEditor` exposes these styled properties, all bindable:
 
@@ -235,9 +231,9 @@ public class SearchViewModel : ObservableObject
 
 `HexadecimalEditor` and `Base64Editor` both edit a `byte[]?`. Bind the same property to both and
 they mirror each other: type hex into one and the other re-renders the same bytes as Base64.
-Neither control holds a string — the encoding is done by Enigma.Core's `HexService` and
-`Base64Service`. The hex encoder emits lower case and its decoder accepts either case; the Base64
-encoder emits canonical padded Base64 and its decoder tolerates embedded whitespace and line breaks.
+Neither control holds a string, only the bytes. The hex editor writes lower case and reads either
+case; the Base64 editor writes canonical padded Base64. Both ignore whitespace and line breaks in the
+text, so a wrapped or spaced-out value can be pasted as it is.
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"

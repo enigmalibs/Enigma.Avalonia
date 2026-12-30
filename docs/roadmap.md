@@ -49,7 +49,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | FEATURE-D792 | Release 1.3.0 (Desktop + Mobile)                                          | DONE        | docs/plan/FEATURE-D792.md |
 | FEATURE-782D | .NET 10 only, fewer dependencies                                          | IN PROGRESS | docs/plan/FEATURE-782D.md |
 | - PHASE01    | Drop the net8.0 target                                                    | DONE        | (in FEATURE-782D.md)      |
-| - PHASE02    | Replace Enigma.Core in the editors                                        | TODO        | (in FEATURE-782D.md)      |
+| - PHASE02    | Replace Enigma.Core in the editors                                        | DONE        | (in FEATURE-782D.md)      |
 | - PHASE03    | NuGet package refresh                                                     | TODO        | (in FEATURE-782D.md)      |
 | FEATURE-6373 | One accent colour for every control                                       | TODO        | docs/plan/FEATURE-6373.md |
 | - PHASE01    | AccentPalette in Desktop                                                  | TODO        | (in FEATURE-6373.md)      |

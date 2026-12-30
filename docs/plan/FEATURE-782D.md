@@ -36,7 +36,7 @@ refreshing.
 
 ## 4. PHASE02 — Replace Enigma.Core in the editors
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Base64Editor` and `HexadecimalEditor` encode and decode with the .NET base library, keeping what
    `Enigma.Core` did: lowercase hexadecimal output, either case accepted, embedded whitespace
@@ -47,9 +47,9 @@ refreshing.
 4. `README.md`, `SECURITY.md`, `docs/guides/editors.md`, `docs/RELEASE.md` no longer mention it.
 
 **Acceptance**
-- [ ] `Enigma.Core` and `BouncyCastle` are absent from the restore graph of Desktop.
-- [ ] Every text the old encoders accepted decodes to the same bytes; any difference is recorded.
-- [ ] Tests cover whitespace, case, odd digit counts, invalid characters and bad padding.
+- [x] `Enigma.Core` and `BouncyCastle` are absent from the restore graph of Desktop.
+- [x] Every text the old encoders accepted decodes to the same bytes; any difference is recorded.
+- [x] Tests cover whitespace, case, odd digit counts, invalid characters and bad padding.
 
 ## 5. PHASE03 — NuGet package refresh
 

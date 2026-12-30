@@ -54,16 +54,10 @@ dotnet add package Enigma.Avalonia.Desktop
 
 Targets **.NET 10.0**; built on Avalonia 12.1.4.
 
-The package brings `Avalonia`, `Avalonia.Themes.Fluent`, `CommunityToolkit.Mvvm` and `Enigma.Core`
-transitively. It deliberately does **not** bring the packages that turn those into a running
-application — your app still references `Avalonia.Desktop` for the desktop backend, and
-`Avalonia.Fonts.Inter` if you want the font the theme is designed around.
-
-**One transitive dependency is worth knowing about before you install.** `Enigma.Core` brings
-`BouncyCastle.Cryptography`, a ~4.7 MB assembly. It is there for exactly two controls —
-`Base64Editor` and `HexadecimalEditor`, which encode and decode through `Enigma.Core`'s encoding
-services — so a project that never places either one still carries it, and there is no way to opt
-out short of not referencing the package.
+The package brings `Avalonia`, `Avalonia.Themes.Fluent` and `CommunityToolkit.Mvvm` transitively. It
+deliberately does **not** bring the packages that turn those into a running application — your app
+still references `Avalonia.Desktop` for the desktop backend, and `Avalonia.Fonts.Inter` if you want
+the font the theme is designed around.
 
 **Building a mobile app?** The companion package `Enigma.Avalonia.Mobile` carries this library's
 palette — the same colours and brushes, and the same `TextBox` / `ComboBox` re-colouring, without the

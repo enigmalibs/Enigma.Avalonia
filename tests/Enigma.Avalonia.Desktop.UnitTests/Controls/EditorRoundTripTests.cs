@@ -157,7 +157,7 @@ public sealed class EditorRoundTripTests
     }
 
     /// <summary>
-    /// <see cref="Base64Editor"/> round-trips a byte array through <c>Enigma.Core</c>'s Base64 service.
+    /// <see cref="Base64Editor"/> round-trips a byte array as padded Base64.
     /// </summary>
     [AvaloniaFact]
     public void Base64Editor_RoundTripsAByteArray()
@@ -177,8 +177,8 @@ public sealed class EditorRoundTripTests
     }
 
     /// <summary>
-    /// <see cref="HexadecimalEditor"/> round-trips a byte array through <c>Enigma.Core</c>'s hex
-    /// service. The encoder emits lower case; the decoder accepts either.
+    /// <see cref="HexadecimalEditor"/> round-trips a byte array. The encoder emits lower case; the
+    /// decoder accepts either.
     /// </summary>
     [AvaloniaFact]
     public void HexadecimalEditor_RoundTripsAByteArray()
@@ -202,7 +202,16 @@ public sealed class EditorRoundTripTests
     /// <param name="invalidText">Text the editor cannot decode.</param>
     [AvaloniaTheory]
     [InlineData(false, "!!!not base64!!!")]
+    [InlineData(false, "-_-_")]     // base64url is a different alphabet
+    [InlineData(false, "QU\u00e9D")] // outside ASCII
+    [InlineData(false, "QUJ")]      // truncated
+    [InlineData(false, "QU=")]      // incomplete padding
+    [InlineData(false, "QUI=QUJD")] // data after the padding
     [InlineData(true, "ZZZZ")]
+    [InlineData(true, "0x0a")]      // no prefix
+    [InlineData(true, "0a-0b")]     // no separator but whitespace
+    [InlineData(true, "abc")]       // odd number of digits
+    [InlineData(true, "0\uff11")]   // a full-width digit is not a hexadecimal digit
     public void AByteArrayEditor_RejectsUndecodableTextWithoutLosingItsValue(bool hex, string invalidText)
     {
         byte[] payload = [0x01, 0x02, 0x03];
@@ -215,6 +224,27 @@ public sealed class EditorRoundTripTests
         Assert.Equal($"Invalid value '{invalidText}'", editor.ValidationErrorMessage);
         Assert.Equal(payload, editor.Value);
         Assert.Contains(":error", editor.Classes);
+    }
+
+    /// <summary>
+    /// Pasted text is often wrapped or spaced out: both decoders ignore spaces, tabs and line breaks,
+    /// wherever they are.
+    /// </summary>
+    /// <param name="hex">Whether to exercise the hexadecimal editor rather than the Base64 one.</param>
+    /// <param name="text">The same three bytes, spread out.</param>
+    [AvaloniaTheory]
+    [InlineData(false, "QU JD")]
+    [InlineData(false, " Q\tUJ\r\nD\n")]
+    [InlineData(true, "41 42 43")]
+    [InlineData(true, " 4\t142\r\n43\n")]
+    public void AByteArrayEditor_IgnoresWhitespaceInTheText(bool hex, string text)
+    {
+        ByteArrayEditor editor = hex ? new HexadecimalEditor() : new Base64Editor();
+
+        editor.Text = text;
+
+        Assert.Equal<byte[]>([0x41, 0x42, 0x43], editor.Value);
+        Assert.False(editor.HasValidationError);
     }
 
     /// <summary>Clearing a byte-array editor clears the value, with no error.</summary>

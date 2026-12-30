@@ -108,7 +108,7 @@ Confirm the version in both filenames matches the tag, then inspect each package
 - [ ] In the nuspec: `<version>` is `X.Y.Z`, `<title>`, `<license type="file">LICENSE.md</license>`,
       `<readme>README.md</readme>` and `<releaseNotes>` are all correct.
 - [ ] Desktop's dependency group is exactly `net10.0`, listing `Avalonia`,
-      `Avalonia.Themes.Fluent`, `CommunityToolkit.Mvvm` and `Enigma.Core` at the versions pinned in
+      `Avalonia.Themes.Fluent` and `CommunityToolkit.Mvvm` at the versions pinned in
       `Directory.Packages.props`. Mobile's is exactly one group, `net10.0`, listing `Avalonia` and
       `Avalonia.Themes.Fluent` only. Neither lists a showcase-only package (`Enigma.Icons.Avalonia`,
       `LiveChartsCore.*`, `Avalonia.Desktop`, `Avalonia.Fonts.Inter`,
