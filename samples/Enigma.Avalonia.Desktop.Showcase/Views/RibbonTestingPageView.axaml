@@ -7,10 +7,6 @@
              x:DataType="vm:RibbonTestingPageViewModel">
 
   <UserControl.Styles>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-    </Style>
     <!-- One state line per tracked value, under the status readout. -->
     <Style Selector="TextBlock.state">
       <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
@@ -131,10 +127,8 @@
     <ScrollViewer>
       <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
 
-        <TextBlock Text="Ribbon"
-                   FontSize="24"
-                   FontWeight="SemiBold"
-                   Foreground="{DynamicResource EnigmaForegroundBrush}" />
+        <TextBlock Classes="page-title"
+                   Text="Ribbon" />
         <TextBlock Classes="hint"
                    Text="Three tabs of grouped commands. Buttons and menu items share one command and identify themselves through CommandParameter; the two toggles own their state and bind IsChecked two-way." />
 

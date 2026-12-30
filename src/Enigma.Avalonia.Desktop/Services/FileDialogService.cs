@@ -21,8 +21,13 @@ public class FileDialogService : IFileDialogService
     /// This must be called once during application initialization before showing any dialogs.
     /// </summary>
     /// <param name="storageProvider">The storage provider to register.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="storageProvider"/> is <see langword="null"/>.</exception>
     public void SetStorageProvider(IStorageProvider storageProvider)
-        => StorageProvider = storageProvider;
+    {
+        ArgumentNullException.ThrowIfNull(storageProvider);
+
+        StorageProvider = storageProvider;
+    }
 
     /// <summary>
     /// Shows an open file dialog with the specified options.

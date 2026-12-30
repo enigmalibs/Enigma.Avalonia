@@ -4,7 +4,8 @@
 applications. It ships the palette of `Enigma.Avalonia.Desktop` — every colour, every brush, and the
 re-colouring of the framework's `TextBox` and `ComboBox` — and nothing else: no controls, no services,
 no control templates. A view painted with the `Enigma*` keys looks the same on a phone as it does in a
-desktop window, because it resolves the same keys to the same values.
+desktop window, because it resolves the same keys to the same values. One type comes with it,
+`AccentPalette`, which re-colours the whole theme from one accent.
 
 The package is one compiled resource dictionary, merged once into `Application.Resources` from
 `avares://Enigma.Avalonia.Mobile/Themes/Fluent.axaml` — the same file name, and the same
@@ -37,6 +38,10 @@ FluentTheme; the palette decides its colours wherever a template resolves one of
 | `Enigma*Color` | 31 per variant | The palette. Theme-scoped: resolve them with `DynamicResource`, and override them to retheme. |
 | `Enigma*Brush` | 28 | One brush per colour that templates and views paint with. Not theme-scoped: each brush follows the active variant. |
 | `TextControl*`, `ComboBox*` | 13 + 10 | FluentTheme's own brush keys, redefined so the framework `TextBox` and `ComboBox` match. |
+
+| Type | Namespace | Role |
+|---|---|---|
+| `AccentPalette` | `Enigma.Avalonia.Mobile.Theming` | Merged after the theme, derives every accent-dependent key from its `Accent`. |
 
 The values, the role of each key and the FluentTheme mapping are tabulated in
 [theming](theming.md#colour-and-brush-reference) — they are identical here.
@@ -82,10 +87,41 @@ The rules are the desktop library's: a `ResourceInclude` in `Application.Resourc
 `Application.Styles`, because it templates every control on the screen; and a dictionary of your own
 that overrides an `Enigma*` key goes **after** this one in `MergedDictionaries`.
 
-**Merge it from XAML.** The package holds no C# type, so nothing loads its assembly until a compiled
-XAML file references it — which the `ResourceInclude` above does, at build time. The same include
+**Merge it from XAML.** Nothing loads the package's assembly until compiled XAML or C# code references
+it, and the `ResourceInclude` above does so at build time. The same include
 constructed in C# (`new ResourceInclude(uri)`) throws `XamlLoadException: No precompiled XAML found`
 when nothing else has loaded the assembly yet.
+
+### Choosing the accent colour
+
+Merge an `AccentPalette` after the theme. FluentTheme's controls, which are all a mobile screen is made
+of, take the colour, and so do this palette's own accent brushes:
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theming="using:Enigma.Avalonia.Mobile.Theming"
+             x:Class="MyApp.App">
+
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Enigma.Avalonia.Mobile/Themes/Fluent.axaml" />
+        <theming:AccentPalette Accent="#7A5AF8" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+</Application>
+```
+
+It is the desktop type under this package's namespace, and derives the same colours:
+[theming](theming.md#choosing-the-accent-colour) lists them, and shows how to change the accent while
+the application runs.
 
 ### Painting the main view
 
@@ -168,7 +204,7 @@ dictionary the running application merged.
 
 ### Retheming
 
-The keys are the desktop library's, so the
+For anything beyond the accent, the keys are the desktop library's, so the
 [retheming recipe](theming.md#retheming-with-your-own-palette) applies unchanged: override colour keys
 in both variants, in a dictionary merged after this one.
 

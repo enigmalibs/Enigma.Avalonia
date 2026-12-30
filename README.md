@@ -1,7 +1,7 @@
 # Enigma.Avalonia.Desktop
 
 [![NuGet](https://img.shields.io/nuget/v/Enigma.Avalonia.Desktop.svg)](https://www.nuget.org/packages/Enigma.Avalonia.Desktop)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://licenses.nuget.org/MIT)
 
 Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications: a navigation
 shell, a ribbon, a docking host, typed editors, dialogs, settings cards and a sortable, filterable
@@ -13,9 +13,9 @@ of the services drive a host control you place in your window and hand over at s
 the window's storage provider; past that, nothing in the library asks a ViewModel to know about a
 `Window`.
 
-> **What's new in 1.3** — built on Avalonia 12.1.4, and a companion package,
-> `Enigma.Avalonia.Mobile`, that brings this palette to Avalonia mobile apps. See
-> [RELEASENOTES.md](RELEASENOTES.md).
+> **What's new in 1.4** — one accent colour for every control with `AccentPalette`, dialogs that focus
+> their main button, and fixes from a review of the whole library. .NET 10 only. See RELEASENOTES.md in
+> the repository.
 
 ## Features
 
@@ -28,10 +28,10 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
   `RibbonDropDownButton` and `RibbonMenuItem`.
 - **Docking** — `DockingHost` and the layout tree it builds from `DockSplitContainer`,
   `DockTabGroup` and `DockPane`, plus `DockLayoutNode` model types for describing a layout in code.
-- **Editors** — `BaseEditor<T>` and fourteen typed editors covering text, multi-line text, every
-  built-in numeric type, and byte arrays as raw, Base64 or hexadecimal text; each with a title,
-  watermark and unit label, leading and action content slots, and a validation state surfaced as the
-  `:error` pseudo-class.
+- **Editors** — `BaseEditor<T>` and thirteen typed editors covering text, multi-line text, nine
+  numeric types, and byte arrays as Base64 or hexadecimal text; each with a title, watermark and unit
+  label, leading and action content slots, and a validation state surfaced as the `:error`
+  pseudo-class.
 - **Dialogs, overlay and info bar** — `ContentDialog` (three configurable buttons, an icon, six size
   properties, a `secondary` background style and a `DialogResult`), `Overlay` for hosting arbitrary
   blocking content, and `InfoBar` with four severities and an optional auto-close `DisplayDuration`
@@ -45,6 +45,8 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
 - **Theming** — one merged `ResourceDictionary` with Dark and Light `ThemeDictionaries`, a documented
   `Enigma*` colour and brush key reference, and overrides that restyle the standard Avalonia controls
   to match.
+- **Your accent colour** — `AccentPalette` re-colours every control, this library's and Avalonia's own,
+  from one colour, and can change it while the application runs.
 
 ## Installation
 
@@ -52,18 +54,12 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
 dotnet add package Enigma.Avalonia.Desktop
 ```
 
-Targets **.NET 8.0** and **.NET 10.0**; built on Avalonia 12.1.4.
+Targets **.NET 10.0**; built on Avalonia 12.1.4.
 
-The package brings `Avalonia`, `Avalonia.Themes.Fluent`, `CommunityToolkit.Mvvm` and `Enigma.Core`
-transitively. It deliberately does **not** bring the packages that turn those into a running
-application — your app still references `Avalonia.Desktop` for the desktop backend, and
-`Avalonia.Fonts.Inter` if you want the font the theme is designed around.
-
-**One transitive dependency is worth knowing about before you install.** `Enigma.Core` brings
-`BouncyCastle.Cryptography`, a ~4.7 MB assembly. It is there for exactly two controls —
-`Base64Editor` and `HexadecimalEditor`, which encode and decode through `Enigma.Core`'s encoding
-services — so a project that never places either one still carries it, and there is no way to opt
-out short of not referencing the package.
+The package brings `Avalonia`, `Avalonia.Themes.Fluent` and `CommunityToolkit.Mvvm` transitively. It
+deliberately does **not** bring the packages that turn those into a running application — your app
+still references `Avalonia.Desktop` for the desktop backend, and `Avalonia.Fonts.Inter` if you want
+the font the theme is designed around.
 
 **Building a mobile app?** The companion package `Enigma.Avalonia.Mobile` carries this library's
 palette — the same colours and brushes, and the same `TextBox` / `ComboBox` re-colouring, without the
@@ -94,6 +90,9 @@ a ViewModel.
   </Application.Resources>
 </Application>
 ```
+
+To use your own accent colour, add `<theming:AccentPalette Accent="#7A5AF8" />` on the line after the
+`ResourceInclude`, with `xmlns:theming="using:Enigma.Avalonia.Desktop.Theming"`.
 
 **2. Register the six services** as singletons.
 
@@ -192,4 +191,4 @@ is merged, so every other guide assumes you have done that and does not repeat i
 
 ## License
 
-Enigma.Avalonia.Desktop is released under the [MIT License](LICENSE.md).
+Enigma.Avalonia.Desktop is released under the [MIT License](https://licenses.nuget.org/MIT).

@@ -13,19 +13,13 @@
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
     </Style>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-    </Style>
   </UserControl.Styles>
 
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
 
-      <TextBlock Text="Services"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Services" />
       <!-- Nothing on this page hosts the surfaces it shows: the dialog, the overlay and the info bar
            all live in MainWindow, registered with their services at startup. The page only asks. -->
       <TextBlock Classes="hint"
@@ -35,7 +29,7 @@
                                      Description="Modal dialogs that return the user's decision"
                                      IconData="{ei:IconGeometry ChatCircleText}"
                                      IsExpanded="True">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="12" DataContext="{Binding Dialogs}">
           <TextBlock Classes="hint"
                      Text="A content dialog blocks interaction and its ShowAsync completes with the button that closed it." />
 
@@ -58,7 +52,7 @@
                                      Description="A blocking surface hosting any control while work runs"
                                      IconData="{ei:IconGeometry CheckCircle}"
                                      IsExpanded="True">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="12" DataContext="{Binding Overlay}">
           <TextBlock Classes="hint"
                      Text="The overlay hosts the showcase's own ProgressOverlayCard — the demonstration that it takes any consumer control. Both buttons disable while a task runs." />
 
@@ -77,7 +71,7 @@
                                      Description="Non-blocking notifications, one per severity"
                                      IconData="{ei:IconGeometry Info}"
                                      IsExpanded="True">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="12" DataContext="{Binding InfoBars}">
           <TextBlock Classes="hint"
                      Text="An info bar notifies without blocking; its severity selects the icon and the colours. Awaiting ShowAsync completes when the bar closes — dismissed, or by itself once a display duration elapses." />
 

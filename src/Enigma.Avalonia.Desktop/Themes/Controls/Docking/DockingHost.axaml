@@ -7,15 +7,19 @@
             <ControlTemplate>
                 <Panel x:Name="PART_RootPanel" Background="Transparent">
                     <ContentControl x:Name="PART_RootHost" />
+                    <!-- The drop preview: the accent at half strength on the border, a quarter on the
+                         fill (the inner opacity multiplies the outer one). -->
                     <Border x:Name="PART_DropOverlay"
-                            Background="#40007ACC"
-                            BorderBrush="#80007ACC"
+                            BorderBrush="{DynamicResource EnigmaAccentBrush}"
                             BorderThickness="2"
                             CornerRadius="4"
+                            Opacity="0.5"
                             IsVisible="False"
                             IsHitTestVisible="False"
                             HorizontalAlignment="Left"
-                            VerticalAlignment="Top" />
+                            VerticalAlignment="Top">
+                        <Border Background="{DynamicResource EnigmaAccentBrush}" Opacity="0.5" />
+                    </Border>
                 </Panel>
             </ControlTemplate>
         </Setter>

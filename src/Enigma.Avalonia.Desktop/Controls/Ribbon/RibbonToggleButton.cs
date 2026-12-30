@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 
 namespace Enigma.Avalonia.Desktop.Controls.Ribbon;
 
@@ -34,6 +35,12 @@ public class RibbonToggleButton : TemplatedControl
     /// <summary>Defines the <see cref="CommandParameter"/> property.</summary>
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvaloniaProperty.Register<RibbonToggleButton, object?>(nameof(CommandParameter));
+
+    /// <summary>Follows <see cref="Command"/> while the control is on screen.</summary>
+    private readonly CommandWatcher _commandWatcher;
+
+    /// <summary>Initializes a new instance of the <see cref="RibbonToggleButton"/> class.</summary>
+    public RibbonToggleButton() => _commandWatcher = new CommandWatcher(UpdateIsEffectivelyEnabled);
 
     /// <summary>Gets or sets the text label displayed beneath the button icon.</summary>
     public string? Header
@@ -70,7 +77,39 @@ public class RibbonToggleButton : TemplatedControl
         set => SetValue(CommandParameterProperty, value);
     }
 
-    /// <summary>Updates the <c>:checked</c> pseudo-class when <see cref="IsChecked"/> changes.</summary>
+    /// <summary>Gets a value indicating whether the button is enabled: it is not while <see cref="Command"/> cannot execute.</summary>
+    protected override bool IsEnabledCore => base.IsEnabledCore && _commandWatcher.CanExecute;
+
+    /// <summary>Starts following <see cref="Command"/>.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        WatchCommand();
+    }
+
+    /// <summary>Stops following <see cref="Command"/>, which may live longer than the button.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _commandWatcher.Watch(null);
+    }
+
+    /// <summary>Follows the current <see cref="Command"/> and enables or disables the button accordingly.</summary>
+    private void WatchCommand()
+    {
+        if (!this.IsAttachedToVisualTree())
+            return;
+
+        _commandWatcher.Watch(Command, CommandParameter);
+        UpdateIsEffectivelyEnabled();
+    }
+
+    /// <summary>
+    /// Updates the <c>:checked</c> pseudo-class when <see cref="IsChecked"/> changes, and follows
+    /// <see cref="Command"/> when it or its parameter changes.
+    /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -83,23 +122,42 @@ public class RibbonToggleButton : TemplatedControl
             else
                 PseudoClasses.Remove(":checked");
         }
+
+        if (change.Property == CommandProperty || change.Property == CommandParameterProperty)
+            WatchCommand();
+
+        // A press can disable the control, by a command that runs: no release may come to end the press then.
+        if (change.Property == IsEffectivelyEnabledProperty && !change.GetNewValue<bool>())
+            PseudoClasses.Remove(":pressed");
     }
 
     /// <summary>Applies the <c>:pressed</c> pseudo-class, toggles <see cref="IsChecked"/>, and executes <see cref="Command"/> on pointer press.</summary>
+    /// <remarks>
+    /// Only the left button acts (a touch or a pen counts as one). Any other press is left unhandled.
+    /// </remarks>
     /// <param name="e">The pointer pressed event data.</param>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        PseudoClasses.Add(":pressed");
 
-        IsChecked = !IsChecked;
-
-        if (Command is { } command && command.CanExecute(CommandParameter))
-        {
-            command.Execute(CommandParameter);
-        }
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
 
         e.Handled = true;
+
+        // Not every command announces that it can no longer execute. The state must not change without it.
+        if (Command?.CanExecute(CommandParameter) == false)
+        {
+            WatchCommand();
+            return;
+        }
+
+        PseudoClasses.Add(":pressed");
+        IsChecked = !IsChecked;
+
+        // Asked again: flipping the state may change the command's answer, or its bound parameter.
+        if (Command is { } command && command.CanExecute(CommandParameter))
+            command.Execute(CommandParameter);
     }
 
     /// <summary>Removes the <c>:pressed</c> pseudo-class when the pointer is released.</summary>

@@ -16,20 +16,6 @@ public class ULongEditor : BaseEditor<ulong>
     /// <returns><see langword="true"/> if parsing succeeded; otherwise <see langword="false"/>.</returns>
     protected override bool TryParse(string? text, out ulong result)
     {
-        return ulong.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out result);
-    }
-
-    /// <summary>
-    /// Formats <paramref name="value"/> as a string using <see cref="BaseEditor{T}.FormatString"/> when set,
-    /// or invariant culture default formatting otherwise.
-    /// </summary>
-    /// <param name="value">The value to format.</param>
-    /// <returns>The formatted string representation of <paramref name="value"/>.</returns>
-    protected override string FormatValue(ulong value)
-    {
-        if (!string.IsNullOrEmpty(FormatString))
-            return value.ToString(FormatString, CultureInfo.InvariantCulture);
-
-        return value.ToString(CultureInfo.InvariantCulture);
+        return InvariantNumber.TryParse(text, NumberStyles.Integer, FormatString, SeparatorsAreRendered, out result);
     }
 }

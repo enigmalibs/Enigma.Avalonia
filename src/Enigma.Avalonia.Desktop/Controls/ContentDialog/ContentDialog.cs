@@ -1,11 +1,11 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
-using Avalonia.Interactivity;
 using Avalonia.Media;
 
 namespace Enigma.Avalonia.Desktop.Controls.ContentDialog;
@@ -18,6 +18,24 @@ public class ContentDialog : ContentControl
 {
     /// <summary>The <c>PART_Overlay</c> border used to detect clicks outside the dialog card, closing it with <see cref="DialogResult.None"/>.</summary>
     private Border? _overlayPart;
+
+    /// <summary>The button of <c>PART_PrimaryButton</c>.</summary>
+    private readonly DialogButton _primaryButton;
+
+    /// <summary>The button of <c>PART_SecondaryButton</c>.</summary>
+    private readonly DialogButton _secondaryButton;
+
+    /// <summary>The button of <c>PART_CloseButton</c>.</summary>
+    private readonly DialogButton _closeButton;
+
+    /// <summary>The three buttons, in the order the main one is looked for.</summary>
+    private readonly DialogButton[] _buttons;
+
+    /// <summary>Moves the focus into the dialog and back.</summary>
+    private readonly DialogFocus _focus;
+
+    /// <summary>Reports the closings, to <see cref="Closed"/> and to what awaits <see cref="ShowAsync"/>.</summary>
+    private readonly Dismissal<DialogResult> _dismissal;
 
     /// <summary>Defines the <see cref="Title"/> property.</summary>
     public static readonly StyledProperty<string?> TitleProperty =
@@ -62,6 +80,10 @@ public class ContentDialog : ContentControl
     /// <summary>Defines the <see cref="DefaultButton"/> property.</summary>
     public static readonly StyledProperty<DefaultButton> DefaultButtonProperty =
         AvaloniaProperty.Register<ContentDialog, DefaultButton>(nameof(DefaultButton), DefaultButton.None);
+
+    /// <summary>Defines the <see cref="FocusMainButton"/> property.</summary>
+    public static readonly StyledProperty<bool> FocusMainButtonProperty =
+        AvaloniaProperty.Register<ContentDialog, bool>(nameof(FocusMainButton), true);
 
     /// <summary>Defines the <see cref="IsOpen"/> property.</summary>
     public static readonly StyledProperty<bool> IsOpenProperty =
@@ -179,11 +201,32 @@ public class ContentDialog : ContentControl
         set => SetValue(IsCloseButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets which button is styled as the default (keyboard-focused) action.</summary>
+    /// <summary>
+    /// Gets or sets which button is the dialog's main one: the one <see cref="FocusMainButton"/> focuses.
+    /// </summary>
+    /// <remarks>
+    /// With <c>None</c>, or when that button is hidden or disabled, the main button is the first usable one
+    /// of primary, secondary and close. It does not change how the buttons look.
+    /// </remarks>
     public DefaultButton DefaultButton
     {
         get => GetValue(DefaultButtonProperty);
         set => SetValue(DefaultButtonProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the main button (see <see cref="DefaultButton"/>) gets the
+    /// keyboard focus when the dialog opens, so that <c>Enter</c> presses it and <c>Escape</c> closes the
+    /// dialog. Defaults to <see langword="true"/>.
+    /// </summary>
+    /// <remarks>
+    /// Content that takes the focus itself keeps it. When the dialog closes with the focus inside it, the
+    /// element that had the focus before gets it back, whatever the value of this property.
+    /// </remarks>
+    public bool FocusMainButton
+    {
+        get => GetValue(FocusMainButtonProperty);
+        set => SetValue(FocusMainButtonProperty, value);
     }
 
     /// <summary>Gets or sets a value indicating whether the dialog is currently visible.</summary>
@@ -263,8 +306,23 @@ public class ContentDialog : ContentControl
         set => SetValue(DialogMaxHeightProperty, value);
     }
 
-    /// <summary>Raised when the dialog is closed, with the <see cref="DialogResult"/> indicating which button was pressed.</summary>
+    /// <summary>
+    /// Raised once each time the dialog closes, with the <see cref="DialogResult"/> indicating which button was
+    /// pressed. Setting <see cref="IsOpen"/> to <see langword="false"/> reports <see cref="DialogResult.None"/>,
+    /// once the property change has been processed.
+    /// </summary>
     public event EventHandler<DialogResult>? Closed;
+
+    /// <summary>Initializes a new instance of the <see cref="ContentDialog"/> class.</summary>
+    public ContentDialog()
+    {
+        _primaryButton = new DialogButton(this, PrimaryButtonCommandProperty, IsPrimaryButtonEnabledProperty, UpdateButtons, () => CloseDialog(DialogResult.Primary));
+        _secondaryButton = new DialogButton(this, SecondaryButtonCommandProperty, IsSecondaryButtonEnabledProperty, UpdateButtons, () => CloseDialog(DialogResult.Secondary));
+        _closeButton = new DialogButton(this, CloseButtonCommandProperty, IsCloseButtonEnabledProperty, UpdateButtons, () => CloseDialog(DialogResult.Close));
+        _buttons = [_primaryButton, _secondaryButton, _closeButton];
+        _focus = new DialogFocus(this, FindMainButton);
+        _dismissal = new Dismissal<DialogResult>(result => Closed?.Invoke(this, result));
+    }
 
     /// <summary>
     /// Finds template parts for the overlay and all three buttons, and wires click and pointer handlers.
@@ -274,29 +332,100 @@ public class ContentDialog : ContentControl
     {
         base.OnApplyTemplate(e);
 
+        // The template can be applied more than once: drop the previous part's handler first.
+        if (_overlayPart is not null)
+            _overlayPart.PointerPressed -= OnOverlayPointerPressed;
+
         _overlayPart = e.NameScope.Find<Border>("PART_Overlay");
-        if (_overlayPart != null)
-        {
+
+        if (_overlayPart is not null)
             _overlayPart.PointerPressed += OnOverlayPointerPressed;
-        }
 
-        var primaryButton = e.NameScope.Find<Button>("PART_PrimaryButton");
-        if (primaryButton != null)
-        {
-            primaryButton.Click += OnPrimaryButtonClick;
-        }
+        _primaryButton.Attach(e.NameScope.Find<Button>("PART_PrimaryButton"));
+        _secondaryButton.Attach(e.NameScope.Find<Button>("PART_SecondaryButton"));
+        _closeButton.Attach(e.NameScope.Find<Button>("PART_CloseButton"));
+        UpdateButtons();
+    }
 
-        var secondaryButton = e.NameScope.Find<Button>("PART_SecondaryButton");
-        if (secondaryButton != null)
-        {
-            secondaryButton.Click += OnSecondaryButtonClick;
-        }
+    /// <summary>
+    /// Moves the focus into the dialog when it opens, and back when it closes. Reports a closing that came
+    /// from <see cref="IsOpen"/> itself.
+    /// </summary>
+    /// <param name="change">Details about the property that changed.</param>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
 
-        var closeButton = e.NameScope.Find<Button>("PART_CloseButton");
-        if (closeButton != null)
+        if (change.Property == IsOpenProperty
+            || change.Property == PrimaryButtonCommandProperty || change.Property == IsPrimaryButtonEnabledProperty
+            || change.Property == SecondaryButtonCommandProperty || change.Property == IsSecondaryButtonEnabledProperty
+            || change.Property == CloseButtonCommandProperty || change.Property == IsCloseButtonEnabledProperty)
+            UpdateButtons();
+
+        if (change.Property != IsOpenProperty)
+            return;
+
+        if (change.GetNewValue<bool>())
+            _focus.OnOpened();
+        else
         {
-            closeButton.Click += OnCloseButtonClick;
+            _focus.OnClosing();
+
+            if (!_dismissal.IsClosing)
+            {
+                DialogResult = DialogResult.None;
+                _dismissal.ReportLater(DialogResult.None);
+            }
         }
+    }
+
+    /// <summary>Focuses the main button of a dialog that was already open when it was added to a window.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        if (!IsOpen)
+            return;
+
+        UpdateButtons();
+        _focus.OnOpened();
+    }
+
+    /// <summary>
+    /// Forgets the element to give the focus back to, which belongs to the window the dialog leaves, and stops
+    /// watching the commands, which may live longer than that window.
+    /// </summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _focus.Forget();
+        Array.ForEach(_buttons, button => button.StopWatching());
+    }
+
+    /// <summary>Enables or disables the buttons of an open dialog.</summary>
+    private void UpdateButtons() => Array.ForEach(_buttons, button => button.Update());
+
+    /// <summary>
+    /// Finds the main button: the one <see cref="DefaultButton"/> names, or else the first one the user can
+    /// press.
+    /// </summary>
+    /// <returns>The button, or <see langword="null"/> when none can be pressed.</returns>
+    private Button? FindMainButton()
+    {
+        var named = DefaultButton switch
+        {
+            DefaultButton.Primary => _primaryButton,
+            DefaultButton.Secondary => _secondaryButton,
+            DefaultButton.Close => _closeButton,
+            _ => null,
+        };
+
+        return _buttons
+            .Prepend(named)
+            .Select(button => button?.Part)
+            .FirstOrDefault(part => part is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true });
     }
 
     /// <summary>Closes the dialog with <see cref="DialogResult.None"/> when the Escape key is pressed while the dialog is open.</summary>
@@ -318,74 +447,46 @@ public class ContentDialog : ContentControl
         CloseDialog(DialogResult.None);
     }
 
-    /// <summary>Executes <see cref="PrimaryButtonCommand"/> and closes the dialog with <see cref="DialogResult.Primary"/>.</summary>
-    private void OnPrimaryButtonClick(object? sender, RoutedEventArgs e)
-    {
-        PrimaryButtonCommand?.Execute(null);
-        CloseDialog(DialogResult.Primary);
-    }
-
-    /// <summary>Executes <see cref="SecondaryButtonCommand"/> and closes the dialog with <see cref="DialogResult.Secondary"/>.</summary>
-    private void OnSecondaryButtonClick(object? sender, RoutedEventArgs e)
-    {
-        SecondaryButtonCommand?.Execute(null);
-        CloseDialog(DialogResult.Secondary);
-    }
-
-    /// <summary>Executes <see cref="CloseButtonCommand"/> and closes the dialog with <see cref="DialogResult.Close"/>.</summary>
-    private void OnCloseButtonClick(object? sender, RoutedEventArgs e)
-    {
-        CloseButtonCommand?.Execute(null);
-        CloseDialog(DialogResult.Close);
-    }
-
-    /// <summary>Sets <see cref="DialogResult"/>, closes the dialog, and raises the <see cref="Closed"/> event.</summary>
+    /// <summary>
+    /// Sets <see cref="DialogResult"/>, closes the dialog, and reports the result. Does nothing when the
+    /// dialog is closed already, as after a button command that closed it.
+    /// </summary>
     /// <param name="result">The result to report.</param>
     private void CloseDialog(DialogResult result)
     {
-        DialogResult = result;
-        IsOpen = false;
-        Closed?.Invoke(this, result);
+        if (!IsOpen)
+            return;
+
+        _dismissal.Close(result, () =>
+        {
+            DialogResult = result;
+            IsOpen = false;
+        });
     }
 
     /// <summary>Closes the dialog immediately, setting <see cref="DialogResult"/> to <see cref="DialogResult.None"/>.</summary>
-    /// <returns>A task that completes when the dialog has closed.</returns>
+    /// <returns>A completed task: the dialog has closed when the method returns.</returns>
     public Task HideAsync()
     {
-        if (!IsOpen)
-            return Task.CompletedTask;
-
-        var tcs = new TaskCompletionSource();
-        EventHandler<DialogResult>? handler = null;
-
-        handler = (s, result) =>
-        {
-            Closed -= handler;
-            tcs.SetResult();
-        };
-
-        Closed += handler;
         CloseDialog(DialogResult.None);
-
-        return tcs.Task;
+        return Task.CompletedTask;
     }
 
-    /// <summary>Opens the dialog and returns a task that resolves to the <see cref="DialogResult"/> when it closes.</summary>
+    /// <summary>
+    /// Opens the dialog and returns a task that resolves to the <see cref="DialogResult"/> when it closes,
+    /// whatever closes it.
+    /// </summary>
     /// <returns>A task that completes with the <see cref="DialogResult"/> when the dialog is dismissed.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if the dialog is open already: one answer cannot be given to two questions.
+    /// </exception>
     public Task<DialogResult> ShowAsync()
     {
-        var tcs = new TaskCompletionSource<DialogResult>();
-        EventHandler<DialogResult>? handler = null;
+        if (IsOpen)
+            throw new InvalidOperationException("The dialog is already open. Wait until it has closed before showing it again.");
 
-        handler = (s, result) =>
-        {
-            Closed -= handler;
-            tcs.SetResult(result);
-        };
-
-        Closed += handler;
+        var answer = _dismissal.Task;
         IsOpen = true;
-
-        return tcs.Task;
+        return answer;
     }
 }

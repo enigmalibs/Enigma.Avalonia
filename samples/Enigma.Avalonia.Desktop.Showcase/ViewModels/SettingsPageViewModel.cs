@@ -1,8 +1,11 @@
 using System.Collections.Generic;
+using System.Linq;
 using Avalonia;
+using Avalonia.Media;
 using Avalonia.Styling;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Enigma.Avalonia.Desktop.Theming;
 
 namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
@@ -20,12 +23,17 @@ namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 /// is ever a literal — including in content built in C#. The Charts page listens for the same change
 /// and rebuilds its series, so nothing on screen is left behind.
 /// </para>
+/// <para>
+/// The accent picker works the same way: it sets the one <see cref="AccentPalette"/> that
+/// <c>App.axaml</c> merges after the theme.
+/// </para>
 /// </remarks>
 public class SettingsPageViewModel : ObservableObject
 {
     /// <summary>Initializes a new instance of the <see cref="SettingsPageViewModel"/> class.</summary>
     public SettingsPageViewModel()
     {
+        SelectedAccent = Accents[0];
         CardClickedCommand = new RelayCommand<string?>(OnCardClicked);
         ConfigureNotificationsCommand = new RelayCommand(OnConfigureNotifications);
     }
@@ -50,6 +58,33 @@ public class SettingsPageViewModel : ObservableObject
             LastAction = value ? "Switched to the dark theme" : "Switched to the light theme";
         }
     } = Application.Current?.ActualThemeVariant == ThemeVariant.Dark;
+
+    /// <summary>Gets the accent colours offered by the accent picker, the theme's own first.</summary>
+    public IReadOnlyList<AccentChoice> Accents { get; } =
+    [
+        new("Theme default", null),
+        new("Purple", Color.Parse("#7A5AF8")),
+        new("Teal", Color.Parse("#0F8B8D")),
+        new("Green", Color.Parse("#2E8B57")),
+        new("Orange", Color.Parse("#D9620F")),
+        new("Red", Color.Parse("#D13438")),
+    ];
+
+    /// <summary>Gets or sets the selected accent colour, applied to the whole application at once.</summary>
+    public AccentChoice? SelectedAccent
+    {
+        get;
+        set
+        {
+            if (!SetProperty(ref field, value) || value is null) return;
+
+            var palette = Application.Current?.Resources.MergedDictionaries.OfType<AccentPalette>().FirstOrDefault();
+            if (palette is null || palette.Accent == value.Color) return;
+
+            palette.Accent = value.Color;
+            LastAction = $"Accent colour set to {value.Name}";
+        }
+    }
 
     /// <summary>Gets the regions offered by the region picker.</summary>
     public IReadOnlyList<string> Regions { get; } =

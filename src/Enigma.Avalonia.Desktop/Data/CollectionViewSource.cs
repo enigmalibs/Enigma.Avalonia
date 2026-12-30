@@ -25,6 +25,9 @@ public class CollectionViewSource : AvaloniaObject
 
     private CollectionView? _view;
 
+    /// <summary>The handlers of <see cref="Filter"/>.</summary>
+    private EventHandler<FilterEventArgs>? _filter;
+
     /// <summary>
     /// Initializes a new instance of <see cref="CollectionViewSource"/> and subscribes to
     /// changes on <see cref="SortDescriptions"/> and <see cref="GroupDescriptions"/>.
@@ -42,9 +45,22 @@ public class CollectionViewSource : AvaloniaObject
 
     /// <summary>
     /// Raised for each item when the view is refreshed, allowing handlers to accept or reject
-    /// individual items by setting <see cref="FilterEventArgs.Accepted"/>.
+    /// individual items by setting <see cref="FilterEventArgs.Accepted"/>. Adding or removing a handler
+    /// refreshes the view.
     /// </summary>
-    public event EventHandler<FilterEventArgs>? Filter;
+    public event EventHandler<FilterEventArgs>? Filter
+    {
+        add
+        {
+            _filter += value;
+            ApplyFilter();
+        }
+        remove
+        {
+            _filter -= value;
+            ApplyFilter();
+        }
+    }
 
     /// <summary>Gets or sets the source collection to wrap. Changing this property rebuilds the <see cref="View"/>.</summary>
     public IEnumerable? Source
@@ -60,54 +76,50 @@ public class CollectionViewSource : AvaloniaObject
     public CollectionView? View => _view;
 
     /// <summary>Gets the list of sort criteria applied to the view.</summary>
-    public AvaloniaList<SortDescription> SortDescriptions { get; } = new();
+    public AvaloniaList<SortDescription> SortDescriptions { get; } = new() { ResetBehavior = ResetBehavior.Remove };
 
     /// <summary>Gets the list of group descriptions applied to the view.</summary>
-    public AvaloniaList<PropertyGroupDescription> GroupDescriptions { get; } = new();
+    public AvaloniaList<PropertyGroupDescription> GroupDescriptions { get; } = new() { ResetBehavior = ResetBehavior.Remove };
 
     private void OnSourceChanged()
     {
-        // Detach old view
-        if (_view is not null)
-        {
-            _view.Detach();
-            DetachDescriptionChangedHandlers(_view.SortDescriptions);
-            DetachGroupDescriptionChangedHandlers(_view.GroupDescriptions);
-        }
+        _view?.Detach();
 
-        var source = Source;
-        if (source is null)
-        {
-            SetAndRaise(ViewProperty, ref _view, null);
-            return;
-        }
-
-        var view = new CollectionView(source)
-        {
-            SortDescriptions = SortDescriptions,
-            GroupDescriptions = GroupDescriptions,
-        };
-
-        if (Filter is not null)
-        {
-            view.Filter = item =>
-            {
-                var args = new FilterEventArgs(item);
-                Filter.Invoke(this, args);
-                return args.Accepted;
-            };
-        }
-
-        AttachDescriptionChangedHandlers(SortDescriptions);
-        AttachGroupDescriptionChangedHandlers(GroupDescriptions);
+        var view = Source is { } source
+            ? new CollectionView(source) { SortDescriptions = SortDescriptions, GroupDescriptions = GroupDescriptions, Filter = CreateFilter() }
+            : null;
 
         SetAndRaise(ViewProperty, ref _view, view);
-
-        // SetAndRaise takes _view by ref, which resets the compiler's null-state for the field to its
-        // declared CollectionView?. The value just assigned is the non-null `view` local, so the
-        // suppression is safe. (Solution invariant §2.4.3 requires a justification for every `!`.)
-        _view!.Refresh();
+        view?.Refresh();
     }
+
+    /// <summary>Gives the view the current <see cref="Filter"/> handlers, and refreshes it.</summary>
+    private void ApplyFilter()
+    {
+        if (_view is null)
+            return;
+
+        _view.Filter = CreateFilter();
+        _view.Refresh();
+    }
+
+    /// <summary>Wraps the <see cref="Filter"/> handlers in a predicate.</summary>
+    /// <returns>The predicate, or <see langword="null"/> when there is no handler.</returns>
+    private Predicate<object>? CreateFilter()
+    {
+        if (_filter is not { } filter)
+            return null;
+
+        return item =>
+        {
+            FilterEventArgs args = new(item);
+            filter(this, args);
+            return args.Accepted;
+        };
+    }
+
+    // The two handlers below see every description come and go: the lists report the items of a Clear() as
+    // removed (ResetBehavior.Remove), so each description is followed exactly while it is in its list.
 
     private void OnSortDescriptionsCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
@@ -144,28 +156,4 @@ public class CollectionViewSource : AvaloniaObject
     }
 
     private void OnDescriptionChanged(object? sender, EventArgs e) => _view?.Refresh();
-
-    private void AttachDescriptionChangedHandlers(AvaloniaList<SortDescription> descriptions)
-    {
-        foreach (var desc in descriptions)
-            desc.DescriptionChanged += OnDescriptionChanged;
-    }
-
-    private void DetachDescriptionChangedHandlers(AvaloniaList<SortDescription> descriptions)
-    {
-        foreach (var desc in descriptions)
-            desc.DescriptionChanged -= OnDescriptionChanged;
-    }
-
-    private void AttachGroupDescriptionChangedHandlers(AvaloniaList<PropertyGroupDescription> descriptions)
-    {
-        foreach (var desc in descriptions)
-            desc.DescriptionChanged += OnDescriptionChanged;
-    }
-
-    private void DetachGroupDescriptionChangedHandlers(AvaloniaList<PropertyGroupDescription> descriptions)
-    {
-        foreach (var desc in descriptions)
-            desc.DescriptionChanged -= OnDescriptionChanged;
-    }
 }

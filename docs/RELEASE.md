@@ -13,7 +13,7 @@ outward-facing — the merge, the tag, the push, the publishing `pack` and `dotn
 run by a human. The NuGet API key is a secret: never stored in the repository, never committed,
 never echoed.
 
-Replace `X.Y.Z` with the version being released (e.g. `1.3.0`) throughout. The version lives in the
+Replace `X.Y.Z` with the version being released (e.g. `1.4.0`) throughout. The version lives in the
 two library csproj files (`<Version>`) and nowhere else — no other project in the solution carries a
 package version — and both carry the same value.
 
@@ -30,9 +30,9 @@ Run from the repository root, on the branch that will be merged:
 - [ ] The packed READMEs reflect `X.Y.Z` — the root `README.md` (Desktop's: badges and the "what's
       new" callout) and `src/Enigma.Avalonia.Mobile/README.md` (Mobile's: its Avalonia version line).
 - [ ] `SECURITY.md`'s supported-versions row still covers the version being released.
-- [ ] Desktop's `<TargetFrameworks>` reads `net8.0;net10.0`, Mobile's `<TargetFramework>` reads
-      `net10.0`. There is deliberately **no** `netstandard2.0`: Avalonia 12 ships `lib/net8.0` and
-      `lib/net10.0` assets only, so a `netstandard2.0` target could not resolve the dependency. Any
+- [ ] `<TargetFramework>` reads `net10.0` in both libraries. There is deliberately **no**
+      `netstandard2.0`: Avalonia 12 ships `lib/net8.0` and `lib/net10.0` assets only, so a
+      `netstandard2.0` target could not resolve the dependency. Any
       change here is a compatibility decision — propose it, confirm it, and log it in
       `RELEASENOTES.md` *Compatibility*.
 - [ ] Clean, warning-free build across all TFMs:
@@ -84,12 +84,18 @@ git push origin X.Y.Z
 ## 4. Pack
 
 `GeneratePackageOnBuild` is **off** for both libraries, so no `.nupkg` is produced on an ordinary
-build — pack each explicitly in Release to get the artifacts you publish:
+build. One script packs both in Release:
 
 ```bash
-dotnet pack src/Enigma.Avalonia.Desktop/Enigma.Avalonia.Desktop.csproj -c Release -o ./artifacts
-dotnet pack src/Enigma.Avalonia.Mobile/Enigma.Avalonia.Mobile.csproj -c Release -o ./artifacts
+./packaging/pack.sh          # Linux, macOS, Git Bash
+.\packaging\pack.ps1         # PowerShell
+packaging\pack.bat           # cmd
 ```
+
+**It starts with `git clean -dxf`: every file git does not track is deleted**, build outputs and any new
+file not yet added. Before that it checks the tools, that it runs on the root of the repository, and that
+both libraries carry the same `<Version>`; if one of these fails it stops and deletes nothing. It neither
+tags nor pushes.
 
 This writes `./artifacts/Enigma.Avalonia.Desktop.X.Y.Z.nupkg` and
 `./artifacts/Enigma.Avalonia.Mobile.X.Y.Z.nupkg` — and nothing else. `artifacts/` is already covered
@@ -105,16 +111,18 @@ Confirm the version in both filenames matches the tag, then inspect each package
       landing-page failure, not a build error. Desktop's is the root `README.md`, Mobile's its own
       `src/Enigma.Avalonia.Mobile/README.md`; a swapped one shows the wrong landing page.
 - [ ] `LICENSE.md` is present.
+- [ ] The package's own icon is present, and the nuspec's `<icon>` names it:
+      `enigma-avalonia-desktop-128.png` for Desktop, `enigma-avalonia-mobile-128.png` for Mobile.
 - [ ] In the nuspec: `<version>` is `X.Y.Z`, `<title>`, `<license type="file">LICENSE.md</license>`,
       `<readme>README.md</readme>` and `<releaseNotes>` are all correct.
-- [ ] Desktop's dependency groups are exactly `net8.0` and `net10.0`, each listing `Avalonia`,
-      `Avalonia.Themes.Fluent`, `CommunityToolkit.Mvvm` and `Enigma.Core` at the versions pinned in
+- [ ] Desktop's dependency group is exactly `net10.0`, listing `Avalonia`,
+      `Avalonia.Themes.Fluent` and `CommunityToolkit.Mvvm` at the versions pinned in
       `Directory.Packages.props`. Mobile's is exactly one group, `net10.0`, listing `Avalonia` and
       `Avalonia.Themes.Fluent` only. Neither lists a showcase-only package (`Enigma.Icons.Avalonia`,
       `LiveChartsCore.*`, `Avalonia.Desktop`, `Avalonia.Fonts.Inter`,
       `AvaloniaUI.DiagnosticsSupport`, `Microsoft.Extensions.Hosting`) or a test package, and Mobile
       does not depend on Desktop.
-- [ ] Desktop's `lib/net8.0/` and `lib/net10.0/` each carry both `Enigma.Avalonia.Desktop.dll` and
+- [ ] Desktop's `lib/net10.0/` carries both `Enigma.Avalonia.Desktop.dll` and
       `Enigma.Avalonia.Desktop.xml` — the XML documentation file is part of the public surface.
       Mobile's `lib/net10.0/` carries `Enigma.Avalonia.Mobile.dll` and `Enigma.Avalonia.Mobile.xml`.
 

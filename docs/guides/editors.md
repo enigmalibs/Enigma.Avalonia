@@ -31,10 +31,10 @@ ViewModel never sees the bad input, and correcting the text clears the error on 
 | `ULongEditor` | `Value` | `ulong?` | `ulong.TryParse`, `NumberStyles.Integer` | none |
 | `SingleEditor` | `Value` | `float?` | `float.TryParse`, `NumberStyles.Float \| AllowLeadingSign` | none |
 | `DoubleEditor` | `Value` | `double?` | `double.TryParse`, `NumberStyles.Float \| AllowLeadingSign` | none |
-| `DecimalEditor` | `Value` | `decimal?` | `decimal.TryParse`, `NumberStyles.Number` | none |
+| `DecimalEditor` | `Value` | `decimal?` | `decimal.TryParse`, `NumberStyles.Number`, grouped by three | none |
 | `ByteArrayEditor` (abstract) | `Value` | `byte[]?` | defined by the subclass | none |
-| `HexadecimalEditor` | `Value` | `byte[]?` | `HexService.Decode` | none |
-| `Base64Editor` | `Value` | `byte[]?` | `Base64Service.Decode` | none |
+| `HexadecimalEditor` | `Value` | `byte[]?` | `Convert.FromHexString`, whitespace ignored | none |
+| `Base64Editor` | `Value` | `byte[]?` | `Convert.FromBase64String`, whitespace ignored | none |
 
 No editor declares a minimum, maximum or format property of its own. The only formatting knob is
 `FormatString`, declared once on `BaseEditor<T>` and passed to the value's
@@ -44,10 +44,20 @@ concern — it belongs to the bound property, and the editor renders whatever `I
 reports (see [Validation from the ViewModel](#validation-from-the-viewmodel)). Input length is
 capped with the inherited `TextBox.MaxLength`.
 
-`DecimalEditor` is the one editor whose parse rule is looser than its siblings:
-`NumberStyles.Number` accepts invariant group separators, so `1,999.99` is valid input. Every other
-numeric editor rejects a comma outright rather than reinterpreting it, so a value can never change
-magnitude because of the machine's locale.
+`SingleEditor` and `DoubleEditor` accept finite numbers only. `NaN`, `Infinity` and a number too large for the
+type, such as `1e999`, are errors: they would pass a range check written with `<` and `>`. A `Value` your code
+sets to one of them is still displayed.
+
+A comma is never taken for a decimal separator, and never dropped where it could be one:
+
+- **`DecimalEditor` accepts invariant group separators**, so `1,999.99` is valid input. The other numeric
+  editors accept them only when their own `FormatString` writes them (`N2`, `#,##0`), and refuse every
+  comma otherwise.
+- **A separator has to group three digits.** `1,5`, `3,14` and `0,500` are errors in every editor, not 15,
+  314 and 500, so a value never changes magnitude because of the reader's locale.
+- **The separators the editor wrote itself are ignored while the text is edited.** With
+  `FormatString="N2"`, a digit added to `1,234.50` gives `1,2345.50`: the editor reads 12345.50 and writes
+  `12,345.50` when the focus leaves.
 
 ## Key types
 
@@ -57,13 +67,9 @@ magnitude because of the machine's locale.
 | `BaseEditor<T>` | `Enigma.Avalonia.Desktop.Controls.Editors` | Abstract base for typed struct editors (`where T : struct`). Adds `Value`, `FormatString`, `NullWhenEmpty` and the `TryParse` / `FormatValue` extension points. |
 | `ByteArrayEditor` | `Enigma.Avalonia.Desktop.Controls.Editors` | Abstract `MultiLineTextEditor` that edits a `byte[]?` as encoded text. |
 | `TextEditor`, `MultiLineTextEditor` | `Enigma.Avalonia.Desktop.Controls.Editors` | The string editors; the multi-line one is also the base of the binary editors. |
-| `Base64Service`, `HexService` | `Enigma.Core.Encoding` | Perform the encoding for `Base64Editor` and `HexadecimalEditor`. |
 
-The Base64 and hexadecimal encoding is not hand-rolled here. `Base64Editor` and `HexadecimalEditor`
-each hold a static `Enigma.Core.Encoding.Base64Service` / `HexService` from the **Enigma.Core**
-package and call `Encode(byte[])` and `Decode(string)` on it. Enigma.Core is a package dependency of
-`Enigma.Avalonia.Desktop`, so it arrives transitively — you never reference it yourself unless you
-use it directly.
+The Base64 and hexadecimal encoding is .NET's own (`System.Convert`), so the two editors bring no
+dependency.
 
 `BaseEditor` exposes these styled properties, all bindable:
 
@@ -79,7 +85,8 @@ use it directly.
 | `SelectAllTextOnFocus` | `bool` | `true` | Selects all text when the control gains focus. `MultiLineTextEditor` turns it off. |
 
 `BaseEditor<T>` adds `Value` (`T?`, two-way by default, data-validation enabled), `FormatString`
-(`string?`) and `NullWhenEmpty` (`bool`). `ByteArrayEditor` adds only `Value` (`byte[]?`, two-way).
+(`string?`) and `NullWhenEmpty` (`bool`). `ByteArrayEditor` adds only `Value` (`byte[]?`, two-way
+by default, data-validation enabled).
 
 ## Usage
 
@@ -235,9 +242,9 @@ public class SearchViewModel : ObservableObject
 
 `HexadecimalEditor` and `Base64Editor` both edit a `byte[]?`. Bind the same property to both and
 they mirror each other: type hex into one and the other re-renders the same bytes as Base64.
-Neither control holds a string — the encoding is done by Enigma.Core's `HexService` and
-`Base64Service`. The hex encoder emits lower case and its decoder accepts either case; the Base64
-encoder emits canonical padded Base64 and its decoder tolerates embedded whitespace and line breaks.
+Neither control holds a string, only the bytes. The hex editor writes lower case and reads either
+case; the Base64 editor writes canonical padded Base64. Both ignore whitespace and line breaks in the
+text, so a wrapped or spaced-out value can be pasted as it is.
 
 ```xml
 <UserControl xmlns="https://github.com/avaloniaui"
@@ -403,9 +410,10 @@ writing selectors; see [theming](theming.md).
 
 ### A custom typed editor
 
-`BaseEditor<T>` is a public extension point: derive from it for any struct, implement `TryParse` and
-`FormatValue`, and you inherit the chrome, the value/text synchronisation, the commit-on-focus-loss
-reformat and the error plumbing. The control theme resolves through `BaseEditor`'s style key, so the
+`BaseEditor<T>` is a public extension point: derive from it for any struct, implement `TryParse`, and you
+inherit the chrome, the value/text synchronisation, the commit-on-focus-loss reformat and the error
+plumbing. The value is written with the invariant culture and your `FormatString`; override
+`FormatValue` when the type needs something else. The control theme resolves through `BaseEditor`'s style key, so the
 subclass is styled correctly with no extra XAML — use it exactly like a built-in editor, binding
 `Value` to a `TimeSpan?`.
 
@@ -420,11 +428,6 @@ public class TimeSpanEditor : BaseEditor<TimeSpan>
 {
     protected override bool TryParse(string? text, out TimeSpan result)
         => TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out result);
-
-    protected override string FormatValue(TimeSpan value)
-        => string.IsNullOrEmpty(FormatString)
-            ? value.ToString("c", CultureInfo.InvariantCulture)
-            : value.ToString(FormatString, CultureInfo.InvariantCulture);
 }
 ```
 
@@ -436,14 +439,8 @@ public class TimeSpanEditor : BaseEditor<TimeSpan>
   inline, so it lands after Avalonia's own focus handling.
 - Reformatting happens on focus loss, and only if the user actually edited the text. Tabbing through
   an untouched editor re-renders from the current `Value` and never re-parses, so a value cannot
-  drift by being tabbed over.
-- `ByteArrayEditor.Value` is registered *without* data validation, unlike `BaseEditor<T>.Value`.
-  DataAnnotations on a `byte[]` property therefore do not reach `HexadecimalEditor` or
-  `Base64Editor`; those two report only their own decode failures. `NullWhenEmpty` does not exist on
-  them either — clearing a binary editor always commits `null`.
-- The binary editors' message text differs by moment: while you type, undecodable text produces
-  `Invalid value '<text>'`; committing on focus loss with the text still undecodable produces the
-  shorter `Invalid value`.
+  drift by being tabbed over. A binary editor keeps the very array you bound.
+- `NullWhenEmpty` does not exist on the binary editors: clearing one always commits `null`.
 - `BaseEditor.UpdateDataValidation` deliberately does not call its base implementation, suppressing
   Avalonia's default `DataValidationErrors` adorner so the editor's own message line is the single
   place errors appear. Nesting an editor inside a `DataValidationErrors` control will not produce

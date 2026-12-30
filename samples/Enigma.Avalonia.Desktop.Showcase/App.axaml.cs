@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.ViewModels;
 using Enigma.Avalonia.Desktop.Showcase.Views;
 using LiveChartsCore;
@@ -56,6 +57,9 @@ public partial class App : Application
         var host = builder.Build();
         host.Start();
         _host = host;
+
+        // Before anything else is resolved, so that a failure during startup is reported too.
+        host.Services.GetRequiredService<FailureReporter>().Attach();
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {

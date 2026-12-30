@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Enigma.Avalonia.Desktop.Data;
@@ -132,21 +133,89 @@ public sealed class CollectionViewSourceTests
         Assert.Equal(6, calls);
     }
 
-    /// <summary>
-    /// Pins a real ordering constraint in the shipped code: the wrapper wires the filter into the
-    /// view only while the source is being assigned, so a handler attached afterwards never runs.
-    /// Subscribe to <c>Filter</c> before setting <c>Source</c>.
-    /// </summary>
+    /// <summary>XAML sets members in the order they are written, so a filter works after the source as well.</summary>
     [Fact]
-    public void AFilterHandlerAttachedAfterTheSource_IsNotApplied()
+    public void AFilterHandler_AppliesAsSoonAsItIsAttachedOrRemoved()
     {
         CollectionViewSource source = new() { Source = People() };
         CollectionView view = ViewOf(source);
 
-        source.Filter += (_, e) => e.Accepted = false;
-        view.Refresh();
+        source.Filter += AcceptEngineering;
+        Assert.Equal(["Alice", "Carol"], ViewProjection.Names(view));
 
+        source.Filter -= AcceptEngineering;
         Assert.Equal(3, view.Count);
+
+        static void AcceptEngineering(object? sender, FilterEventArgs e) =>
+            e.Accepted = e.Item is TestPerson { Department: "Engineering" };
+    }
+
+    /// <summary>One edit is one refresh, whether the description was added before or after the source.</summary>
+    /// <param name="beforeTheSource">Whether the descriptions are added first.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EditingADescription_RefreshesOnce(bool beforeTheSource)
+    {
+        SortDescription sort = new() { PropertyName = nameof(TestPerson.Age) };
+        PropertyGroupDescription group = new() { PropertyName = nameof(TestPerson.Department) };
+        CollectionViewSource source = new();
+        if (!beforeTheSource)
+            source.Source = People();
+        source.SortDescriptions.Add(sort);
+        source.GroupDescriptions.Add(group);
+        if (beforeTheSource)
+            source.Source = People();
+        var refreshes = CountRefreshes(source);
+
+        sort.Direction = SortDirection.Descending;
+        Assert.Equal(1, refreshes());
+
+        group.PropertyName = nameof(TestPerson.Age);
+        Assert.Equal(2, refreshes());
+    }
+
+    /// <summary>A description that left its list has no effect on the view any more, however it left.</summary>
+    /// <param name="clear">Whether the lists are cleared, rather than the descriptions removed.</param>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ADescriptionThatIsGone_NoLongerRefreshesTheView(bool clear)
+    {
+        SortDescription sort = new() { PropertyName = nameof(TestPerson.Age) };
+        PropertyGroupDescription group = new() { PropertyName = nameof(TestPerson.Department) };
+        CollectionViewSource source = new();
+        source.SortDescriptions.Add(sort);
+        source.GroupDescriptions.Add(group);
+        source.Source = People();
+        source.Source = People();
+
+        if (clear)
+        {
+            source.SortDescriptions.Clear();
+            source.GroupDescriptions.Clear();
+        }
+        else
+        {
+            source.SortDescriptions.Remove(sort);
+            source.GroupDescriptions.Remove(group);
+        }
+
+        var refreshes = CountRefreshes(source);
+        sort.Direction = SortDirection.Descending;
+        group.PropertyName = nameof(TestPerson.Age);
+
+        Assert.Equal(0, refreshes());
+    }
+
+    /// <summary>Counts the refreshes of the current view from now on.</summary>
+    /// <param name="source">The wrapper of the view.</param>
+    /// <returns>A function returning the count.</returns>
+    private static Func<int> CountRefreshes(CollectionViewSource source)
+    {
+        var count = 0;
+        ViewOf(source).CollectionChanged += (_, _) => count++;
+        return () => count;
     }
 
     [Fact]

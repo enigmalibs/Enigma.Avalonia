@@ -14,7 +14,8 @@
           <Grid ColumnDefinitions="Auto,*,Auto">
 
             <!-- Icon container -->
-            <Border Grid.Column="0"
+            <Border Classes="label"
+                    Grid.Column="0"
                     Width="40" Height="40"
                     VerticalAlignment="Center"
                     IsVisible="{Binding IconData, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -24,7 +25,8 @@
             </Border>
 
             <!-- Header + Description -->
-            <StackPanel Grid.Column="1"
+            <StackPanel Classes="label"
+                        Grid.Column="1"
                         VerticalAlignment="Center"
                         Margin="12,0,12,0">
               <TextBlock Text="{Binding Header, RelativeSource={RelativeSource TemplatedParent}}"
@@ -47,6 +49,7 @@
 
             <!-- Chevron (shown when Content is null) -->
             <PathIcon x:Name="PART_Chevron"
+                      Classes="label"
                       Grid.Column="2"
                       Width="12" Height="12"
                       VerticalAlignment="Center"
@@ -67,6 +70,11 @@
 
     <Style Selector="^:pressed /template/ Border#PART_Root">
       <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
+    </Style>
+
+    <!-- Content is dimmed by its own control: an editor in a disabled card would fade twice otherwise -->
+    <Style Selector="^:disabled /template/ :is(Control).label">
+      <Setter Property="Opacity" Value="0.5" />
     </Style>
   </ControlTheme>
 

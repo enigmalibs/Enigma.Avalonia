@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
+using Avalonia.Threading;
 
 namespace Enigma.Avalonia.Desktop.Controls.Navigation;
 
@@ -64,6 +66,11 @@ public class NavigationView : TemplatedControl
     /// Indicates whether a synchronization operation is currently in progress to avoid recursive calls.
     /// </summary>
     private bool _isSyncing;
+
+    /// <summary>
+    /// Indicates whether the selection is about to be synchronized because the entries changed.
+    /// </summary>
+    private bool _isSyncPosted;
 
     /// <summary>
     /// Gets or sets the main navigation items.
@@ -130,16 +137,36 @@ public class NavigationView : TemplatedControl
         base.OnApplyTemplate(e);
 
         if (_itemsListBox != null)
+        {
             _itemsListBox.SelectionChanged -= OnItemsSelectionChanged;
+            _itemsListBox.ContainerPrepared -= OnEntryPrepared;
+            _itemsListBox.ItemsView.CollectionChanged -= OnEntriesChanged;
+        }
+
         if (_footerListBox != null)
+        {
             _footerListBox.SelectionChanged -= OnFooterSelectionChanged;
+            _footerListBox.ContainerPrepared -= OnEntryPrepared;
+            _footerListBox.ItemsView.CollectionChanged -= OnEntriesChanged;
+        }
 
         _itemsListBox = e.NameScope.Find<ListBox>("PART_ItemsListBox");
         _footerListBox = e.NameScope.Find<ListBox>("PART_FooterListBox");
+
+        // The application's collections are followed through the lists, which hold them weakly.
         if (_itemsListBox != null)
+        {
             _itemsListBox.SelectionChanged += OnItemsSelectionChanged;
+            _itemsListBox.ContainerPrepared += OnEntryPrepared;
+            _itemsListBox.ItemsView.CollectionChanged += OnEntriesChanged;
+        }
+
         if (_footerListBox != null)
+        {
             _footerListBox.SelectionChanged += OnFooterSelectionChanged;
+            _footerListBox.ContainerPrepared += OnEntryPrepared;
+            _footerListBox.ItemsView.CollectionChanged += OnEntriesChanged;
+        }
 
         SyncListBoxSelection();
         ApplyOrientationLayout();
@@ -158,6 +185,40 @@ public class NavigationView : TemplatedControl
             SyncListBoxSelection();
         else if (change.Property == OrientationProperty)
             ApplyOrientationLayout();
+    }
+
+    /// <summary>
+    /// Gives an entry the pseudo-class of the current <see cref="Orientation"/> when it is about to be shown.
+    /// </summary>
+    /// <param name="sender">The list the entry is in.</param>
+    /// <param name="e">The event data.</param>
+    private void OnEntryPrepared(object? sender, ContainerPreparedEventArgs e)
+    {
+        if (sender is ListBox list && list.ItemsView[e.Index] is NavigationItem item)
+            ApplyOrientationClass(item, Orientation == NavigationOrientation.Horizontal);
+    }
+
+    /// <summary>
+    /// Highlights <see cref="SelectedItem"/> again when entries were added, removed or replaced: it may have
+    /// been selected before it was in the rail.
+    /// </summary>
+    /// <remarks>
+    /// The list adjusts its own selection to the same change, and may not have done so yet. The
+    /// synchronization is therefore posted.
+    /// </remarks>
+    /// <param name="sender">The list's view of the entries.</param>
+    /// <param name="e">The event data.</param>
+    private void OnEntriesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (_isSyncPosted)
+            return;
+
+        _isSyncPosted = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _isSyncPosted = false;
+            SyncListBoxSelection();
+        });
     }
 
     /// <summary>
@@ -237,10 +298,18 @@ public class NavigationView : TemplatedControl
         if (items == null) return;
 
         foreach (var item in items)
-        {
-            ((IPseudoClasses)item.Classes).Set(":horizontal", horizontal);
-            ((IPseudoClasses)item.Classes).Set(":vertical", !horizontal);
-        }
+            ApplyOrientationClass(item, horizontal);
+    }
+
+    /// <summary>
+    /// Applies the <c>:horizontal</c> or the <c>:vertical</c> pseudo-class to an entry.
+    /// </summary>
+    /// <param name="item">The entry to update.</param>
+    /// <param name="horizontal"><see langword="true"/> when the orientation is horizontal.</param>
+    private static void ApplyOrientationClass(NavigationItem item, bool horizontal)
+    {
+        ((IPseudoClasses)item.Classes).Set(":horizontal", horizontal);
+        ((IPseudoClasses)item.Classes).Set(":vertical", !horizontal);
     }
 
     /// <summary>

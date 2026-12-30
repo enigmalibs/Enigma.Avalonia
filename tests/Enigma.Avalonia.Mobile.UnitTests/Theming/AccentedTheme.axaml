@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:theming="using:Enigma.Avalonia.Mobile.Theming"
+                    x:Class="Enigma.Avalonia.Mobile.UnitTests.Theming.AccentedTheme">
+
+  <!-- What an application writes in its App.axaml, compiled: the theme, then the accent. -->
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceInclude Source="avares://Enigma.Avalonia.Mobile/Themes/Fluent.axaml" />
+    <theming:AccentPalette Accent="#7A5AF8" />
+  </ResourceDictionary.MergedDictionaries>
+
+</ResourceDictionary>

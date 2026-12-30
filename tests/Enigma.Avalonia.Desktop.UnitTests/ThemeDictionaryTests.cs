@@ -18,7 +18,7 @@ public sealed class ThemeDictionaryTests
     /// The theme dictionary resolves and loads from the library assembly at its documented URI.
     /// </summary>
     /// <remarks>
-    /// This covers more than it looks: the URI is the library's published contract (plan §2.5), so
+    /// This covers more than it looks: the URI is the library's published contract, so
     /// the test fails if the assembly name changes, if the <c>AvaloniaResource</c> glob stops
     /// picking the file up, or if the dictionary stops being XAML-compilable.
     /// </remarks>

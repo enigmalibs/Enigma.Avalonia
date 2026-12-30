@@ -11,19 +11,19 @@ namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 /// itself once a duration elapses, and a countdown never outlives the opening it belongs to.
 /// </summary>
 /// <remarks>
-/// The countdown is a real dispatcher timer, so these tests wait in real time. Durations are short, and
-/// every "still open" check waits well past the deadline it is testing against.
+/// The info bars follow a clock the tests advance themselves, except for one that shows the real timer at
+/// work.
 /// </remarks>
 public sealed class InfoBarDisplayDurationTests
 {
-    /// <summary>A duration short enough to elapse quickly inside a test.</summary>
-    private static readonly TimeSpan Short = TimeSpan.FromMilliseconds(50);
+    /// <summary>The duration most tests give the info bar.</summary>
+    private static readonly TimeSpan Duration = TimeSpan.FromSeconds(5);
 
-    /// <summary>A duration no test waits for.</summary>
-    private static readonly TimeSpan Long = TimeSpan.FromMinutes(1);
+    /// <summary>The smallest step of time.</summary>
+    private static readonly TimeSpan Tick = TimeSpan.FromTicks(1);
 
-    /// <summary>How long a "does not close" test waits — several times <see cref="Short"/>.</summary>
-    private static readonly TimeSpan PastTheDeadline = TimeSpan.FromMilliseconds(400);
+    /// <summary>The time the info bars follow.</summary>
+    private readonly ManualClock _clock = new();
 
     [AvaloniaFact]
     public void DisplayDuration_DefaultsToNull()
@@ -31,14 +31,14 @@ public sealed class InfoBarDisplayDurationTests
         Assert.Null(new InfoBar().DisplayDuration);
     }
 
-    /// <summary>Today's behaviour is the default: without a duration the bar waits to be dismissed.</summary>
+    /// <summary>Without a duration the bar waits to be dismissed.</summary>
     [AvaloniaFact]
     public async Task WithoutADuration_TheInfoBarStaysOpen()
     {
-        InfoBar bar = new();
+        var bar = _clock.CreateInfoBar();
 
         Task pending = bar.ShowAsync();
-        await Task.Delay(PastTheDeadline, TestContext.Current.CancellationToken);
+        _clock.Advance(TimeSpan.FromDays(1));
 
         Assert.True(bar.IsOpen);
         Assert.False(pending.IsCompleted);
@@ -47,81 +47,107 @@ public sealed class InfoBarDisplayDurationTests
         await pending;
     }
 
+    /// <summary>The one test in real time: the bar is closed by the timer it really uses.</summary>
     [AvaloniaFact]
-    public async Task WithADuration_TheInfoBarClosesItselfAndCompletesShowAsync()
+    public async Task TheRealTimer_ClosesTheInfoBar()
     {
-        InfoBar bar = new() { DisplayDuration = Short };
-        var closedCount = 0;
-        bar.Closed += (_, _) => closedCount++;
+        InfoBar bar = new() { DisplayDuration = TimeSpan.FromMilliseconds(50) };
 
         Task pending = bar.ShowAsync();
         Assert.True(bar.IsOpen);
 
         await TaskAssert.CompletesAsync(pending);
+        Assert.False(bar.IsOpen);
+    }
+
+    /// <summary>The bar closes when its duration has elapsed, not before, and reports it once.</summary>
+    [AvaloniaFact]
+    public void WithADuration_TheInfoBarClosesItselfAndCompletesShowAsync()
+    {
+        var bar = _clock.CreateInfoBar();
+        bar.DisplayDuration = Duration;
+        var closedCount = 0;
+        bar.Closed += (_, _) => closedCount++;
+
+        Task pending = bar.ShowAsync();
+        _clock.Advance(Duration - Tick);
+        Assert.True(bar.IsOpen);
+
+        _clock.Advance(Tick);
+
+        Assert.True(pending.IsCompletedSuccessfully);
         Assert.False(bar.IsOpen);
         Assert.Equal(1, closedCount);
     }
 
     /// <summary>Setting <see cref="InfoBar.IsOpen"/> directly starts the countdown too, not only <see cref="InfoBar.ShowAsync"/>.</summary>
     [AvaloniaFact]
-    public async Task OpeningThroughIsOpen_StartsTheCountdown()
+    public void OpeningThroughIsOpen_StartsTheCountdown()
     {
-        InfoBar bar = new() { DisplayDuration = Short };
-        TaskCompletionSource closed = new();
-        bar.Closed += (_, _) => closed.TrySetResult();
+        var bar = _clock.CreateInfoBar();
+        bar.DisplayDuration = Duration;
 
         bar.IsOpen = true;
+        _clock.Advance(Duration);
 
-        await TaskAssert.CompletesAsync(closed.Task);
         Assert.False(bar.IsOpen);
     }
 
     /// <summary>
-    /// A bar dismissed before its deadline raises <see cref="InfoBar.Closed"/> once, not a second time when
-    /// the abandoned countdown would have fired — the countdown is cancelled, not left running.
+    /// The countdown of a bar dismissed early is cancelled: it must not close the message shown next, which
+    /// would come to its own end later.
     /// </summary>
     [AvaloniaFact]
-    public async Task ClosingEarly_CancelsTheCountdown()
+    public void ClosingEarly_CancelsTheCountdown()
     {
-        InfoBar bar = new() { DisplayDuration = Short };
+        var bar = _clock.CreateInfoBar();
+        bar.DisplayDuration = Duration;
         var closedCount = 0;
         bar.Closed += (_, _) => closedCount++;
-        Task pending = bar.ShowAsync();
+        bar.IsOpen = true;
+        _clock.Advance(Duration / 2);
 
         bar.Close();
-        await pending;
-        await Task.Delay(PastTheDeadline, TestContext.Current.CancellationToken);
-
+        bar.IsOpen = true;
+        _clock.Advance(Duration - Tick);
+        Assert.True(bar.IsOpen);
         Assert.Equal(1, closedCount);
+
+        _clock.Advance(Tick);
+        Assert.False(bar.IsOpen);
+        Assert.Equal(2, closedCount);
+    }
+
+    /// <summary>A duration changed while the bar is open counts from the change.</summary>
+    [AvaloniaFact]
+    public void ChangingTheDurationWhileOpen_RestartsTheCountdownWithTheNewValue()
+    {
+        var bar = _clock.CreateInfoBar();
+        bar.DisplayDuration = Duration;
+        bar.IsOpen = true;
+        _clock.Advance(Duration / 2);
+
+        bar.DisplayDuration = Duration * 2;
+        _clock.Advance((Duration * 2) - Tick);
+        Assert.True(bar.IsOpen);
+
+        bar.DisplayDuration = Tick;
+        _clock.Advance(Tick);
         Assert.False(bar.IsOpen);
     }
 
+    /// <summary>Taking the duration away while the bar is open leaves it open.</summary>
     [AvaloniaFact]
-    public async Task ShorteningTheDurationWhileOpen_RestartsTheCountdownWithTheNewValue()
+    public void ClearingTheDurationWhileOpen_StopsTheCountdown()
     {
-        InfoBar bar = new() { DisplayDuration = Long };
-        Task pending = bar.ShowAsync();
-
-        bar.DisplayDuration = Short;
-
-        await TaskAssert.CompletesAsync(pending);
-        Assert.False(bar.IsOpen);
-    }
-
-    [AvaloniaFact]
-    public async Task ClearingTheDurationWhileOpen_StopsTheCountdown()
-    {
-        InfoBar bar = new() { DisplayDuration = Short };
-        Task pending = bar.ShowAsync();
+        var bar = _clock.CreateInfoBar();
+        bar.DisplayDuration = Duration;
+        bar.IsOpen = true;
 
         bar.DisplayDuration = null;
-        await Task.Delay(PastTheDeadline, TestContext.Current.CancellationToken);
+        _clock.Advance(TimeSpan.FromDays(1));
 
         Assert.True(bar.IsOpen);
-        Assert.False(pending.IsCompleted);
-
-        bar.Close();
-        await pending;
     }
 
     /// <summary>
@@ -129,24 +155,21 @@ public sealed class InfoBarDisplayDurationTests
     /// gets its whole duration rather than whatever was left of the previous one's.
     /// </summary>
     [AvaloniaFact]
-    public async Task ShowAsyncOnAnOpenInfoBar_RestartsTheCountdown()
+    public void ShowAsyncOnAnOpenInfoBar_RestartsTheCountdown()
     {
-        var duration = TimeSpan.FromMilliseconds(1000);
-        var wait = TimeSpan.FromMilliseconds(600);
-        InfoBar bar = new() { DisplayDuration = duration };
+        var bar = _clock.CreateInfoBar();
+        bar.DisplayDuration = Duration;
         Task first = bar.ShowAsync();
-        await Task.Delay(wait, TestContext.Current.CancellationToken);
-        Assert.True(bar.IsOpen);
+        _clock.Advance(Duration - Tick);
 
         Task second = bar.ShowAsync();
-        await Task.Delay(wait, TestContext.Current.CancellationToken);
-
-        // 1.2 s after the first opening, past the first deadline but not the restarted one.
+        _clock.Advance(Duration - Tick);
         Assert.True(bar.IsOpen);
 
-        await TaskAssert.CompletesAsync(second);
-        await first;
+        _clock.Advance(Tick);
         Assert.False(bar.IsOpen);
+        Assert.True(first.IsCompletedSuccessfully);
+        Assert.True(second.IsCompletedSuccessfully);
     }
 
     /// <summary>Only <see langword="null"/> and strictly positive values up to the timer's ceiling are accepted.</summary>
@@ -167,7 +190,7 @@ public sealed class InfoBarDisplayDurationTests
     [AvaloniaFact]
     public void DisplayDuration_AcceptsNull()
     {
-        InfoBar bar = new() { DisplayDuration = Short };
+        InfoBar bar = new() { DisplayDuration = Duration };
 
         bar.DisplayDuration = null;
 

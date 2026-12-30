@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
 namespace Enigma.Avalonia.Desktop.Showcase.Views;
@@ -11,6 +10,9 @@ public partial class MainWindow : Window
     /// <summary>Set once the user has confirmed the close, so the second Close() goes through.</summary>
     private bool _forceClose;
 
+    /// <summary>Set while the question is asked, so that closing again does not ask it twice.</summary>
+    private bool _isAsking;
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
     {
@@ -18,13 +20,14 @@ public partial class MainWindow : Window
         Closing += OnClosing;
     }
 
-    /// <summary>Vetoes the close, asks for confirmation through the dialog service, and closes for
-    /// real if the user agrees.</summary>
+    /// <summary>Vetoes the close, has the ViewModel ask for confirmation, and closes for real if the user
+    /// agrees.</summary>
     /// <param name="sender">The window.</param>
     /// <param name="e">The closing event data, cancelled on the first pass.</param>
     /// <remarks>
     /// <c>async void</c> is right here and almost nowhere else: an event handler cannot return a
-    /// Task, so the close is vetoed synchronously and re-issued once the dialog has answered.
+    /// Task, so the close is vetoed synchronously and re-issued once the dialog has answered. The
+    /// question reports its own failures, so none can escape here.
     /// </remarks>
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
@@ -33,19 +36,19 @@ public partial class MainWindow : Window
 
         e.Cancel = true;
 
-        if (DataContext is not MainWindowViewModel vm)
+        if (_isAsking || DataContext is not MainWindowViewModel vm)
             return;
 
-        var result = await vm.DialogService.ShowAsync(dialog =>
+        _isAsking = true;
+        try
         {
-            dialog.Title = "Quit the showcase";
-            dialog.Content = "Are you sure you want to leave?";
-            dialog.PrimaryButtonText = "Leave";
-            dialog.CloseButtonText = "Cancel";
-        });
-
-        if (result != DialogResult.Primary)
-            return;
+            if (!await vm.ConfirmCloseAsync())
+                return;
+        }
+        finally
+        {
+            _isAsking = false;
+        }
 
         _forceClose = true;
         Close();

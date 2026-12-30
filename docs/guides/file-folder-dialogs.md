@@ -303,7 +303,7 @@ public sealed class DocumentLoader(IFileDialogService fileDialogService)
   matters, use the options overloads and keep the handles.
 - `suggestedStartLocation` is resolved with `TryGetFolderFromPathAsync`; a path that does not exist
   resolves to `null` and the dialog opens at the platform default. It is never an error.
-- `SetStorageProvider` validates nothing and can be called again — the last provider wins, which is
+- `SetStorageProvider` throws `ArgumentNullException` for `null` and can be called again — the last provider wins, which is
   what a replacement main window needs. `StorageProvider` is readable on both interfaces, so a caller
   can check readiness (`is not null`) and probe `CanOpen`, `CanSave` or `CanPickFolder` before
   offering the action.

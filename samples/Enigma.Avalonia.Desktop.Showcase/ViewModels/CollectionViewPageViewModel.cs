@@ -20,10 +20,8 @@ namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 /// Two of the three operations reconfigure themselves: <see cref="SortDescription"/> and
 /// <see cref="PropertyGroupDescription"/> raise <c>DescriptionChanged</c>, and the source refreshes
 /// the view in response — so changing the sort property or turning grouping on is a property
-/// assignment, not a rebuild. Filtering is the exception and the one ordering rule worth knowing:
-/// <c>CollectionViewSource</c> reads its <c>Filter</c> event once, when <c>Source</c> is assigned, so
-/// the handler must be attached first. Afterwards, a filter change is a
-/// <see cref="CollectionView.Refresh"/> call.
+/// assignment, not a rebuild. Filtering is the exception: the view cannot know that what the handler
+/// reads has changed, so a new filter text is a <see cref="CollectionView.Refresh"/> call.
 /// </para>
 /// </remarks>
 public class CollectionViewPageViewModel : ObservableObject
@@ -50,14 +48,9 @@ public class CollectionViewPageViewModel : ObservableObject
 
         PeopleView = new CollectionViewSource();
 
-        // Before Source, deliberately: OnSourceChanged captures the Filter event once, and a handler
-        // attached afterwards would never be consulted.
         PeopleView.Filter += OnFilter;
-        PeopleView.Source = People;
-
-        // After Source, equally deliberately: descriptions present at that moment get their change
-        // handler attached twice, so the view would refresh twice per keystroke.
         PeopleView.SortDescriptions.Add(_sort);
+        PeopleView.Source = People;
 
         People.CollectionChanged += (_, _) =>
         {

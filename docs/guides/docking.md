@@ -36,7 +36,9 @@ is `DockPosition.Center`. Horizontal edges are tested first, so a corner resolve
 for `Left`/`Top` and `Second` for `Right`/`Bottom`, always at the default `1*` / `1*` sizes. Two
 gestures are deliberate no-ops: dropping a pane on its own group's centre, and dropping the only pane
 of a group onto that same group's edge. A drag begins after 5 px of left-button movement over a tab,
-and one released over nothing simply ends; nothing ever floats out into its own window.
+and one released over nothing simply ends; nothing ever floats out into its own window. A drag that
+loses the pointer before the release, to another window or to a dialog, is abandoned and leaves the
+layout as it was.
 
 `DockPosition` is the vocabulary of that behaviour — the host computes one per pointer move — but no
 public member accepts one: docking a pane from code means building the tree yourself.
@@ -304,8 +306,8 @@ Retemplating targets these parts:
   Hit-testing, event wiring and empty-group collapse traverse `DockSplitContainer.First` / `Second`
   only, so a group wrapped in a `Border` or `Grid` is invisible to the docking machinery — its tabs
   still render, but drops and closes are ignored.
-- `DockingHost.Panes` is consulted once, when the template is applied; adding to it later has no
-  effect. Collapsing a group discards the sizes of the split it removes — the surviving sibling
+- `DockingHost.Panes` is consulted once, when the template is first applied; adding to it later has no
+  effect. A template applied later takes over the layout the user has arranged by then. Collapsing a group discards the sizes of the split it removes — the surviving sibling
   inherits the slot, not the proportions — and a directional drop always splits 50/50.
 - `CanClose` and `CanMove` govern user gestures only. `ClosePane` closes a pane whose `CanClose` is
   `false`, and `SetRootLayout` places a pane whose `CanMove` is `false`. Closing drops the pane:

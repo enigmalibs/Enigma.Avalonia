@@ -10,8 +10,8 @@ public static class Program
     /// <param name="args">The command-line arguments, passed through to Avalonia.</param>
     /// <remarks>
     /// Synchronous and <c>[STAThread]</c> on purpose: Avalonia's lifetime runs the app, and the
-    /// generic host that FEATURE-57C8 adds only supplies services. <c>await host.RunAsync()</c> on
-    /// its own never shows a window.
+    /// generic host that <see cref="App"/> builds only supplies services. <c>await host.RunAsync()</c>
+    /// on its own never shows a window.
     /// </remarks>
     [STAThread]
     public static void Main(string[] args)

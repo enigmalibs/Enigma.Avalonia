@@ -144,8 +144,9 @@ internal static class ControlCatalog
     public static IReadOnlyList<string> TemplateParts(Control control) => control
         .GetVisualDescendants()
         .OfType<Control>()
-        .Where(child => ReferenceEquals(child.TemplatedParent, control) && child.Name is not null)
-        .Select(child => child.Name!)
+        .Where(child => ReferenceEquals(child.TemplatedParent, control))
+        .Select(child => child.Name)
+        .OfType<string>()
         .OrderBy(name => name, StringComparer.Ordinal)
         .ToArray();
 

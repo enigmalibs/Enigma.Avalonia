@@ -7,10 +7,6 @@
              x:DataType="vm:NavigationDemoPageViewModel">
 
   <UserControl.Styles>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-    </Style>
     <!-- The explanatory panels: a surface a step above the page background, with a border. -->
     <Style Selector="Border.panel">
       <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
@@ -30,10 +26,8 @@
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
 
-      <TextBlock Text="Navigation"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Navigation" />
       <TextBlock Classes="hint"
                  Text="Changing page from code, and refusing to leave one. Both go through the same navigation service the rail uses." />
 

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -82,7 +81,7 @@ public sealed class ResourceKeyTests
     [MemberData(nameof(ReferencedKeys))]
     public void EveryKeyAControlTemplateReferences_ResolvesInBothVariants(string key)
     {
-        var application = Application.Current!;
+        var application = TestApp.Running;
 
         Assert.True(application.TryFindResource(key, ThemeVariant.Dark, out var dark), $"'{key}' does not resolve in the Dark variant.");
         Assert.True(application.TryFindResource(key, ThemeVariant.Light, out var light), $"'{key}' does not resolve in the Light variant.");
@@ -97,7 +96,7 @@ public sealed class ResourceKeyTests
     [AvaloniaFact]
     public void NoControlTemplate_ReferencesAKeyTheDictionaryDoesNotDefine()
     {
-        var application = Application.Current!;
+        var application = TestApp.Running;
 
         List<string> missing = [];
         foreach (var file in ThemeSource.TemplateFiles)
@@ -122,7 +121,7 @@ public sealed class ResourceKeyTests
     [AvaloniaFact]
     public void TheKeyLookup_ReportsAKeyThatIsNotDefined()
     {
-        var application = Application.Current!;
+        var application = TestApp.Running;
 
         Assert.False(application.TryFindResource("EnigmaKeyThatDoesNotExistBrush", ThemeVariant.Dark, out _));
         Assert.False(application.TryFindResource("EnigmaKeyThatDoesNotExistBrush", ThemeVariant.Light, out _));
@@ -133,7 +132,7 @@ public sealed class ResourceKeyTests
     [MemberData(nameof(ReferencedKeys))]
     public void EveryKeyAControlTemplateReferences_ResolvesToABrush(string key)
     {
-        Application.Current!.TryFindResource(key, ThemeVariant.Dark, out var value);
+        TestApp.Running.TryFindResource(key, ThemeVariant.Dark, out var value);
 
         Assert.IsAssignableFrom<IBrush>(value);
     }
@@ -190,7 +189,7 @@ public sealed class ResourceKeyTests
     [MemberData(nameof(VariantNames))]
     public void EveryColorABrushBindsTo_ResolvesInThatVariant(string variantName)
     {
-        var application = Application.Current!;
+        var application = TestApp.Running;
         var variant = Variant(variantName);
 
         var unresolved = ThemeSource.ReferencedKeys("Brushes.axaml")

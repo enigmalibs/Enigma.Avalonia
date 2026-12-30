@@ -1,6 +1,5 @@
-using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
@@ -53,53 +52,6 @@ public sealed class NavigationServiceTests
 
         TestPageA page = Assert.IsType<TestPageA>(service.CurrentPage);
         Assert.IsType<TestPageViewModel>(page.DataContext);
-    }
-
-    /// <summary>
-    /// The service has no separate initialisation step; navigating to an item whose
-    /// <c>PageType</c> was never configured is the equivalent failure, and it surfaces on the
-    /// failure channel rather than as an unobserved exception.
-    /// </summary>
-    [AvaloniaFact]
-    public void AnUnconfiguredNavigationItem_SurfacesThroughNavigationFailed()
-    {
-        NavigationService service = new();
-        NavigationItem item = new();
-        NavigationFailedEventArgs? failure = null;
-        service.NavigationFailed += (_, e) => failure = e;
-        service.Items.Add(item);
-
-        service.SelectedItem = item;
-
-        Assert.NotNull(failure);
-        Assert.Equal("PageFactory", failure.Phase);
-        Assert.IsType<ArgumentNullException>(failure.Exception);
-        Assert.Null(service.CurrentPage);
-    }
-
-    [AvaloniaFact]
-    public void APageFactoryThatThrows_ReportsTheFailureAndClearsTheCurrentPage()
-    {
-        NavigationService service = new();
-        NavigationItem good = new() { PageType = typeof(TestPageA) };
-        NavigationItem bad = new() { PageType = typeof(TestPageB) };
-        TestPageA page = new();
-        InvalidOperationException boom = new("no page for you");
-        service.PageFactory = item => item == good ? page : throw boom;
-        service.Items.Add(good);
-        service.Items.Add(bad);
-        NavigationFailedEventArgs? failure = null;
-        service.NavigationFailed += (_, e) => failure = e;
-
-        service.SelectedItem = good;
-        Assert.Same(page, service.CurrentPage);
-
-        service.SelectedItem = bad;
-
-        Assert.NotNull(failure);
-        Assert.Equal("PageFactory", failure.Phase);
-        Assert.Same(boom, failure.Exception);
-        Assert.Null(service.CurrentPage);
     }
 
     [AvaloniaFact]
@@ -245,6 +197,99 @@ public sealed class NavigationServiceTests
         Assert.Same(first, service.CurrentPage);
     }
 
+    /// <summary>
+    /// The rail must not point at a page that never opens: what the user selected while a page was loading
+    /// is opened as soon as that page has loaded. The last selection wins.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AnItemSelectedWhileAPageIsLoading_IsOpenedAfterwards()
+    {
+        TaskCompletionSource gate = new();
+        NavigationItem slow = new() { PageType = typeof(TestPageA) };
+        NavigationItem skipped = new() { PageType = typeof(TestPageB) };
+        NavigationItem last = new() { PageType = typeof(TestPageB) };
+        List<NavigationItem> opened = [];
+        NavigationService service = new()
+        {
+            PageFactory = item =>
+            {
+                opened.Add(item);
+                return new TestPageA { DataContext = new RecordingNavigationViewModel { AppearingGate = item == slow ? gate.Task : null } };
+            },
+        };
+
+        service.SelectedItem = slow;
+        service.SelectedItem = skipped;
+        service.SelectedItem = last;
+        Assert.Equal([slow], opened);
+
+        gate.SetResult();
+        await TaskAssert.IsReachedAsync(() => opened.Count == 2);
+
+        Assert.Equal([slow, last], opened);
+        Assert.Same(last, service.SelectedItem);
+    }
+
+    /// <summary>An item selected while <c>NavigateToAsync</c> is running is opened when it ends.</summary>
+    [AvaloniaFact]
+    public async Task AnItemSelectedDuringNavigateToAsync_IsOpenedAfterwards()
+    {
+        TaskCompletionSource gate = new();
+        NavigationItem target = new() { PageType = typeof(TestPageB) };
+        TestPageB opened = new();
+        NavigationService service = new() { PageFactory = _ => opened };
+        TestPageA slow = new() { DataContext = new RecordingNavigationViewModel { AppearingGate = gate.Task } };
+
+        Task inFlight = service.NavigateToAsync(slow);
+        service.SelectedItem = target;
+        Assert.Same(slow, service.CurrentPage);
+
+        gate.SetResult();
+        await inFlight.WaitAsync(TestContext.Current.CancellationToken);
+
+        Assert.Same(opened, service.CurrentPage);
+        Assert.Same(target, service.SelectedItem);
+    }
+
+    /// <summary>
+    /// The page on screen refuses to be left: the rail goes back to it, whatever was selected while it was
+    /// making up its mind.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AVetoAfterSeveralSelections_SelectsThePageOnScreen()
+    {
+        TaskCompletionSource<bool> consent = new();
+        NavigationItem current = new() { PageType = typeof(TestPageA) };
+        RecordingNavigationViewModel guarded = new() { DisappearingGate = consent.Task };
+        NavigationService service = new() { PageFactory = _ => new TestPageA { DataContext = guarded } };
+        service.SelectedItem = current;
+        var page = service.CurrentPage;
+
+        service.SelectedItem = new NavigationItem { PageType = typeof(TestPageB) };
+        service.SelectedItem = new NavigationItem { PageType = typeof(TestPageB) };
+        consent.SetResult(false);
+        await TaskAssert.IsReachedAsync(() => service.SelectedItem == current);
+
+        Assert.Same(page, service.CurrentPage);
+    }
+
+    /// <summary>A page can send the user elsewhere while it loads, to a sign-in page for example.</summary>
+    [AvaloniaFact]
+    public void APageThatSelectsAnotherItemWhileLoading_RedirectsToIt()
+    {
+        NavigationItem entry = new() { PageType = typeof(TestPageA) };
+        NavigationItem signIn = new() { PageType = typeof(TestPageB) };
+        NavigationService service = new();
+        service.PageFactory = item => item == entry
+            ? new TestPageA { DataContext = new RecordingNavigationViewModel { Appearing = () => service.SelectedItem = signIn } }
+            : new TestPageB();
+
+        service.SelectedItem = entry;
+
+        Assert.IsType<TestPageB>(service.CurrentPage);
+        Assert.Same(signIn, service.SelectedItem);
+    }
+
     /// <summary>Once the in-flight navigation completes the lock is released and the next one runs.</summary>
     [AvaloniaFact]
     public async Task AfterTheInFlightNavigationCompletes_TheNextOneIsAccepted()
@@ -261,48 +306,6 @@ public sealed class NavigationServiceTests
 
         await service.NavigateToAsync(second);
 
-        Assert.Same(second, service.CurrentPage);
-    }
-
-    [AvaloniaFact]
-    public async Task OnAppearingAsyncThatThrows_SurfacesThroughNavigationFailed()
-    {
-        NavigationService service = new();
-        InvalidOperationException boom = new("appearing failed");
-        RecordingNavigationViewModel viewModel = new() { AppearingException = boom };
-        TestPageA page = new() { DataContext = viewModel };
-        NavigationFailedEventArgs? failure = null;
-        service.NavigationFailed += (_, e) => failure = e;
-
-        await service.NavigateToAsync(page);
-
-        Assert.NotNull(failure);
-        Assert.Equal("OnAppearingAsync", failure.Phase);
-        Assert.Same(boom, failure.Exception);
-        Assert.Same(page, service.CurrentPage);
-    }
-
-    /// <summary>
-    /// A throwing <c>OnDisappearingAsync</c> is reported but treated as consent: a broken guard
-    /// must not trap the user on the current page.
-    /// </summary>
-    [AvaloniaFact]
-    public async Task OnDisappearingAsyncThatThrows_ReportsTheFailureAndAllowsTheNavigation()
-    {
-        NavigationService service = new();
-        InvalidOperationException boom = new("disappearing failed");
-        RecordingNavigationViewModel viewModel = new() { DisappearingException = boom };
-        TestPageA first = new() { DataContext = viewModel };
-        TestPageB second = new();
-        await service.NavigateToAsync(first);
-        NavigationFailedEventArgs? failure = null;
-        service.NavigationFailed += (_, e) => failure = e;
-
-        await service.NavigateToAsync(second);
-
-        Assert.NotNull(failure);
-        Assert.Equal("OnDisappearingAsync", failure.Phase);
-        Assert.Same(boom, failure.Exception);
         Assert.Same(second, service.CurrentPage);
     }
 
@@ -333,66 +336,5 @@ public sealed class NavigationServiceTests
         await service.NavigateToAsync(second);
 
         Assert.Same(second, service.CurrentPage);
-    }
-}
-
-/// <summary>A stand-in page view. Needs a public parameterless constructor for the default factory.</summary>
-internal sealed class TestPageA : ContentControl;
-
-/// <summary>A second stand-in page view, so page-type matching has something to distinguish.</summary>
-internal sealed class TestPageB : ContentControl;
-
-/// <summary>A stand-in page ViewModel for the default factory to instantiate.</summary>
-internal sealed class TestPageViewModel;
-
-/// <summary>
-/// A configurable <see cref="INavigationViewModel"/> that records what the service called and can
-/// be told to block, stall, or throw.
-/// </summary>
-internal sealed class RecordingNavigationViewModel : INavigationViewModel
-{
-    /// <summary>Gets the number of times <see cref="OnAppearingAsync"/> was called.</summary>
-    public int AppearingCalls { get; private set; }
-
-    /// <summary>Gets the number of times <see cref="OnDisappearingAsync"/> was called.</summary>
-    public int DisappearingCalls { get; private set; }
-
-    /// <summary>Gets the parameter the last <see cref="OnAppearingAsync"/> call received.</summary>
-    public object? LastParameter { get; private set; }
-
-    /// <summary>Gets or sets what <see cref="OnDisappearingAsync"/> answers. Defaults to allowing the navigation.</summary>
-    public bool AllowDisappearing { get; set; } = true;
-
-    /// <summary>Gets or sets a task that <see cref="OnAppearingAsync"/> waits on, to hold a navigation in flight.</summary>
-    public Task? AppearingGate { get; set; }
-
-    /// <summary>Gets or sets an exception <see cref="OnAppearingAsync"/> throws instead of completing.</summary>
-    public Exception? AppearingException { get; set; }
-
-    /// <summary>Gets or sets an exception <see cref="OnDisappearingAsync"/> throws instead of answering.</summary>
-    public Exception? DisappearingException { get; set; }
-
-    /// <inheritdoc />
-    public async Task OnAppearingAsync(object? parameter = null)
-    {
-        AppearingCalls++;
-        LastParameter = parameter;
-
-        if (AppearingException is not null)
-            throw AppearingException;
-
-        if (AppearingGate is not null)
-            await AppearingGate;
-    }
-
-    /// <inheritdoc />
-    public Task<bool> OnDisappearingAsync()
-    {
-        DisappearingCalls++;
-
-        if (DisappearingException is not null)
-            throw DisappearingException;
-
-        return Task.FromResult(AllowDisappearing);
     }
 }

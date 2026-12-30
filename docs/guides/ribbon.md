@@ -15,7 +15,7 @@ to them.
 Nothing in the family raises a `Click` event. `RibbonButton`, `RibbonToggleButton` and
 `RibbonMenuItem` each expose `Command` and `CommandParameter`, and the buttons execute on pointer
 *press* rather than release, so an `ICommand` — guarded by `CanExecute` where it matters — is the
-only way to respond to a ribbon control.
+only way to respond to a ribbon control. A control whose command cannot execute is disabled and dimmed.
 
 ## Controls
 
@@ -26,7 +26,7 @@ only way to respond to a ribbon control.
 | `RibbonGroup` | `Items` — any `Control` | A cluster laid out in a horizontal `StackPanel`, with `Header` rendered beneath it. |
 | `RibbonButton` | — | One-shot action. Executes `Command` with `CommandParameter` on pointer press. |
 | `RibbonToggleButton` | — | Two-state action. Flips `IsChecked`, then executes `Command`. Gains `:checked`. |
-| `RibbonDropDownButton` | `Items` — `RibbonMenuItem` | Opens a light-dismiss popup of menu items. Toggles `IsDropDownOpen` on press. |
+| `RibbonDropDownButton` | `Items` — `RibbonMenuItem` | Opens a popup of menu items, closed by choosing one or by clicking elsewhere. Toggles `IsDropDownOpen` on press. |
 | `RibbonMenuItem` | — | One popup entry. Not a `Control` — the drop-down renders it from its own item template. |
 
 ## Key types
@@ -54,10 +54,10 @@ Every member below is a styled property, so all of them bind:
 | `RibbonGroup` | `Items` | `AvaloniaList<Control>` | Content property, get-only. Accepts any `Avalonia.Controls.Control`. |
 | `RibbonButton` | `Header` | `string?` | Label under the icon. Hidden when null or empty. |
 | `RibbonButton` | `IconData` | `Geometry?` | Drawn by a 24×24 `PathIcon`. Hidden when null. |
-| `RibbonButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed on pointer press when `CanExecute(CommandParameter)` is true. |
+| `RibbonButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed on pointer press. The button is disabled while `CanExecute(CommandParameter)` is false. |
 | `RibbonToggleButton` | `Header`, `IconData` | `string?`, `Geometry?` | As `RibbonButton`. |
 | `RibbonToggleButton` | `IsChecked` | `bool` | Two-way by default. Drives the `:checked` pseudo-class. |
-| `RibbonToggleButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed *after* `IsChecked` has been flipped. |
+| `RibbonToggleButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed *after* `IsChecked` has been flipped. Disables the button as on `RibbonButton`. |
 | `RibbonDropDownButton` | `Header`, `IconData` | `string?`, `Geometry?` | As `RibbonButton`. |
 | `RibbonDropDownButton` | `IsDropDownOpen` | `bool` | Two-way by default. Toggled on pointer press. |
 | `RibbonDropDownButton` | `Items` | `AvaloniaList<RibbonMenuItem>` | Content property, get-only. |
@@ -147,18 +147,11 @@ public class DocumentRibbonViewModel : ObservableObject
     /// <summary>Bound to the Bold toggle's <c>IsChecked</c>.</summary>
     public bool IsBold { get; set => SetProperty(ref field, value); }
 
-    /// <summary>Bound to <c>IsDropDownOpen</c> so a selection can close the menu.</summary>
-    public bool IsExportMenuOpen { get; set => SetProperty(ref field, value); }
-
     public IRelayCommand<string?> RunActionCommand { get; }
 
     public IRelayCommand ToggleBoldCommand { get; }
 
-    private void OnRunAction(string? action)
-    {
-        StatusText = action ?? "Unnamed action";
-        IsExportMenuOpen = false;
-    }
+    private void OnRunAction(string? action) => StatusText = action ?? "Unnamed action";
 
     // IsChecked is written before the command runs, so read it rather than flipping it here.
     private void OnToggleBold() => StatusText = IsBold ? "Bold on" : "Bold off";
@@ -204,8 +197,7 @@ binding mode, so a plain `{Binding …}` on them already writes back.
           <!-- RibbonMenuItem is not a Control and has no DataContext of its own: its bindings
                resolve against the DataContext of the scope that declares it — this window. -->
           <ribbon:RibbonDropDownButton Header="Export As"
-                                       IconData="M11 3h2v9h4l-5 5-5-5h4zM4 19h16v2H4z"
-                                       IsDropDownOpen="{Binding IsExportMenuOpen}">
+                                       IconData="M11 3h2v9h4l-5 5-5-5h4zM4 19h16v2H4z">
             <ribbon:RibbonMenuItem Header="PDF"
                                    IconData="M6 2h8l4 4v16H6z"
                                    Command="{Binding RunActionCommand}"
@@ -307,15 +299,17 @@ template. Put this in a `Styles` file merged into `Application.Styles`, or inlin
 
 ## Notes
 
-- `RibbonButton` and `RibbonToggleButton` execute on pointer press, not release. `RibbonButton` marks
-  the press handled only when the command actually ran, so a press blocked by `CanExecute` keeps
-  bubbling; `RibbonToggleButton` and `RibbonDropDownButton` always handle it.
+- `RibbonButton` and `RibbonToggleButton` execute on pointer press, not release.
+- Both follow their command, as a `Button` does: they are disabled and dimmed while
+  `CanExecute(CommandParameter)` is false, and re-query it on `CanExecuteChanged`. A toggle whose command
+  cannot execute does not flip.
+- Only the left button acts; a touch or a pen press counts as one. Right and middle presses are left
+  unhandled, so a `ContextFlyout` set on a ribbon button opens on right click.
 - `RibbonToggleButton` writes `IsChecked` before invoking `Command`, and the property binds two-way by
   default. Read the bound state in the handler rather than flipping it — flipping there fights the
   binding.
-- Invoking a menu item does not close the drop-down; only a light-dismiss click outside the popup
-  does. Bind `IsDropDownOpen` to a ViewModel property and clear it from the command when a selection
-  should close the menu.
+- Clicking a menu item runs its command, then closes the drop-down, as a click outside the popup does.
+  Bind `IsDropDownOpen` only to open or close the menu from a ViewModel.
 - `RibbonMenuItem` derives from `AvaloniaObject`, not `Control`: it cannot go into `RibbonGroup.Items`,
   it has no template of its own — the drop-down renders it as an icon-and-label button — and its
   bindings resolve against the scope that declares it, since it has no `DataContext`.
