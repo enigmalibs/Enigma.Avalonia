@@ -57,8 +57,8 @@ internal static class ThemeSource
     public static IReadOnlyList<string> MergedFiles { get; } = Document("Fluent.axaml")
         .Descendants(Avalonia + "ResourceInclude")
         .Select(include => (string?)include.Attribute("Source"))
-        .Where(source => source is not null)
-        .Select(source => source![(source!.IndexOf("/Themes/", StringComparison.Ordinal) + "/Themes/".Length)..])
+        .OfType<string>()
+        .Select(source => source[(source.IndexOf("/Themes/", StringComparison.Ordinal) + "/Themes/".Length)..])
         .ToArray();
 
     /// <summary>Gets the merged control-template dictionaries — everything under <c>Controls/</c>.</summary>
@@ -76,25 +76,20 @@ internal static class ThemeSource
         .ToArray();
 
     /// <summary>Gets the keys defined in <c>Brushes.axaml</c>.</summary>
-    public static IReadOnlyList<string> BrushKeys { get; } = Document("Brushes.axaml")
-        .Root!
-        .Elements()
+    public static IReadOnlyList<string> BrushKeys { get; } = Entries("Brushes.axaml")
         .Select(element => (string?)element.Attribute(Xaml + "Key"))
-        .Where(key => key is not null)
-        .Select(key => key!)
+        .OfType<string>()
         .ToArray();
 
     /// <summary>
     /// Gets each brush key in <c>Brushes.axaml</c> paired with the colour key its <c>Color</c> binds
     /// to — the indirection that makes runtime theme switching work.
     /// </summary>
-    public static IReadOnlyDictionary<string, string> BrushColorBindings { get; } = Document("Brushes.axaml")
-        .Root!
-        .Elements()
+    public static IReadOnlyDictionary<string, string> BrushColorBindings { get; } = Entries("Brushes.axaml")
         .Where(element => element.Attribute(Xaml + "Key") is not null && element.Attribute("Color") is not null)
         .ToDictionary(
-            element => (string)element.Attribute(Xaml + "Key")!,
-            element => ResourceReference.Match((string)element.Attribute("Color")!).Groups["key"].Value,
+            element => Required(element, Xaml + "Key"),
+            element => ResourceReference.Match(Required(element, "Color")).Groups["key"].Value,
             StringComparer.Ordinal);
 
     /// <summary>Gets the literal colour values one theme variant declares, keyed by colour key.</summary>
@@ -105,7 +100,7 @@ internal static class ThemeSource
         .Single(dictionary => (string?)dictionary.Attribute(Xaml + "Key") == variant)
         .Elements()
         .ToDictionary(
-            element => (string)element.Attribute(Xaml + "Key")!,
+            element => Required(element, Xaml + "Key"),
             element => element.Value.Trim(),
             StringComparer.Ordinal);
 
@@ -120,6 +115,18 @@ internal static class ThemeSource
         using StreamReader reader = new(stream);
         return reader.ReadToEnd();
     }
+
+    /// <summary>Gets an attribute every such element has to carry.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="name">The attribute's name.</param>
+    /// <returns>The attribute's value.</returns>
+    private static string Required(XElement element, XName name) => (string?)element.Attribute(name)
+        ?? throw new InvalidOperationException($"A {element.Name.LocalName} has no {name.LocalName}: {element}");
+
+    /// <summary>Gets the entries of an embedded resource dictionary.</summary>
+    /// <param name="path">The path relative to <c>Themes/</c>.</param>
+    /// <returns>The elements directly below the root.</returns>
+    private static IEnumerable<XElement> Entries(string path) => Document(path).Root?.Elements() ?? [];
 
     /// <summary>Parses an embedded theme file.</summary>
     /// <param name="path">The path relative to <c>Themes/</c>.</param>
@@ -143,14 +150,14 @@ internal static class ThemeSource
         .Descendants(Avalonia + "ResourceDictionary")
         .Single(dictionary => (string?)dictionary.Attribute(Xaml + "Key") == variant)
         .Elements()
-        .Select(element => (string)element.Attribute(Xaml + "Key")!)
+        .Select(element => Required(element, Xaml + "Key"))
         .ToArray();
 
     /// <summary>Gets the <c>ControlTheme</c> target types declared across the control templates.</summary>
     /// <returns>One entry per <c>ControlTheme</c>, as the unqualified target type name.</returns>
     public static IReadOnlyList<string> ControlThemeTargets() => TemplateFiles
         .SelectMany(path => Document(path).Descendants(Avalonia + "ControlTheme"))
-        .Select(theme => (string)theme.Attribute("TargetType")!)
+        .Select(theme => Required(theme, "TargetType"))
         .Select(target => target[(target.IndexOf(':') + 1)..])
         .OrderBy(target => target, StringComparer.Ordinal)
         .ToArray();

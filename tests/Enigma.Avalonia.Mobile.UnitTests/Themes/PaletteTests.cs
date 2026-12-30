@@ -34,7 +34,7 @@ public sealed class PaletteTests
     /// <param name="variant">The variant to activate.</param>
     private static void Activate(ThemeVariant variant)
     {
-        Application.Current!.RequestedThemeVariant = variant;
+        TestApp.Running.RequestedThemeVariant = variant;
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -43,7 +43,7 @@ public sealed class PaletteTests
     /// <returns>The brush.</returns>
     private static ISolidColorBrush Brush(string key)
     {
-        Assert.True(Application.Current!.TryFindResource(key, null, out var value), $"'{key}' does not resolve.");
+        Assert.True(TestApp.Running.TryFindResource(key, null, out var value), $"'{key}' does not resolve.");
         return Assert.IsAssignableFrom<ISolidColorBrush>(value);
     }
 
@@ -66,7 +66,7 @@ public sealed class PaletteTests
     public void EveryColour_ResolvesToTheCanonicalValue(string variantName)
     {
         var expected = PaletteSource.ColorValues(variantName);
-        var application = Application.Current!;
+        var application = TestApp.Running;
 
         List<string> wrong = [];
         foreach (var (key, literal) in expected)
@@ -105,7 +105,7 @@ public sealed class PaletteTests
             List<string> wrong = [];
             foreach (var (brushKey, colorKey) in PaletteSource.BrushColorBindings)
             {
-                if (!Application.Current!.TryFindResource(brushKey, null, out var value) || value is not ISolidColorBrush brush)
+                if (!TestApp.Running.TryFindResource(brushKey, null, out var value) || value is not ISolidColorBrush brush)
                 {
                     wrong.Add($"{brushKey}: does not resolve to a solid brush");
                 }
@@ -188,7 +188,7 @@ public sealed class PaletteTests
     [AvaloniaFact]
     public void TheKeyLookup_ReportsAKeyThatIsNotDefined()
     {
-        var application = Application.Current!;
+        var application = TestApp.Running;
 
         Assert.False(application.TryFindResource("EnigmaKeyThatDoesNotExistBrush", ThemeVariant.Dark, out _));
         Assert.False(application.TryFindResource("EnigmaKeyThatDoesNotExistBrush", ThemeVariant.Light, out _));

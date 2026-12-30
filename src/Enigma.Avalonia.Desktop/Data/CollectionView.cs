@@ -279,7 +279,7 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
         object? rawKey = string.IsNullOrEmpty(desc.PropertyName) ? item : GetPropertyValue(item, desc.PropertyName);
 
         if (desc.ValueConverter is { } converter)
-            rawKey = converter.Convert(rawKey, typeof(object), null!, CultureInfo.CurrentCulture);
+            rawKey = converter.Convert(rawKey, typeof(object), null, CultureInfo.CurrentCulture);
 
         return rawKey ?? string.Empty;
     }

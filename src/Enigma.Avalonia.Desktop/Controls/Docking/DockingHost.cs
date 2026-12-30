@@ -352,8 +352,8 @@ public class DockingHost : TemplatedControl
 
         e.Pointer.Capture(null);
 
-        if (session.TargetGroup != null)
-            ExecuteDrop(session);
+        if (session.TargetGroup is { } targetGroup)
+            ExecuteDrop(session, targetGroup);
     }
 
     /// <summary>Abandons the drag when something else takes the pointer: no release will come to end it.</summary>
@@ -444,12 +444,12 @@ public class DockingHost : TemplatedControl
     /// Executes the pending drop: moves <paramref name="session"/>.Pane from its source group to the target,
     /// either adding it as a tab (center drop) or splitting the target group (directional drop).
     /// </summary>
-    /// <param name="session">The completed drag session containing pane, source, target, and position.</param>
-    private void ExecuteDrop(DockDragSession session)
+    /// <param name="session">The completed drag session containing pane, source and position.</param>
+    /// <param name="targetGroup">The group the pane is dropped on.</param>
+    private void ExecuteDrop(DockDragSession session, DockTabGroup targetGroup)
     {
         var pane = session.Pane;
         var sourceGroup = session.SourceGroup;
-        var targetGroup = session.TargetGroup!;
         var position = session.TargetPosition;
 
         // Drop on own group at center → no-op

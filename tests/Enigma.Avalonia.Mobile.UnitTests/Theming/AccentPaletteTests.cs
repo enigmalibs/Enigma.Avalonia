@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -34,7 +33,7 @@ public sealed class AccentPaletteTests
     [AvaloniaFact]
     public void TheAccent_RecoloursTheMobileThemeAndFluentTheme()
     {
-        var resources = Application.Current!.Resources;
+        var resources = TestApp.Running.Resources;
         AccentPalette palette = new() { Accent = Purple };
         resources.MergedDictionaries.Add(palette);
 
@@ -44,7 +43,7 @@ public sealed class AccentPaletteTests
 
             foreach (var key in new[] { "EnigmaAccentBrush", "TextControlBorderBrushFocused", "AccentButtonBackground" })
             {
-                Assert.True(Application.Current!.TryFindResource(key, ThemeVariant.Dark, out var value), $"'{key}' does not resolve.");
+                Assert.True(TestApp.Running.TryFindResource(key, ThemeVariant.Dark, out var value), $"'{key}' does not resolve.");
                 Assert.Equal(Purple, Assert.IsAssignableFrom<ISolidColorBrush>(value).Color);
             }
         }

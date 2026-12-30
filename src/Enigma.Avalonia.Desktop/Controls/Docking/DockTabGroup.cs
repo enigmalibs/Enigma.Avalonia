@@ -202,7 +202,7 @@ public class DockTabGroup : TemplatedControl
             _isDragging = true;
             var pane = _dragCandidate;
             _dragCandidate = null;
-            PaneDragStarted?.Invoke(this, new DockTabGroupEventArgs(pane!, this, e.Pointer));
+            PaneDragStarted?.Invoke(this, new DockTabGroupEventArgs(pane, this, e.Pointer));
         }
     }
 

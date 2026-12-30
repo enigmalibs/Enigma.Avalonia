@@ -35,7 +35,7 @@ public sealed class AccentPaletteTests
         public Merged(Color? accent)
         {
             Palette = new AccentPalette { Accent = accent };
-            Application.Current!.Resources.MergedDictionaries.Add(Palette);
+            TestApp.Running.Resources.MergedDictionaries.Add(Palette);
             Dispatcher.UIThread.RunJobs();
         }
 
@@ -45,21 +45,21 @@ public sealed class AccentPaletteTests
         /// <inheritdoc/>
         public void Dispose()
         {
-            Application.Current!.Resources.MergedDictionaries.Remove(Palette);
-            Application.Current!.RequestedThemeVariant = ThemeVariant.Dark;
+            TestApp.Running.Resources.MergedDictionaries.Remove(Palette);
+            TestApp.Running.RequestedThemeVariant = ThemeVariant.Dark;
             Dispatcher.UIThread.RunJobs();
         }
     }
 
     private static Color AppColor(string key, ThemeVariant variant)
     {
-        Assert.True(Application.Current!.TryFindResource(key, variant, out var value), $"'{key}' does not resolve.");
+        Assert.True(TestApp.Running.TryFindResource(key, variant, out var value), $"'{key}' does not resolve.");
         return Assert.IsType<Color>(value);
     }
 
     private static Color BrushColor(string key)
     {
-        Assert.True(Application.Current!.TryFindResource(key, Application.Current!.ActualThemeVariant, out var value));
+        Assert.True(TestApp.Running.TryFindResource(key, TestApp.Running.ActualThemeVariant, out var value));
         return Assert.IsAssignableFrom<ISolidColorBrush>(value).Color;
     }
 
@@ -84,7 +84,7 @@ public sealed class AccentPaletteTests
         var defaultHover = AppColor("EnigmaAccentHoverColor", variant);
 
         using Merged merged = new(Purple);
-        Application.Current!.RequestedThemeVariant = variant;
+        TestApp.Running.RequestedThemeVariant = variant;
         Dispatcher.UIThread.RunJobs();
 
         Assert.Equal(Purple, BrushColor("EnigmaAccentBrush"));

@@ -57,6 +57,10 @@ public sealed class TestApp : Application
     /// <summary>The library's single public XAML entry point, as a consumer addresses it.</summary>
     public static readonly Uri ThemeUri = new("avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml");
 
+    /// <summary>Gets the application the current test runs in.</summary>
+    public static Application Running => Current
+        ?? throw new InvalidOperationException("No application is running: the test needs [AvaloniaFact] or [AvaloniaTheory].");
+
     /// <inheritdoc />
     public override void Initialize()
     {

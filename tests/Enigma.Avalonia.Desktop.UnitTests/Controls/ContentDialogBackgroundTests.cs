@@ -1,5 +1,4 @@
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
@@ -33,7 +32,7 @@ public sealed class ContentDialogBackgroundTests
     /// <returns>The shared brush instance the theme defines for the key.</returns>
     private static IBrush ThemeBrush(string key)
     {
-        Assert.True(Application.Current!.TryFindResource(key, null, out var value), $"'{key}' does not resolve.");
+        Assert.True(TestApp.Running.TryFindResource(key, null, out var value), $"'{key}' does not resolve.");
         return Assert.IsAssignableFrom<IBrush>(value);
     }
 

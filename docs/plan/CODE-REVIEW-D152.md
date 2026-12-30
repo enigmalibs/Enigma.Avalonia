@@ -1,6 +1,6 @@
 # CODE-REVIEW-D152 — [Low] Null-forgiving operators without their justification
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-d152-null-forgiving`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -35,8 +35,8 @@ The solution rule asks for a commented reason on every `!`; these have none, so 
 
 ## 3. Acceptance criteria
 
-- [ ] Every remaining `!` carries its reason, or is an intentional null argument in a test.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Every remaining `!` carries its reason, or is an intentional null argument in a test.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

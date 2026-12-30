@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 using System.Linq;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
@@ -528,7 +527,7 @@ public sealed class EditorRoundTripTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.True(message.IsVisible);
-        Application.Current!.TryFindResource("EnigmaErrorBrush", ThemeVariant.Dark, out var errorBrush);
+        TestApp.Running.TryFindResource("EnigmaErrorBrush", ThemeVariant.Dark, out var errorBrush);
         Assert.Same(errorBrush, border.BorderBrush);
         window.Close();
     }

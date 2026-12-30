@@ -10,7 +10,6 @@ using Avalonia.Layout;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Docking;
-using Xunit;
 
 namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 
