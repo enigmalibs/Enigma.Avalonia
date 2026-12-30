@@ -446,7 +446,7 @@ public class ContentDialog : ContentControl
         watcher.Watch(IsOpen ? command : null);
 
         if (IsOpen && button is not null)
-            button.IsEnabled = isEnabled && command?.CanExecute(null) != false;
+            button.IsEnabled = isEnabled && watcher.CanExecute;
     }
 
     /// <summary>Remembers the focused element, then focuses the main button once the dialog is on screen.</summary>

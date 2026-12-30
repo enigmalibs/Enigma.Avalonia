@@ -31,7 +31,7 @@ Every property on the two controls:
 | `Description` | `string?` | both | Wrapping subtitle below the header. The whole text block is collapsed when the value is null or empty. |
 | `IconData` | `Geometry?` | both | Drawn as a 20×20 `PathIcon` in a 40×40 leading slot; the slot is collapsed when null. Any SVG path-markup string converts to `Geometry` in XAML; from C# use `Geometry.Parse`. |
 | `Content` | `object?` | both | The `[Content]` property. Right-hand slot on `SettingsCard`, expandable body on `SettingsCardExpander`. |
-| `Command` | `ICommand?` | `SettingsCard` | Invoked on a left press, and only while `Content` is null. |
+| `Command` | `ICommand?` | `SettingsCard` | Invoked on a left press, and only while `Content` is null. The card is disabled while the command cannot execute. |
 | `CommandParameter` | `object?` | `SettingsCard` | Passed to both `CanExecute` and `Execute`. |
 | `IsExpanded` | `bool` | `SettingsCardExpander` | Defaults to `false`; clicking the header toggles it. Bind it `Mode=TwoWay` — the property's default binding mode is one-way. |
 
@@ -225,9 +225,12 @@ public class SettingsViewModel : ObservableObject
   `Command` is then never invoked — setting both is a silent no-op on the command.
 - A card with neither `Content` nor `Command` still shows a chevron and still highlights on hover:
   it looks actionable and does nothing. Give every chevron row a command.
-- `CanExecute` is consulted at the moment of the press and never re-queried. The card does not
-  disable or grey itself when the command cannot run — the press is simply ignored. Bind `IsEnabled`
-  on the card when that state has to be visible.
+- A card that acts as a button follows its command, as a `Button` does: it is disabled and dimmed while
+  `CanExecute(CommandParameter)` is false, and re-queries it on `CanExecuteChanged`. Do not bind
+  `IsEnabled` to the same condition. A card with `Content` never runs its command and is not affected by
+  it.
+- Disabling a card dims its icon, texts and chevron. The control in `Content`, and those in an expanded
+  body, are disabled with the card and show it through their own disabled look.
 - Both controls act on `PointerPressed`, not on click, so there is no press-and-drag-off to cancel:
   the command fires, or the expander toggles, the instant the pointer goes down.
 - Only the left button acts; a touch or a pen press counts as one. Right and middle presses are left

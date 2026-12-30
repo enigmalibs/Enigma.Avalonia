@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -131,27 +130,5 @@ public sealed class ContentDialogCommandTests
 
         Assert.Equal(0, command.Listeners);
         window.Close();
-    }
-
-    /// <summary>A command that counts who listens to it.</summary>
-    private sealed class CountingCommand : ICommand
-    {
-        /// <summary>Gets the number of handlers attached to <see cref="CanExecuteChanged"/>.</summary>
-        public int Listeners { get; private set; }
-
-        /// <inheritdoc/>
-        public event EventHandler? CanExecuteChanged
-        {
-            add => Listeners++;
-            remove => Listeners--;
-        }
-
-        /// <inheritdoc/>
-        public bool CanExecute(object? parameter) => true;
-
-        /// <inheritdoc/>
-        public void Execute(object? parameter)
-        {
-        }
     }
 }

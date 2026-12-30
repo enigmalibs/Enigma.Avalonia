@@ -15,7 +15,7 @@ to them.
 Nothing in the family raises a `Click` event. `RibbonButton`, `RibbonToggleButton` and
 `RibbonMenuItem` each expose `Command` and `CommandParameter`, and the buttons execute on pointer
 *press* rather than release, so an `ICommand` — guarded by `CanExecute` where it matters — is the
-only way to respond to a ribbon control.
+only way to respond to a ribbon control. A control whose command cannot execute is disabled and dimmed.
 
 ## Controls
 
@@ -54,10 +54,10 @@ Every member below is a styled property, so all of them bind:
 | `RibbonGroup` | `Items` | `AvaloniaList<Control>` | Content property, get-only. Accepts any `Avalonia.Controls.Control`. |
 | `RibbonButton` | `Header` | `string?` | Label under the icon. Hidden when null or empty. |
 | `RibbonButton` | `IconData` | `Geometry?` | Drawn by a 24×24 `PathIcon`. Hidden when null. |
-| `RibbonButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed on pointer press when `CanExecute(CommandParameter)` is true. |
+| `RibbonButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed on pointer press. The button is disabled while `CanExecute(CommandParameter)` is false. |
 | `RibbonToggleButton` | `Header`, `IconData` | `string?`, `Geometry?` | As `RibbonButton`. |
 | `RibbonToggleButton` | `IsChecked` | `bool` | Two-way by default. Drives the `:checked` pseudo-class. |
-| `RibbonToggleButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed *after* `IsChecked` has been flipped. |
+| `RibbonToggleButton` | `Command`, `CommandParameter` | `ICommand?`, `object?` | Executed *after* `IsChecked` has been flipped. Disables the button as on `RibbonButton`. |
 | `RibbonDropDownButton` | `Header`, `IconData` | `string?`, `Geometry?` | As `RibbonButton`. |
 | `RibbonDropDownButton` | `IsDropDownOpen` | `bool` | Two-way by default. Toggled on pointer press. |
 | `RibbonDropDownButton` | `Items` | `AvaloniaList<RibbonMenuItem>` | Content property, get-only. |
@@ -307,9 +307,10 @@ template. Put this in a `Styles` file merged into `Application.Styles`, or inlin
 
 ## Notes
 
-- `RibbonButton` and `RibbonToggleButton` execute on pointer press, not release. `RibbonButton` marks
-  the press handled only when the command actually ran, so a press blocked by `CanExecute` keeps
-  bubbling; `RibbonToggleButton` and `RibbonDropDownButton` always handle it.
+- `RibbonButton` and `RibbonToggleButton` execute on pointer press, not release.
+- Both follow their command, as a `Button` does: they are disabled and dimmed while
+  `CanExecute(CommandParameter)` is false, and re-query it on `CanExecuteChanged`. A toggle whose command
+  cannot execute does not flip.
 - Only the left button acts; a touch or a pen press counts as one. Right and middle presses are left
   unhandled, so a `ContextFlyout` set on a ribbon button opens on right click.
 - `RibbonToggleButton` writes `IsChecked` before invoking `Command`, and the property binds two-way by

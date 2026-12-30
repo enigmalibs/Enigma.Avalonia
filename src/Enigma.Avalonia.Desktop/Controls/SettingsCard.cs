@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Metadata;
+using Avalonia.VisualTree;
 
 namespace Enigma.Avalonia.Desktop.Controls;
 
@@ -36,6 +37,12 @@ public class SettingsCard : TemplatedControl
     /// <summary>Defines the <see cref="CommandParameter"/> property.</summary>
     public static readonly StyledProperty<object?> CommandParameterProperty =
         AvaloniaProperty.Register<SettingsCard, object?>(nameof(CommandParameter));
+
+    /// <summary>Follows <see cref="Command"/> while the control is on screen.</summary>
+    private readonly CommandWatcher _commandWatcher;
+
+    /// <summary>Initializes a new instance of the <see cref="SettingsCard"/> class.</summary>
+    public SettingsCard() => _commandWatcher = new CommandWatcher(UpdateIsEffectivelyEnabled);
 
     /// <summary>Gets or sets the title text displayed in the card header.</summary>
     public string? Header
@@ -83,7 +90,39 @@ public class SettingsCard : TemplatedControl
         set => SetValue(CommandParameterProperty, value);
     }
 
-    /// <summary>Toggles the <c>:hasContent</c> pseudo-class when <see cref="Content"/> changes.</summary>
+    /// <summary>Gets a value indicating whether the card is enabled: it is not while a click would run a <see cref="Command"/> that cannot execute.</summary>
+    protected override bool IsEnabledCore => base.IsEnabledCore && _commandWatcher.CanExecute;
+
+    /// <summary>Starts following <see cref="Command"/>.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        WatchCommand();
+    }
+
+    /// <summary>Stops following <see cref="Command"/>, which may live longer than the card.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _commandWatcher.Watch(null);
+    }
+
+    /// <summary>Follows the current <see cref="Command"/> and enables or disables the card accordingly.</summary>
+    private void WatchCommand()
+    {
+        if (!this.IsAttachedToVisualTree())
+            return;
+
+        _commandWatcher.Watch(Content is null ? Command : null, CommandParameter);
+        UpdateIsEffectivelyEnabled();
+    }
+
+    /// <summary>
+    /// Toggles the <c>:hasContent</c> pseudo-class when <see cref="Content"/> changes, and follows
+    /// <see cref="Command"/> when it, its parameter or <see cref="Content"/> changes.
+    /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -96,8 +135,14 @@ public class SettingsCard : TemplatedControl
             else
                 PseudoClasses.Remove(":hasContent");
         }
-    }
 
+        if (change.Property == CommandProperty || change.Property == CommandParameterProperty || change.Property == ContentProperty)
+            WatchCommand();
+
+        // A press can disable the control, by a command that runs: no release may come to end the press then.
+        if (change.Property == IsEffectivelyEnabledProperty && !change.GetNewValue<bool>())
+            PseudoClasses.Remove(":pressed");
+    }
 
     /// <summary>Handles the pointer pressed event. Executes the command if applicable and updates the visual state.</summary>
     /// <remarks>

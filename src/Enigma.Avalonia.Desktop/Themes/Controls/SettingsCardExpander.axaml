@@ -120,6 +120,11 @@
       <Setter Property="IsVisible" Value="True" />
       <Setter Property="CornerRadius" Value="0,0,7,7" />
     </Style>
+
+    <!-- The expanded content is dimmed by its own controls -->
+    <Style Selector="^:disabled /template/ Border#PART_Header">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
   </ControlTheme>
 
 </ResourceDictionary>

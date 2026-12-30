@@ -1,6 +1,6 @@
 # CODE-REVIEW-EF72 — [Medium] Disabled ribbon buttons and settings cards look enabled
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-ef72-disabled-look`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -28,11 +28,11 @@ None of the five templates has a `:disabled` state, so the guide's advice to bin
 
 ## 3. Acceptance criteria
 
-- [ ] A disabled control is visibly dimmed.
-- [ ] The three controls follow `CanExecute` and `CanExecuteChanged`.
-- [ ] A toggle whose command cannot run does not flip.
-- [ ] A card with `Content` is not disabled by a command it never runs.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] A disabled control is visibly dimmed.
+- [x] The three controls follow `CanExecute` and `CanExecuteChanged`.
+- [x] A toggle whose command cannot run does not flip.
+- [x] A card with `Content` is not disabled by a command it never runs.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
