@@ -15,9 +15,9 @@ dotnet test --solution Enigma.Avalonia.slnx
 # Run the showcase app — needs a real desktop session; a headless shell cannot show it
 dotnet run --project samples/Enigma.Avalonia.Desktop.Showcase
 
-# Pack the two libraries (release time only — the full runbook is docs/RELEASE.md)
-dotnet pack src/Enigma.Avalonia.Desktop/Enigma.Avalonia.Desktop.csproj -c Release
-dotnet pack src/Enigma.Avalonia.Mobile/Enigma.Avalonia.Mobile.csproj -c Release
+# Pack the two libraries into artifacts/ (release time only — the full runbook is docs/RELEASE.md).
+# The user runs it: it starts with `git clean -dxf`, which deletes every untracked file.
+./packaging/pack.sh          # or packaging/pack.ps1, packaging/pack.bat
 ```
 
 The SDK is pinned in `global.json` (10.0.100, `rollForward: latestFeature`), which also selects

@@ -1,6 +1,6 @@
 # FEATURE-2C88 — Package icons & pack scripts
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branches:** `feature/feature-2c88-phase01-package-icons`, `feature/feature-2c88-phase02-pack-scripts`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -22,7 +22,7 @@ Both packages show their icon on nuget.org, and one command builds both artifact
 
 ## 3. PHASE02 — Pack scripts & runbook
 
-**Status:** TODO
+**Status:** DONE
 
 1. `packaging/pack.sh`, `pack.ps1`, `pack.bat`, adapted from Enigma.Icons: check the tools, the
    repository root and that both versions match, then `git clean -dxf`, then pack both libraries into
@@ -30,9 +30,9 @@ Both packages show their icon on nuget.org, and one command builds both artifact
 2. `docs/RELEASE.md` §4 and `CLAUDE.md` *Commands* use them and warn about `git clean`.
 
 **Acceptance**
-- [ ] `pack.sh`, run in a clone, leaves exactly two `.nupkg` in `artifacts/`.
-- [ ] It stops before deleting anything when the versions differ.
-- [ ] Neither script pushes or tags.
+- [x] `pack.sh`, run in a clone, leaves exactly two `.nupkg` in `artifacts/`.
+- [x] It stops before deleting anything when the versions differ.
+- [x] Neither script pushes or tags.
 
 ## Decisions taken autonomously
 

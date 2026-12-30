@@ -84,12 +84,18 @@ git push origin X.Y.Z
 ## 4. Pack
 
 `GeneratePackageOnBuild` is **off** for both libraries, so no `.nupkg` is produced on an ordinary
-build — pack each explicitly in Release to get the artifacts you publish:
+build. One script packs both in Release:
 
 ```bash
-dotnet pack src/Enigma.Avalonia.Desktop/Enigma.Avalonia.Desktop.csproj -c Release -o ./artifacts
-dotnet pack src/Enigma.Avalonia.Mobile/Enigma.Avalonia.Mobile.csproj -c Release -o ./artifacts
+./packaging/pack.sh          # Linux, macOS, Git Bash
+.\packaging\pack.ps1         # PowerShell
+packaging\pack.bat           # cmd
 ```
+
+**It starts with `git clean -dxf`: every file git does not track is deleted**, build outputs and any new
+file not yet added. Before that it checks the tools, that it runs on the root of the repository, and that
+both libraries carry the same `<Version>`; if one of these fails it stops and deletes nothing. It neither
+tags nor pushes.
 
 This writes `./artifacts/Enigma.Avalonia.Desktop.X.Y.Z.nupkg` and
 `./artifacts/Enigma.Avalonia.Mobile.X.Y.Z.nupkg` — and nothing else. `artifacts/` is already covered
@@ -105,6 +111,8 @@ Confirm the version in both filenames matches the tag, then inspect each package
       landing-page failure, not a build error. Desktop's is the root `README.md`, Mobile's its own
       `src/Enigma.Avalonia.Mobile/README.md`; a swapped one shows the wrong landing page.
 - [ ] `LICENSE.md` is present.
+- [ ] The package's own icon is present, and the nuspec's `<icon>` names it:
+      `enigma-avalonia-desktop-128.png` for Desktop, `enigma-avalonia-mobile-128.png` for Mobile.
 - [ ] In the nuspec: `<version>` is `X.Y.Z`, `<title>`, `<license type="file">LICENSE.md</license>`,
       `<readme>README.md</readme>` and `<releaseNotes>` are all correct.
 - [ ] Desktop's dependency group is exactly `net10.0`, listing `Avalonia`,
