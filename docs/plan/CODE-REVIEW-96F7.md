@@ -1,6 +1,6 @@
 # CODE-REVIEW-96F7 — [High] A `CollectionView` keeps every discarded page alive
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-96f7-view-leak`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -21,10 +21,10 @@ The view subscribes to its source with a strong handler that is only removed whe
 
 ## 3. Acceptance criteria
 
-- [ ] Dropped views and their pages are collected while the source lives.
-- [ ] A live view still follows its source.
-- [ ] The guide says to keep a reference to a hand-built view.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Dropped views and their pages are collected while the source lives.
+- [x] A live view still follows its source.
+- [x] The guide says to keep a reference to a hand-built view.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

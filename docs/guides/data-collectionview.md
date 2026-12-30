@@ -350,6 +350,9 @@ public class PeopleViewModel : ObservableObject
   setter all throw `NotSupportedException`. Change the source collection, or the filter, instead.
   `IsReadOnly` is `true`, `IsFixedSize` is `false`, and `IsSynchronized` is `false` — the view is not
   thread-safe and expects the UI thread.
+- A source does not keep its views alive, so a page over a collection that outlives it is released with its
+  views when the user leaves. The other side of it: hold a reference to a hand-built view that no control is
+  bound to, or it stops refreshing once it is collected.
 - Assigning `CollectionViewSource.Source` a second time builds a brand new `CollectionView` and
   detaches the old one from its source. Anything holding the previous `View` is stale, so re-read
   `View` rather than caching it. Assigning `null` leaves `View` as `null`.

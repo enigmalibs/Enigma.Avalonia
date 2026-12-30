@@ -7,6 +7,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Reflection;
 using Avalonia.Collections;
+using Avalonia.Utilities;
 
 namespace Enigma.Avalonia.Desktop.Data;
 
@@ -28,6 +29,7 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     private static readonly ConcurrentDictionary<(Type, string), Func<object, object?>> _accessorCache = new();
 
     private readonly IEnumerable _source;
+    private readonly SourceListener _sourceListener;
     private List<object> _view = [];
     private IReadOnlyList<CollectionViewGroup>? _groups;
     private int _deferLevel;
@@ -35,16 +37,18 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     /// <summary>
     /// Initializes a new instance of <see cref="CollectionView"/> over the specified source collection.
     /// If the source implements <see cref="INotifyCollectionChanged"/>, the view refreshes automatically
-    /// when the source changes.
+    /// when the source changes. The source does not keep the view alive: hold a reference to a view that no
+    /// control is bound to.
     /// </summary>
     /// <param name="source">The source collection to wrap.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source"/> is <see langword="null"/>.</exception>
     public CollectionView(IEnumerable source)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
+        _sourceListener = new SourceListener(this);
 
         if (source is INotifyCollectionChanged incc)
-            incc.CollectionChanged += OnSourceCollectionChanged;
+            WeakEvents.CollectionChanged.Subscribe(incc, _sourceListener);
     }
 
     /// <summary>Raised when the contents of the view change, for example after a call to <see cref="Refresh"/>.</summary>
@@ -196,7 +200,7 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     internal void Detach()
     {
         if (_source is INotifyCollectionChanged incc)
-            incc.CollectionChanged -= OnSourceCollectionChanged;
+            WeakEvents.CollectionChanged.Unsubscribe(incc, _sourceListener);
     }
 
     /// <summary>Returns an enumerator that iterates over the filtered and sorted items in the view.</summary>
@@ -249,8 +253,6 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     public void RemoveAt(int index) =>
         throw new NotSupportedException("Remove from the source collection, or exclude the item with Filter.");
 
-    private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Refresh();
-
     private static object? GetPropertyValue(object obj, string propertyName)
     {
         var type = obj.GetType();
@@ -274,6 +276,18 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
             rawKey = converter.Convert(rawKey, typeof(object), null!, CultureInfo.CurrentCulture);
 
         return rawKey ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Refreshes a view when its source changes. The source holds this listener weakly: a collection often
+    /// lives as long as the application, and would otherwise keep every view ever built over it, with the page
+    /// whose filter the view calls.
+    /// </summary>
+    /// <param name="view">The view to refresh. It holds the listener, so both live exactly as long.</param>
+    private sealed class SourceListener(CollectionView view) : IWeakEventSubscriber<NotifyCollectionChangedEventArgs>
+    {
+        /// <inheritdoc/>
+        public void OnEvent(object? sender, WeakEvent ev, NotifyCollectionChangedEventArgs e) => view.Refresh();
     }
 
     private sealed class DeferToken : IDisposable
