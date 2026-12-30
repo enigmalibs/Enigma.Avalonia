@@ -1,6 +1,6 @@
 # CODE-REVIEW-F719 — [Medium] Failures nobody listens for leave no trace
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-f719-failure-trace`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,10 +23,10 @@ A page factory that throws empties the content area, and if nobody subscribed to
 
 ## 3. Acceptance criteria
 
-- [ ] A failure without a subscriber reaches Avalonia's log sink.
-- [ ] The showcase shows and logs navigation failures.
-- [ ] Unhandled UI, task and domain exceptions are logged.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] A failure without a subscriber reaches Avalonia's log sink.
+- [x] The showcase shows and logs navigation failures.
+- [x] Unhandled UI, task and domain exceptions are logged.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

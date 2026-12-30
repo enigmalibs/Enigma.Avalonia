@@ -1,20 +1,23 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.Views;
 using Enigma.Icons.Avalonia;
 using Enigma.Icons.Phosphor;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
-/// <summary>Backs the main window: the navigation rail, the dialog service, and the logo.</summary>
+/// <summary>Backs the main window: the navigation rail, the logo, and the question before closing.</summary>
 /// <remarks>
 /// The window's own ViewModel owns the page catalogue because the navigation rail is the shell, not a
 /// page. Each entry carries the View type and the ViewModel type; <see cref="IPageFactory"/> creates the
@@ -22,6 +25,12 @@ namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 /// </remarks>
 public class MainWindowViewModel : ObservableObject
 {
+    /// <summary>Asks before the window closes.</summary>
+    private readonly IContentDialogService _dialogService;
+
+    /// <summary>Records why the question could not be asked.</summary>
+    private readonly ILogger<MainWindowViewModel> _logger;
+
     /// <summary>
     /// The page catalogue by configuration key. <see cref="NavigationItem"/> has no key of its own —
     /// it is a control — so the showcase keeps this map to resolve
@@ -32,16 +41,19 @@ public class MainWindowViewModel : ObservableObject
     /// <summary>Initializes a new instance of the <see cref="MainWindowViewModel"/> class.</summary>
     /// <param name="pageFactory">Creates the page of the selected rail entry.</param>
     /// <param name="navigation">The navigation service driving the rail and the content area.</param>
-    /// <param name="dialogService">The content dialog service, used by the window's close confirmation.</param>
+    /// <param name="dialogService">The content dialog service, which asks before the window closes.</param>
     /// <param name="options">The showcase settings bound from <c>appsettings.json</c>.</param>
+    /// <param name="logger">The logger.</param>
     public MainWindowViewModel(
         IPageFactory pageFactory,
         INavigationService navigation,
         IContentDialogService dialogService,
-        IOptions<ShowcaseOptions> options)
+        IOptions<ShowcaseOptions> options,
+        ILogger<MainWindowViewModel> logger)
     {
         Navigation = navigation;
-        DialogService = dialogService;
+        _dialogService = dialogService;
+        _logger = logger;
 
         var settings = options.Value;
         Title = settings.Title;
@@ -74,14 +86,35 @@ public class MainWindowViewModel : ObservableObject
     /// <summary>Gets the navigation service the rail and the content area are bound to.</summary>
     public INavigationService Navigation { get; }
 
-    /// <summary>Gets the content dialog service.</summary>
-    public IContentDialogService DialogService { get; }
-
     /// <summary>Gets the window title, from <see cref="ShowcaseOptions.Title"/>.</summary>
     public string Title { get; }
 
     /// <summary>Gets the mark shown at the top of the navigation rail.</summary>
     public object Logo { get; }
+
+    /// <summary>Asks the user whether the window may close.</summary>
+    /// <returns><see langword="true"/> to close it.</returns>
+    public async Task<bool> ConfirmCloseAsync()
+    {
+        try
+        {
+            var result = await _dialogService.ShowAsync(dialog =>
+            {
+                dialog.Title = "Quit the showcase";
+                dialog.Content = "Are you sure you want to leave?";
+                dialog.PrimaryButtonText = "Leave";
+                dialog.CloseButtonText = "Cancel";
+            });
+
+            return result == DialogResult.Primary;
+        }
+        catch (Exception exception)
+        {
+            // A question that cannot be asked must not keep the window open.
+            _logger.LogError(exception, "The close confirmation could not be shown");
+            return true;
+        }
+    }
 
     /// <summary>Adds a page to the navigation rail and to the key map.</summary>
     /// <param name="key">The <c>appsettings.json</c> key for the page.</param>

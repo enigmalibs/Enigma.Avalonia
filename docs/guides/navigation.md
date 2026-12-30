@@ -261,7 +261,9 @@ public class ReportDetailPageViewModel : ObservableObject, INavigationViewModel
 
 Nothing on `INavigationService` throws. Subscribe to `NavigationFailed` and branch on `Phase`, which
 is one of four literals. The service is a singleton, so a handler attached at startup lives as long
-as the app; detach it if you attach from something shorter-lived.
+as the app; detach it if you attach from something shorter-lived. Every failure is also written to
+Avalonia's log, at level `Error` in the area `Control`, so `.LogToTrace()` in `Program.cs` shows it even when
+nothing is subscribed.
 
 ```csharp
 using System;

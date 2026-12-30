@@ -48,7 +48,7 @@ public interface INavigationService
 
     /// <summary>
     /// Raised when an error occurs during navigation. Subscribers can use this
-    /// to log or display navigation failures.
+    /// to log or display navigation failures. Each one is written to Avalonia's log as well.
     /// </summary>
     event EventHandler<NavigationFailedEventArgs>? NavigationFailed;
 }

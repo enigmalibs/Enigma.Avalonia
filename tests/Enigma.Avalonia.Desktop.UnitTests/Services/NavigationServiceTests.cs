@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Logging;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
 using Xunit;
@@ -101,6 +102,31 @@ public sealed class NavigationServiceTests
         Assert.Equal("PageFactory", failure.Phase);
         Assert.Same(boom, failure.Exception);
         Assert.Null(service.CurrentPage);
+    }
+
+    /// <summary>An application that does not listen still finds the failure in Avalonia's log.</summary>
+    [AvaloniaFact]
+    public void AFailureNobodyListensTo_IsLogged()
+    {
+        InvalidOperationException boom = new("no such page");
+        NavigationService service = new() { PageFactory = _ => throw boom };
+        RecordingLogSink sink = new();
+        var previous = Logger.Sink;
+        Logger.Sink = sink;
+
+        try
+        {
+            service.SelectedItem = new NavigationItem { PageType = typeof(TestPageA) };
+        }
+        finally
+        {
+            Logger.Sink = previous;
+        }
+
+        var (level, source, values) = Assert.Single(sink.Entries);
+        Assert.Equal(LogEventLevel.Error, level);
+        Assert.Same(service, source);
+        Assert.Equal(["PageFactory", boom], values);
     }
 
     [AvaloniaFact]
@@ -496,4 +522,22 @@ internal sealed class RecordingNavigationViewModel : INavigationViewModel
 
         return DisappearingGate ?? Task.FromResult(AllowDisappearing);
     }
+}
+
+/// <summary>Records what is written to Avalonia's log in the area the library writes to.</summary>
+internal sealed class RecordingLogSink : ILogSink
+{
+    /// <summary>Gets the entries, with the values of their placeholders.</summary>
+    public List<(LogEventLevel Level, object? Source, object?[] Values)> Entries { get; } = [];
+
+    /// <inheritdoc />
+    public bool IsEnabled(LogEventLevel level, string area) => area == LogArea.Control;
+
+    /// <inheritdoc />
+    public void Log(LogEventLevel level, string area, object? source, string messageTemplate)
+        => Entries.Add((level, source, []));
+
+    /// <inheritdoc />
+    public void Log(LogEventLevel level, string area, object? source, string messageTemplate, params object?[] propertyValues)
+        => Entries.Add((level, source, propertyValues));
 }

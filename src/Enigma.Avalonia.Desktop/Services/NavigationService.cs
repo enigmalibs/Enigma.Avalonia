@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Logging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 
@@ -240,8 +241,15 @@ public class NavigationService : ObservableObject, INavigationService
         }
     }
 
+    /// <summary>
+    /// Writes a failure to Avalonia's log and raises <see cref="NavigationFailed"/>. The log keeps a trace of it
+    /// in an application that does not listen to the event.
+    /// </summary>
+    /// <param name="exception">The exception.</param>
+    /// <param name="phase">The phase it was thrown in.</param>
     private void OnNavigationFailed(Exception exception, string phase)
     {
+        Logger.TryGet(LogEventLevel.Error, LogArea.Control)?.Log(this, "Navigation failed in {Phase}: {Exception}", phase, exception);
         NavigationFailed?.Invoke(this, new NavigationFailedEventArgs(exception, phase));
     }
 }
