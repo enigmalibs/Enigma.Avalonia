@@ -1,6 +1,6 @@
 # CODE-REVIEW-E599 — [Medium] Choosing a ribbon menu item leaves the menu open
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-e599-menu-close`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -22,10 +22,10 @@ The command runs and the menu stays over the content until the user clicks elsew
 
 ## 3. Acceptance criteria
 
-- [ ] Clicking an item runs its command and closes the menu.
-- [ ] Closing it from the command, as the guide used to advise, still works.
-- [ ] Guide and showcase drop the workaround.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Clicking an item runs its command and closes the menu.
+- [x] Closing it from the command, as the guide used to advise, still works.
+- [x] Guide and showcase drop the workaround.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
