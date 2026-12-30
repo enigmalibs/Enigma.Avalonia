@@ -53,7 +53,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE03    | NuGet package refresh                                                     | DONE        | (in FEATURE-782D.md)      |
 | FEATURE-6373 | One accent colour for every control                                       | IN PROGRESS | docs/plan/FEATURE-6373.md |
 | - PHASE01    | AccentPalette in Desktop                                                  | DONE        | (in FEATURE-6373.md)      |
-| - PHASE02    | AccentPalette in Mobile                                                   | TODO        | (in FEATURE-6373.md)      |
+| - PHASE02    | AccentPalette in Mobile                                                   | DONE        | (in FEATURE-6373.md)      |
 | - PHASE03    | Showcase picker & guides                                                  | TODO        | (in FEATURE-6373.md)      |
 | BUG-2F62     | Buttons react to the right mouse button                                   | TODO        | docs/plan/BUG-2F62.md     |
 | - PHASE01    | Settings cards                                                            | TODO        | (in BUG-2F62.md)          |

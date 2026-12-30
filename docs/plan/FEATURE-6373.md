@@ -59,7 +59,7 @@ property `Color? Accent`, merged **after** `Fluent.axaml`:
 
 ## 5. PHASE02 — AccentPalette in Mobile
 
-**Status:** TODO
+**Status:** DONE
 
 1. Link the same source file into `Enigma.Avalonia.Mobile`, in namespace
    `Enigma.Avalonia.Mobile.Theming` (a conditional symbol, so an app that references both packages has
@@ -67,8 +67,8 @@ property `Color? Accent`, merged **after** `Fluent.axaml`:
 2. Tests in the mobile project; `CLAUDE.md` gotcha 11 updated (Mobile now holds one C# type).
 
 **Acceptance**
-- [ ] Same type, same property, same derived values in both assemblies.
-- [ ] The mobile package still depends on Avalonia and Avalonia.Themes.Fluent only.
+- [x] Same type, same property, same derived values in both assemblies.
+- [x] The mobile package still depends on Avalonia and Avalonia.Themes.Fluent only.
 
 ## 6. PHASE03 — Showcase picker & guides
 

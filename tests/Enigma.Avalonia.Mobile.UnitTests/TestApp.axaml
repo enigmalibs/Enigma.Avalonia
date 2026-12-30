@@ -6,8 +6,8 @@
   <!-- The application the headless session runs, written exactly as a mobile app's App.axaml is
        documented to be. That is deliberate, not cosmetic: the XAML compiler resolves this
        ResourceInclude at build time into a direct reference to the mobile assembly, which is what
-       loads it. The library holds no C# type, so a ResourceInclude built in code would find no
-       loaded assembly to read the compiled dictionary from.
+       loads it. A ResourceInclude built in code, before anything else has referenced the assembly,
+       would find no loaded assembly to read the compiled dictionary from.
 
        FluentTheme is here because Brushes.axaml overrides FluentTheme's own TextBox and ComboBox
        keys: with FluentTheme present, resolving one of those keys proves the override wins.

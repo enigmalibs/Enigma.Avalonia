@@ -82,8 +82,8 @@ The rules are the desktop library's: a `ResourceInclude` in `Application.Resourc
 `Application.Styles`, because it templates every control on the screen; and a dictionary of your own
 that overrides an `Enigma*` key goes **after** this one in `MergedDictionaries`.
 
-**Merge it from XAML.** The package holds no C# type, so nothing loads its assembly until a compiled
-XAML file references it — which the `ResourceInclude` above does, at build time. The same include
+**Merge it from XAML.** Nothing loads the package's assembly until compiled XAML or C# code references
+it, and the `ResourceInclude` above does so at build time. The same include
 constructed in C# (`new ResourceInclude(uri)`) throws `XamlLoadException: No precompiled XAML found`
 when nothing else has loaded the assembly yet.
 

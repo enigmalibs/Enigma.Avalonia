@@ -5,7 +5,14 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Styling;
 
+// Enigma.Avalonia.Mobile compiles this very file as a linked item, so an edit here ships in both
+// packages. The namespace is the only difference: an application that references both packages must not
+// meet the same type name twice.
+#if ENIGMA_AVALONIA_MOBILE
+namespace Enigma.Avalonia.Mobile.Theming;
+#else
 namespace Enigma.Avalonia.Desktop.Theming;
+#endif
 
 /// <summary>
 /// Re-colours the whole theme from one accent colour: this library's accent, accent-hover and selection

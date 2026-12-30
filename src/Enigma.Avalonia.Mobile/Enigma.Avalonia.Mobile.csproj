@@ -6,7 +6,7 @@
   <PropertyGroup>
     <OutputType>Library</OutputType>
     <!-- Plan FEATURE-7555 §3: the house set for a new library, and platform-neutral on purpose. The
-         package is resource-only, so a net10.0-android or net10.0-ios app consumes the net10.0 asset
+         package has no platform code, so a net10.0-android or net10.0-ios app consumes the net10.0 asset
          as-is, and building the solution needs no mobile workload. No net8.0: nothing new targets a
          runtime whose support ends 2026-11-10. -->
     <TargetFramework>net10.0</TargetFramework>
@@ -15,9 +15,11 @@
          to a dictionary later is verified at build time instead of falling back to reflection. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
-    <!-- The house packaging set includes it; the library has no C# surface yet, so the file is
-         empty — and CS1591 still guards anything public added later. -->
+    <!-- XML docs on every public member: with TreatWarningsAsErrors, CS1591 is a build error. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- Read by the linked AccentPalette.cs, to put the type in this package's own namespace. -->
+    <DefineConstants>$(DefineConstants);ENIGMA_AVALONIA_MOBILE</DefineConstants>
   </PropertyGroup>
 
   <!-- NuGet packaging metadata — plan FEATURE-7555 §6, the house release set. GenerateDocumentationFile
@@ -56,10 +58,12 @@
     <AvaloniaResource Include="Themes\**" />
   </ItemGroup>
 
-  <!-- The palette is not copied: Desktop's two dictionaries are compiled into this assembly as linked
-       items, so both packages ship the same colours and brushes and an edit is made once. Link sets
-       the path inside this assembly, which is what the entry point's avares:// URIs address. -->
+  <!-- The palette is not copied: Desktop's two dictionaries and its AccentPalette are compiled into this
+       assembly as linked items, so both packages ship the same colours and brushes and an edit is made
+       once. Link sets the path inside this assembly, which is what the entry point's avares:// URIs
+       address. -->
   <ItemGroup>
+    <Compile Include="..\Enigma.Avalonia.Desktop\Theming\AccentPalette.cs" Link="Theming\AccentPalette.cs" />
     <AvaloniaResource Include="..\Enigma.Avalonia.Desktop\Themes\Colors.axaml" Link="Themes\Colors.axaml" />
     <AvaloniaResource Include="..\Enigma.Avalonia.Desktop\Themes\Brushes.axaml" Link="Themes\Brushes.axaml" />
   </ItemGroup>

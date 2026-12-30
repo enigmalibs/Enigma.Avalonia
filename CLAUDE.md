@@ -35,20 +35,22 @@ src/Enigma.Avalonia.Desktop/            packable control library   (net10.0)
   Services/    the six interfaces + implementations, and their extension methods
   Data/        CollectionView, CollectionViewSource, sorting/filtering/grouping types
   Themes/      Colors.axaml · Brushes.axaml · Controls/**  — merged by Fluent.axaml
+  Theming/     AccentPalette — the whole theme's accent from one colour
         ▲                            ▲
         │ ProjectReference           │ ProjectReference
 samples/Enigma.Avalonia.Desktop.Showcase/    non-packable desktop app (net10.0)
 tests/Enigma.Avalonia.Desktop.UnitTests/     xUnit v3 + Avalonia.Headless (net10.0)
 
-src/Enigma.Avalonia.Mobile/             packable theme library     (net10.0) — no C# at all
+src/Enigma.Avalonia.Mobile/             packable theme library     (net10.0) — no controls, no services
   Themes/      Fluent.axaml, merging Desktop's Colors.axaml · Brushes.axaml (linked, not copied)
+  Theming/     Desktop's AccentPalette.cs (linked, not copied)
         ▲
         │ ProjectReference
 tests/Enigma.Avalonia.Mobile.UnitTests/      xUnit v3 + Avalonia.Headless (net10.0)
 ```
 
 Neither the showcase nor the tests are referenced by a library, and the two libraries do not
-reference each other: Mobile shares Desktop's palette by compiling the same two files (gotcha 11). The showcase is the place to see
+reference each other: Mobile shares Desktop's palette by compiling the same files (gotcha 11). The showcase is the place to see
 every control working; the tests embed the library's theme XAML as `EmbeddedResource` (the XAML
 compiler makes it unreadable from the library assembly) and assert on it as text.
 
@@ -135,8 +137,9 @@ These cost real time when rediscovered. Read them before touching the correspond
 11. **The palette has one source and two packages.** `src/Enigma.Avalonia.Desktop/Themes/Colors.axaml`
     and `Brushes.axaml` are compiled into `Enigma.Avalonia.Mobile` too, as linked `AvaloniaResource`
     items — an edit there ships in both packages, and `Enigma.Avalonia.Mobile.UnitTests` checks the
-    mobile assembly against those source files. Never copy them into the mobile project. The mobile
-    assembly holds no C# type, so nothing loads it unless a compiled XAML file references it: a
-    `ResourceInclude` built in C# fails with "No precompiled XAML found" when nothing else has loaded
-    the assembly yet. Merge its dictionary from `App.axaml`, as its test fixture (`TestApp.axaml`)
-    does.
+    mobile assembly against those source files. Never copy them into the mobile project. The same goes
+    for `Theming/AccentPalette.cs`, the mobile assembly's only C# type: one linked file, whose
+    namespace is chosen by the `ENIGMA_AVALONIA_MOBILE` constant. Nothing loads the mobile assembly
+    until compiled XAML or C# code references it: a `ResourceInclude` built in C# fails with "No
+    precompiled XAML found" when nothing else has loaded it yet. Merge its dictionary from `App.axaml`,
+    as its test fixture (`TestApp.axaml`) does.
