@@ -1,6 +1,6 @@
 # CODE-REVIEW-BF3A — [Low] Nine numeric editors carry the same `FormatValue`
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-bf3a-format-value`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -29,10 +29,10 @@ The same lines are copied nine times; a tenth editor has to copy them again.
 
 ## 3. Acceptance criteria
 
-- [ ] One implementation.
-- [ ] Formatting unchanged for all nine editors.
-- [ ] Existing overrides compile unchanged.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] One implementation.
+- [x] Formatting unchanged for all nine editors.
+- [x] Existing overrides compile unchanged.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

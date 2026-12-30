@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -78,11 +79,16 @@ public abstract class BaseEditor<T> : BaseEditor where T : struct
     protected abstract bool TryParse(string? text, out T result);
 
     /// <summary>
-    /// Converts <paramref name="value"/> to its display string, applying <see cref="FormatString"/> when set.
+    /// Converts <paramref name="value"/> to its display string with the invariant culture, applying
+    /// <see cref="FormatString"/> when set. A type that is not <see cref="IFormattable"/> gives its own
+    /// <see cref="object.ToString"/>, and <see cref="FormatString"/> has no effect on it.
     /// </summary>
     /// <param name="value">The value to format.</param>
     /// <returns>The formatted string representation of <paramref name="value"/>.</returns>
-    protected abstract string FormatValue(T value);
+    protected virtual string FormatValue(T value)
+        => value is IFormattable formattable
+            ? formattable.ToString(string.IsNullOrEmpty(FormatString) ? null : FormatString, CultureInfo.InvariantCulture)
+            : value.ToString() ?? string.Empty;
 
     /// <summary>
     /// Initializes static members of <see cref="BaseEditor{T}"/>.

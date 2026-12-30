@@ -410,9 +410,10 @@ writing selectors; see [theming](theming.md).
 
 ### A custom typed editor
 
-`BaseEditor<T>` is a public extension point: derive from it for any struct, implement `TryParse` and
-`FormatValue`, and you inherit the chrome, the value/text synchronisation, the commit-on-focus-loss
-reformat and the error plumbing. The control theme resolves through `BaseEditor`'s style key, so the
+`BaseEditor<T>` is a public extension point: derive from it for any struct, implement `TryParse`, and you
+inherit the chrome, the value/text synchronisation, the commit-on-focus-loss reformat and the error
+plumbing. The value is written with the invariant culture and your `FormatString`; override
+`FormatValue` when the type needs something else. The control theme resolves through `BaseEditor`'s style key, so the
 subclass is styled correctly with no extra XAML — use it exactly like a built-in editor, binding
 `Value` to a `TimeSpan?`.
 
@@ -427,11 +428,6 @@ public class TimeSpanEditor : BaseEditor<TimeSpan>
 {
     protected override bool TryParse(string? text, out TimeSpan result)
         => TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out result);
-
-    protected override string FormatValue(TimeSpan value)
-        => string.IsNullOrEmpty(FormatString)
-            ? value.ToString("c", CultureInfo.InvariantCulture)
-            : value.ToString(FormatString, CultureInfo.InvariantCulture);
 }
 ```
 

@@ -18,18 +18,4 @@ public class ShortEditor : BaseEditor<short>
     {
         return InvariantNumber.TryParse(text, NumberStyles.Integer, FormatString, SeparatorsAreRendered, out result);
     }
-
-    /// <summary>
-    /// Formats <paramref name="value"/> as a string using <see cref="BaseEditor{T}.FormatString"/> when set,
-    /// or invariant culture default formatting otherwise.
-    /// </summary>
-    /// <param name="value">The value to format.</param>
-    /// <returns>The formatted string representation of <paramref name="value"/>.</returns>
-    protected override string FormatValue(short value)
-    {
-        if (!string.IsNullOrEmpty(FormatString))
-            return value.ToString(FormatString, CultureInfo.InvariantCulture);
-
-        return value.ToString(CultureInfo.InvariantCulture);
-    }
 }

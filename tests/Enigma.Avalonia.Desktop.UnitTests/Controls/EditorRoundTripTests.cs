@@ -1,3 +1,4 @@
+using System;
 using System.Globalization;
 using System.Linq;
 using Avalonia;
@@ -335,6 +336,42 @@ public sealed class EditorRoundTripTests
 
         Assert.Equal("1.50", editor.Text);
         Assert.Equal(1.5, editor.Value);
+    }
+
+    /// <summary>An editor an application derives needs only a parser; the culture and the format string are handled.</summary>
+    [AvaloniaFact]
+    public void ADerivedEditor_InheritsTheFormatting()
+    {
+        TimeSpanEditor editor = new() { Value = new TimeSpan(1, 2, 3) };
+        Assert.Equal("01:02:03", editor.Text);
+
+        TimeSpanEditor formatted = new() { FormatString = @"h\:mm", Value = new TimeSpan(1, 2, 3) };
+        Assert.Equal("1:02", formatted.Text);
+    }
+
+    /// <summary>A derived editor that formats its values itself, as every one had to before, still does.</summary>
+    [AvaloniaFact]
+    public void ADerivedEditorsOwnFormatting_Wins()
+    {
+        MinutesEditor editor = new() { Value = TimeSpan.FromMinutes(90) };
+
+        Assert.Equal("90 min", editor.Text);
+    }
+
+    /// <summary>The custom editor of the guide.</summary>
+    private class TimeSpanEditor : BaseEditor<TimeSpan>
+    {
+        /// <inheritdoc />
+        protected override bool TryParse(string? text, out TimeSpan result)
+            => TimeSpan.TryParse(text, CultureInfo.InvariantCulture, out result);
+    }
+
+    /// <summary>An editor with its own notation.</summary>
+    private sealed class MinutesEditor : TimeSpanEditor
+    {
+        /// <inheritdoc />
+        protected override string FormatValue(TimeSpan value)
+            => string.Create(CultureInfo.InvariantCulture, $"{value.TotalMinutes} min");
     }
 
     /// <summary>Clearing the text yields <c>default(T)</c> unless the editor opts into null.</summary>
