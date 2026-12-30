@@ -1,6 +1,6 @@
 # FEATURE-6373 — One accent colour for every control
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branches:** `feature/feature-6373-phase01-accent-desktop`, `feature/feature-6373-phase02-accent-mobile`, `feature/feature-6373-phase03-accent-docs`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -45,7 +45,7 @@ property `Color? Accent`, merged **after** `Fluent.axaml`:
 
 ## 4. PHASE01 — AccentPalette in Desktop
 
-**Status:** TODO
+**Status:** DONE
 
 1. `src/Enigma.Avalonia.Desktop/Theming/AccentPalette.cs`.
 2. `DockingHost.axaml`: the drop preview paints `EnigmaAccentBrush` through opacity.
@@ -53,9 +53,9 @@ property `Color? Accent`, merged **after** `Fluent.axaml`:
    a FluentTheme accent button and an Enigma editor both repainting, declaration from XAML.
 
 **Acceptance**
-- [ ] One property re-colours this library's accent brushes and FluentTheme's accent brushes.
-- [ ] No literal accent colour is left in a control template.
-- [ ] Without an `AccentPalette`, every existing key keeps its value (existing tests unchanged).
+- [x] One property re-colours this library's accent brushes and FluentTheme's accent brushes.
+- [x] No literal accent colour is left in a control template.
+- [x] Without an `AccentPalette`, every existing key keeps its value (existing tests unchanged).
 
 ## 5. PHASE02 — AccentPalette in Mobile
 
