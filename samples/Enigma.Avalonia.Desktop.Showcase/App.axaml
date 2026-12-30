@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theming="using:Enigma.Avalonia.Desktop.Theming"
              x:Class="Enigma.Avalonia.Desktop.Showcase.App"
              RequestedThemeVariant="Dark">
 
@@ -13,6 +14,10 @@
         <!-- The library's single public theme entry point. It is a ResourceDictionary, so it is
              merged as a ResourceInclude — a StyleInclude would be wrong. -->
         <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml" />
+        <!-- The accent, after the theme so that it wins. Empty at startup, which keeps the theme's own
+             colours; the Settings page sets it. An application with a fixed accent writes
+             Accent="#7A5AF8" here and is done. -->
+        <theming:AccentPalette />
         <!-- Showcase-local control themes, merged after the library's so they can read its brushes. -->
         <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/Controls/ProgressOverlayCard.axaml" />
       </ResourceDictionary.MergedDictionaries>

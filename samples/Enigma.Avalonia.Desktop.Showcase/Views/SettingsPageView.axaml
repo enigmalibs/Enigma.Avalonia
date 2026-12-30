@@ -27,7 +27,7 @@
                  FontWeight="SemiBold"
                  Foreground="{DynamicResource EnigmaForegroundBrush}" />
       <TextBlock Classes="hint"
-                 Text="Settings cards, and the switch that changes the whole application's theme. Flip it and watch every page — including the charts — follow." />
+                 Text="Settings cards, and the two that restyle the whole application: its theme variant and its accent colour. Change them and watch every page follow." />
 
       <TextBlock Classes="section" Text="Appearance" />
 
@@ -39,6 +39,21 @@
         <ToggleSwitch IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
                       OnContent="Dark"
                       OffContent="Light" />
+      </controls:SettingsCard>
+
+      <!-- One colour for everything: the pages' own controls, this library's and FluentTheme's. -->
+      <controls:SettingsCard Header="Accent colour"
+                             Description="Recolour every control from a single colour"
+                             IconData="{ei:IconGeometry Palette}">
+        <ComboBox ItemsSource="{Binding Accents}"
+                  SelectedItem="{Binding SelectedAccent, Mode=TwoWay}"
+                  MinWidth="170">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:AccentChoice">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
       </controls:SettingsCard>
 
       <controls:SettingsCard Header="Region"

@@ -140,6 +140,9 @@ grouped by the palette colour each one resolves, because that is the axis you re
 | `EnigmaForegroundTertiaryColor` | `TextControlPlaceholderForeground`, `TextControlPlaceholderForegroundPointerOver`, `TextControlPlaceholderForegroundFocused`, `ComboBoxPlaceholderTextForeground` |
 | `EnigmaSelectionColor` | `TextControlSelectionHighlightColor` — a brush despite the name; that is FluentTheme's naming |
 
+The accent is the exception that reaches every framework control: an `AccentPalette` also sets
+FluentTheme's `SystemAccentColor` keys — see [Choosing the accent colour](#choosing-the-accent-colour).
+
 Everything else — `Button`, `CheckBox`, `RadioButton`, `ToggleSwitch`, `ListBox`, `ScrollViewer`,
 `Expander`, `ToolTip`, `TabControl`, `Menu`, `Slider` and the rest — is left entirely to FluentTheme:
 the dictionary declares no application-level `Style` and no `ControlTheme` for any framework type. The
@@ -274,11 +277,83 @@ public sealed class ChartPalette
 `Application.Current` outlives every view model, so detach the handler when the subscriber's life is
 shorter than the application's.
 
+### Choosing the accent colour
+
+Merge an `AccentPalette` after the theme and give it one colour. Focus borders, the selected
+navigation item, checked ribbon toggles, text selection and the docking drop preview follow it, and so
+do FluentTheme's own controls: accent buttons, `CheckBox`, `RadioButton`, `ToggleSwitch`, `Slider`,
+`ProgressBar`, list selection.
+
+```xml
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theming="using:Enigma.Avalonia.Desktop.Theming"
+             x:Class="MyApp.App">
+
+  <Application.Styles>
+    <FluentTheme />
+  </Application.Styles>
+
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml" />
+        <theming:AccentPalette Accent="#7A5AF8" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
+
+</Application>
+```
+
+It derives the rest from that colour, for both variants:
+
+| Key | Dark | Light |
+|---|---|---|
+| `EnigmaAccentColor` | the accent | the accent |
+| `EnigmaAccentHoverColor` | slightly lighter | slightly darker |
+| `EnigmaSelectionColor` | dark enough for `EnigmaForegroundColor` text to keep a 4.5:1 contrast | a pale tint |
+| `SystemAccentColor`, `SystemAccentColorDark1`–`3`, `SystemAccentColorLight1`–`3` | the accent and FluentTheme's shades of it | the same |
+
+The severity colours (info, success, warning, error) keep their meaning, so they do not change.
+
+Without an `AccentPalette`, this library's controls use the Enigma blue (`#3574F0`), while FluentTheme's
+follow the operating system's accent. `<theming:AccentPalette Accent="#3574F0" />` gives them all the
+same blue.
+
+`Accent` can change while the application runs. Setting it to `null` gives the theme's own colours back:
+
+```csharp
+using System.Linq;
+using Avalonia;
+using Avalonia.Media;
+using Enigma.Avalonia.Desktop.Theming;
+
+namespace MyApp.Services;
+
+public sealed class AccentService
+{
+    public void Apply(Color? accent)
+    {
+        var palette = Application.Current?.Resources.MergedDictionaries
+            .OfType<AccentPalette>()
+            .FirstOrDefault();
+
+        if (palette is not null)
+            palette.Accent = accent;
+    }
+}
+```
+
+FluentTheme draws white text on accent-filled buttons whatever the accent is, so choose a colour that
+carries it: a pale yellow makes the primary button of a dialog unreadable.
+
 ### Retheming with your own palette
 
-Override **colours**, not brushes: every brush binds its `Color` to a colour key and every template
-binds to a brush, so replacing one colour re-tints everything that layer feeds. Define both variants — a
-key present in only one resolves to nothing after a switch.
+For the accent alone, use an [`AccentPalette`](#choosing-the-accent-colour). For anything else, override
+**colours**, not brushes: every brush binds its `Color` to a colour key and every template binds to a
+brush, so replacing one colour re-tints everything that layer feeds. Define both variants — a key present
+in only one resolves to nothing after a switch.
 
 ```xml
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
@@ -286,11 +361,11 @@ key present in only one resolves to nothing after a switch.
 
   <ResourceDictionary.ThemeDictionaries>
     <ResourceDictionary x:Key="Dark">
-      <Color x:Key="EnigmaAccentColor">#7A5AF8</Color>
+      <Color x:Key="EnigmaBackgroundColor">#0B1622</Color>
       <Color x:Key="EnigmaSurfaceColor">#102030</Color>
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
-      <Color x:Key="EnigmaAccentColor">#5B3FD0</Color>
+      <Color x:Key="EnigmaBackgroundColor">#F2F8FF</Color>
       <Color x:Key="EnigmaSurfaceColor">#E0F0FF</Color>
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
@@ -347,7 +422,9 @@ the whole tree follow.
   `Application.Current.Resources["EnigmaSurfaceBrush"] = …`) and every `StaticResource` reference stays
   on the stale brush while every `DynamicResource` reference updates.
 - `EnigmaAccentColor` is the same `#3574F0` in both variants by design; a brush bound to it does not
-  change on a variant switch, and that is not a bug.
+  change on a variant switch, and that is not a bug. An `AccentPalette` keeps that rule for its accent.
+- An `AccentPalette` merged **before** `Fluent.axaml` changes FluentTheme's controls only: the theme
+  defines the `Enigma*` keys after it, and the last definition wins.
 - `EnigmaOverlayColor` is the one colour whose alpha carries meaning — `#80000000` dark, `#40000000`
   light — because the scrim dims what is behind it. Preserve the alpha when overriding it or the modal
   background turns opaque.

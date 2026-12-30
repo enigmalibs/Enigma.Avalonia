@@ -45,6 +45,8 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
 - **Theming** — one merged `ResourceDictionary` with Dark and Light `ThemeDictionaries`, a documented
   `Enigma*` colour and brush key reference, and overrides that restyle the standard Avalonia controls
   to match.
+- **Your accent colour** — `AccentPalette` re-colours every control, this library's and Avalonia's own,
+  from one colour, and can change it while the application runs.
 
 ## Installation
 
@@ -88,6 +90,9 @@ a ViewModel.
   </Application.Resources>
 </Application>
 ```
+
+To use your own accent colour, add `<theming:AccentPalette Accent="#7A5AF8" />` on the line after the
+`ResourceInclude`, with `xmlns:theming="using:Enigma.Avalonia.Desktop.Theming"`.
 
 **2. Register the six services** as singletons.
 

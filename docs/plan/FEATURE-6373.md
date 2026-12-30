@@ -1,6 +1,6 @@
 # FEATURE-6373 — One accent colour for every control
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Branches:** `feature/feature-6373-phase01-accent-desktop`, `feature/feature-6373-phase02-accent-mobile`, `feature/feature-6373-phase03-accent-docs`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -72,15 +72,15 @@ property `Color? Accent`, merged **after** `Fluent.axaml`:
 
 ## 6. PHASE03 — Showcase picker & guides
 
-**Status:** TODO
+**Status:** DONE
 
 1. Showcase: an *Accent colour* card on the settings page (default plus a few colours), applied live.
 2. `docs/guides/theming.md`: a section on the accent, the *Standard Avalonia controls* section updated;
    `docs/guides/mobile.md`, both READMEs: the feature and one snippet each.
 
 **Acceptance**
-- [ ] The picker re-colours the running showcase, checked on rendered frames.
-- [ ] Every snippet added compiles against the public API.
+- [x] The picker re-colours the running showcase, checked on rendered frames.
+- [x] Every snippet added compiles against the public API.
 
 ## 7. Out of scope
 

@@ -20,6 +20,8 @@ uses, so a view painted with these keys looks the same on a phone as in a deskto
   mode repaints every view that resolves them with `DynamicResource`.
 - **Standard controls in the same skin** — FluentTheme's own `TextBox` and `ComboBox` brush keys,
   redefined on top of the palette.
+- **Your accent colour** — `AccentPalette` re-colours every control on the screen from one colour, and
+  can change it while the application runs.
 - **One palette, two packages** — the same keys and values as `Enigma.Avalonia.Desktop` at the same
   version: both packages are compiled from one set of source files and released together.
 
@@ -56,6 +58,9 @@ solution — while each head keeps its own platform package (`Avalonia.Android`,
   </Application.Resources>
 </Application>
 ```
+
+To use your own accent colour, add `<theming:AccentPalette Accent="#7A5AF8" />` on the line after the
+`ResourceInclude`, with `xmlns:theming="using:Enigma.Avalonia.Mobile.Theming"`.
 
 Leave `RequestedThemeVariant` unset and the app follows the device's dark-theme setting; set it to
 `Dark` or `Light` to pin one variant.

@@ -24,8 +24,8 @@ guide is under [Mobile](#mobile) below.
 ## Foundation
 
 - [Theming](theming.md) — merging `Fluent.axaml` as a `ResourceInclude`, the full `Enigma*` colour
-  and brush key reference, Dark/Light theme dictionaries, runtime variant switching, and why these
-  keys are always reached with `DynamicResource`.
+  and brush key reference, choosing the accent colour with `AccentPalette`, Dark/Light theme
+  dictionaries, runtime variant switching, and why these keys are always reached with `DynamicResource`.
 
 ## Application shell
 
