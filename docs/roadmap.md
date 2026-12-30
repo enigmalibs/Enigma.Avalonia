@@ -79,7 +79,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-E599 | [Medium] Ribbon menu stays open                                           | DONE   | docs/plan/CODE-REVIEW-E599.md |
 | CODE-REVIEW-A501 | [Medium] Late rail entries are ignored                                    | DONE   | docs/plan/CODE-REVIEW-A501.md |
 | CODE-REVIEW-3DDE | [Medium] Second template mishandled                                       | DONE   | docs/plan/CODE-REVIEW-3DDE.md |
-| CODE-REVIEW-7187 | [Medium] Repeated XAML instead of styles                                  | TODO   | docs/plan/CODE-REVIEW-7187.md |
+| CODE-REVIEW-7187 | [Medium] Repeated XAML instead of styles                                  | DONE   | docs/plan/CODE-REVIEW-7187.md |
 | CODE-REVIEW-F719 | [Medium] Failures leave no trace                                          | TODO   | docs/plan/CODE-REVIEW-F719.md |
 | CODE-REVIEW-0338 | [Medium] Demos alter the shared hosts                                     | TODO   | docs/plan/CODE-REVIEW-0338.md |
 | CODE-REVIEW-8FF6 | [Medium] NavigationFailed off UI thread                                   | TODO   | docs/plan/CODE-REVIEW-8FF6.md |

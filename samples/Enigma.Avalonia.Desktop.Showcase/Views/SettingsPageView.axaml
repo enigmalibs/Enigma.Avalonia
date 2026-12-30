@@ -7,25 +7,16 @@
              x:DataType="vm:SettingsPageViewModel">
 
   <UserControl.Styles>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-    </Style>
     <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="16" />
-      <Setter Property="FontWeight" Value="SemiBold" />
       <Setter Property="Margin" Value="0,8,0,0" />
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
     </Style>
   </UserControl.Styles>
 
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
 
-      <TextBlock Text="Settings"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Settings" />
       <TextBlock Classes="hint"
                  Text="Settings cards, and the two that restyle the whole application: its theme variant and its accent colour. Change them and watch every page follow." />
 

@@ -13,19 +13,13 @@
       <Setter Property="TextWrapping" Value="Wrap" />
       <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
     </Style>
-    <Style Selector="TextBlock.hint">
-      <Setter Property="TextWrapping" Value="Wrap" />
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
-    </Style>
   </UserControl.Styles>
 
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
 
-      <TextBlock Text="Services"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Services" />
       <!-- Nothing on this page hosts the surfaces it shows: the dialog, the overlay and the info bar
            all live in MainWindow, registered with their services at startup. The page only asks. -->
       <TextBlock Classes="hint"

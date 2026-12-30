@@ -17,11 +17,9 @@
                      Size="18"
                      VerticalAlignment="Center"
                      Foreground="{DynamicResource EnigmaAccentBrush}" />
-            <TextBlock Text="{Binding Title}"
-                       FontSize="16"
-                       FontWeight="SemiBold"
-                       VerticalAlignment="Center"
-                       Foreground="{DynamicResource EnigmaForegroundBrush}" />
+            <TextBlock Classes="section"
+                       Text="{Binding Title}"
+                       VerticalAlignment="Center" />
           </StackPanel>
           <TextBlock Text="{Binding Description}"
                      TextWrapping="Wrap"
@@ -34,10 +32,8 @@
   <DockPanel>
 
     <StackPanel DockPanel.Dock="Top" Margin="24,24,24,16" Spacing="6">
-      <TextBlock Text="Docking"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Docking" />
       <TextBlock TextWrapping="Wrap"
                  Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
                  Text="Drag a pane's tab over another group: the drop overlay shows where it will land — an edge splits that group, the centre joins its tabs. Drag the splitters to resize. The whole layout below came from a model the ViewModel built, not from XAML." />

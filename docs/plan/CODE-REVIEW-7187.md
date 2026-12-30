@@ -1,6 +1,6 @@
 # CODE-REVIEW-7187 — [Medium] The same setters are repeated instead of shared through a style
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-7187-repeated-xaml`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -33,9 +33,9 @@ The rail's two lists carry the same eighteen lines of styles, and eleven pages r
 
 ## 3. Acceptance criteria
 
-- [ ] One copy of each setter group.
-- [ ] Rail and page titles render as before.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] One copy of each setter group.
+- [x] Rail and page titles render as before.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
