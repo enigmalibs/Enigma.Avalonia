@@ -17,10 +17,13 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
     /// <summary>Identifies the <see cref="Value"/> styled property.</summary>
     public static readonly StyledProperty<byte[]?> ValueProperty =
         AvaloniaProperty.Register<ByteArrayEditor, byte[]?>(nameof(Value),
-            defaultBindingMode: BindingMode.TwoWay);
+            defaultBindingMode: BindingMode.TwoWay, enableDataValidation: true);
 
     /// <summary>Guards against re-entrant synchronisation between <see cref="Value"/> and <see cref="TextBox.Text"/>.</summary>
     private bool _isSyncing;
+
+    /// <summary>Tracks whether the user has modified the text since the last focus or value change.</summary>
+    private bool _textModifiedByUser;
 
     /// <summary>Gets or sets the byte array value represented by this editor.</summary>
     public byte[]? Value
@@ -60,6 +63,8 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
 
         TextProperty.Changed.AddClassHandler<ByteArrayEditor>((editor, _) =>
         {
+            if (!editor._isSyncing)
+                editor._textModifiedByUser = true;
             editor.SyncValueFromText();
         });
     }
@@ -75,8 +80,8 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
         try
         {
             Text = Value is { } v ? FormatValue(v) : null;
-            HasValidationError = false;
-            ValidationErrorMessage = null;
+            _textModifiedByUser = false;
+            ClearParseError();
         }
         finally
         {
@@ -85,7 +90,7 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
     }
 
     /// <summary>
-    /// Updates <see cref="Value"/> from the current <see cref="TextBox.Text"/>, setting a validation error
+    /// Updates <see cref="Value"/> from the current <see cref="TextBox.Text"/>, setting a parse error
     /// if the text cannot be decoded.
     /// </summary>
     private void SyncValueFromText()
@@ -97,19 +102,16 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
             if (string.IsNullOrEmpty(Text))
             {
                 Value = null;
-                HasValidationError = false;
-                ValidationErrorMessage = null;
+                ClearParseError();
             }
             else if (TryParse(Text, out var parsed))
             {
                 Value = parsed;
-                HasValidationError = false;
-                ValidationErrorMessage = null;
+                ClearParseError();
             }
             else
             {
-                HasValidationError = true;
-                ValidationErrorMessage = $"Invalid value '{Text}'";
+                SetParseError($"Invalid value '{Text}'");
             }
         }
         finally
@@ -119,7 +121,7 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
     }
 
     /// <summary>
-    /// Called when the editor loses focus. Commits the current text, normalising the encoded representation if decoding succeeds.
+    /// Called when the editor loses focus. Rewrites edited text in the editor's own encoding.
     /// </summary>
     /// <param name="e">The routed event arguments.</param>
     protected override void OnLostFocus(FocusChangedEventArgs e)
@@ -129,38 +131,18 @@ public abstract class ByteArrayEditor : MultiLineTextEditor
     }
 
     /// <summary>
-    /// Finalises the current edit session. Clears the value for empty input, or parses and reformats
-    /// the byte array from the current text on successful decode.
+    /// Finalises the current edit session by normalising the text the user edited, if it can be decoded.
+    /// <see cref="Value"/> is left alone: it has followed the text key by key, and arrays are compared by
+    /// reference, so assigning equal bytes would report a change to the binding.
     /// </summary>
     private void CommitValue()
     {
-        if (string.IsNullOrEmpty(Text))
-        {
-            Value = null;
-            HasValidationError = false;
-            ValidationErrorMessage = null;
+        if (!_textModifiedByUser)
             return;
-        }
 
-        if (TryParse(Text, out var parsed))
-        {
-            _isSyncing = true;
-            try
-            {
-                Value = parsed;
-                Text = FormatValue(parsed);
-                HasValidationError = false;
-                ValidationErrorMessage = null;
-            }
-            finally
-            {
-                _isSyncing = false;
-            }
-        }
-        else
-        {
-            HasValidationError = true;
-            ValidationErrorMessage = "Invalid value";
-        }
+        _textModifiedByUser = false;
+
+        if (Value is not null && TryParse(Text, out _))
+            SyncTextFromValue();
     }
 }

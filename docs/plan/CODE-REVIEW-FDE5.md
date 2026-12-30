@@ -1,6 +1,6 @@
 # CODE-REVIEW-FDE5 — [Medium] The byte-array editors lack the safeguards of the other editors
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-fde5-byte-editors`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,10 +23,10 @@ Tabbing through a `HexadecimalEditor` replaces the bound array with a copy, so t
 
 ## 3. Acceptance criteria
 
-- [ ] Focus passing through leaves the same array instance bound.
-- [ ] A binding validation error shows in both editors.
-- [ ] One message for undecodable text.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Focus passing through leaves the same array instance bound.
+- [x] A binding validation error shows in both editors.
+- [x] One message for undecodable text.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

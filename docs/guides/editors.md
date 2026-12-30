@@ -81,7 +81,8 @@ dependency.
 | `SelectAllTextOnFocus` | `bool` | `true` | Selects all text when the control gains focus. `MultiLineTextEditor` turns it off. |
 
 `BaseEditor<T>` adds `Value` (`T?`, two-way by default, data-validation enabled), `FormatString`
-(`string?`) and `NullWhenEmpty` (`bool`). `ByteArrayEditor` adds only `Value` (`byte[]?`, two-way).
+(`string?`) and `NullWhenEmpty` (`bool`). `ByteArrayEditor` adds only `Value` (`byte[]?`, two-way
+by default, data-validation enabled).
 
 ## Usage
 
@@ -438,14 +439,8 @@ public class TimeSpanEditor : BaseEditor<TimeSpan>
   inline, so it lands after Avalonia's own focus handling.
 - Reformatting happens on focus loss, and only if the user actually edited the text. Tabbing through
   an untouched editor re-renders from the current `Value` and never re-parses, so a value cannot
-  drift by being tabbed over.
-- `ByteArrayEditor.Value` is registered *without* data validation, unlike `BaseEditor<T>.Value`.
-  DataAnnotations on a `byte[]` property therefore do not reach `HexadecimalEditor` or
-  `Base64Editor`; those two report only their own decode failures. `NullWhenEmpty` does not exist on
-  them either — clearing a binary editor always commits `null`.
-- The binary editors' message text differs by moment: while you type, undecodable text produces
-  `Invalid value '<text>'`; committing on focus loss with the text still undecodable produces the
-  shorter `Invalid value`.
+  drift by being tabbed over. A binary editor keeps the very array you bound.
+- `NullWhenEmpty` does not exist on the binary editors: clearing one always commits `null`.
 - `BaseEditor.UpdateDataValidation` deliberately does not call its base implementation, suppressing
   Avalonia's default `DataValidationErrors` adorner so the editor's own message line is the single
   place errors appear. Nesting an editor inside a `DataValidationErrors` control will not produce
