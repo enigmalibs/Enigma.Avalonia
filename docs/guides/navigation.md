@@ -153,28 +153,33 @@ container keys rather than `Activator` arguments, so both halves may have constr
 ```csharp
 using System;
 using Avalonia.Controls;
-using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MyApp;
 
-public sealed class ContainerPageFactory(IServiceProvider services)
+public interface IPageFactory
 {
-    public Control Create(NavigationItem item)
-    {
-        if (services.GetRequiredService(item.PageType) is not Control page)
-            throw new InvalidOperationException($"Page type {item.PageType} is not a Control.");
+    Control Create(Type pageType, Type viewModelType);
+}
 
-        page.DataContext = services.GetRequiredService(item.PageViewModelType);
+public sealed class ContainerPageFactory(IServiceProvider services) : IPageFactory
+{
+    public Control Create(Type pageType, Type viewModelType)
+    {
+        if (services.GetRequiredService(pageType) is not Control page)
+            throw new InvalidOperationException($"Page type {pageType} is not a Control.");
+
+        page.DataContext = services.GetRequiredService(viewModelType);
         return page;
     }
 }
 ```
 
-Assign it before the first navigation, otherwise the default factory runs instead:
-`Navigation.PageFactory = new ContainerPageFactory(services).Create;`. Registering Views transient and
-ViewModels singleton is a useful default — returning to a page then builds a fresh visual tree but
-re-attaches the ViewModel it had before, so page state survives leaving it.
+Register it as a singleton, and assign it before the first navigation, otherwise the default factory runs
+instead: `Navigation.PageFactory = item => pages.Create(item.PageType, item.PageViewModelType);`. The
+interface keeps `IServiceProvider` out of the ViewModels that open pages themselves, as below. Registering
+Views transient and ViewModels singleton is a useful default — returning to a page then builds a fresh
+visual tree but re-attaches the ViewModel it had before, so page state survives leaving it.
 
 ### Navigating from code
 
@@ -184,24 +189,22 @@ parameter. Once the page is set the service looks for a `NavigationItem` whose `
 matches, the rail's selection is cleared rather than left stale.
 
 ```csharp
-using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
-using Microsoft.Extensions.DependencyInjection;
 using MyApp.Views;
 
 namespace MyApp.ViewModels;
 
 public class ReportsPageViewModel : ObservableObject
 {
-    private readonly IServiceProvider _services;
+    private readonly IPageFactory _pages;
     private readonly INavigationService _navigation;
 
-    public ReportsPageViewModel(IServiceProvider services, INavigationService navigation)
+    public ReportsPageViewModel(IPageFactory pages, INavigationService navigation)
     {
-        _services = services;
+        _pages = pages;
         _navigation = navigation;
         OpenSelectedCommand = new AsyncRelayCommand(OpenSelectedAsync);
     }
@@ -212,8 +215,7 @@ public class ReportsPageViewModel : ObservableObject
 
     private Task OpenSelectedAsync()
     {
-        var page = _services.GetRequiredService<ReportDetailPageView>();
-        page.DataContext = _services.GetRequiredService<ReportDetailPageViewModel>();
+        var page = _pages.Create(typeof(ReportDetailPageView), typeof(ReportDetailPageViewModel));
 
         // The parameter reaches the target's OnAppearingAsync — and only through this call.
         return _navigation.NavigateToAsync(page, SelectedReportId);

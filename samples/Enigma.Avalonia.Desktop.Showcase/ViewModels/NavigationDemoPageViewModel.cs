@@ -7,10 +7,10 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.Views;
 using Enigma.Icons.Avalonia;
 using Enigma.Icons.Phosphor;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
@@ -20,8 +20,8 @@ namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 /// The rail is not the only way to change page. <c>INavigationService.NavigateToAsync</c> takes any
 /// Control, and afterwards the service looks for a navigation item whose <c>PageType</c> matches it:
 /// navigating to the Settings page selects its footer item, while navigating to the unlisted page
-/// clears the selection. Both commands resolve their View and ViewModel from the container, exactly
-/// as the shell's own page factory does.
+/// clears the selection. Both commands create their page through the <see cref="IPageFactory"/>
+/// the shell uses for the rail.
 /// </para>
 /// <para>
 /// The page also implements <see cref="INavigationViewModel"/>. The navigation service awaits
@@ -32,8 +32,8 @@ namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 /// </remarks>
 public class NavigationDemoPageViewModel : ObservableObject, INavigationViewModel
 {
-    /// <summary>The container the two navigation commands resolve their target pages from.</summary>
-    private readonly IServiceProvider _services;
+    /// <summary>Creates the target pages of the two navigation commands.</summary>
+    private readonly IPageFactory _pageFactory;
 
     /// <summary>The navigation service.</summary>
     private readonly INavigationService _navigation;
@@ -45,15 +45,15 @@ public class NavigationDemoPageViewModel : ObservableObject, INavigationViewMode
     private string _savedText = string.Empty;
 
     /// <summary>Initializes a new instance of the <see cref="NavigationDemoPageViewModel"/> class.</summary>
-    /// <param name="services">The container the target pages are resolved from.</param>
+    /// <param name="pageFactory">Creates the target pages.</param>
     /// <param name="navigation">The navigation service.</param>
     /// <param name="dialogService">The content dialog service.</param>
     public NavigationDemoPageViewModel(
-        IServiceProvider services,
+        IPageFactory pageFactory,
         INavigationService navigation,
         IContentDialogService dialogService)
     {
-        _services = services;
+        _pageFactory = pageFactory;
         _navigation = navigation;
         _dialogService = dialogService;
 
@@ -153,18 +153,14 @@ public class NavigationDemoPageViewModel : ObservableObject, INavigationViewMode
     private Task OnNavigateToUnlistedAsync() =>
         NavigateToAsync<DummyPageView, DummyPageViewModel>();
 
-    /// <summary>Resolves a page and its ViewModel from the container and navigates to it.</summary>
+    /// <summary>Creates a page with its ViewModel and navigates to it.</summary>
     /// <typeparam name="TView">The page's View type, registered transient.</typeparam>
     /// <typeparam name="TViewModel">The page's ViewModel type, registered singleton.</typeparam>
     /// <returns>A task completing when the navigation has settled.</returns>
     private Task NavigateToAsync<TView, TViewModel>()
         where TView : Control
         where TViewModel : notnull
-    {
-        var page = _services.GetRequiredService<TView>();
-        page.DataContext = _services.GetRequiredService<TViewModel>();
-        return _navigation.NavigateToAsync(page);
-    }
+        => _navigation.NavigateToAsync(_pageFactory.Create(typeof(TView), typeof(TViewModel)));
 
     /// <summary>Determines whether the document can be saved or discarded.</summary>
     /// <returns><see langword="true"/> when there are unsaved changes.</returns>

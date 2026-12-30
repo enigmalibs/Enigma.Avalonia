@@ -1,4 +1,5 @@
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.ViewModels;
 using Enigma.Avalonia.Desktop.Showcase.Views;
 using Microsoft.Extensions.DependencyInjection;
@@ -27,7 +28,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IFolderDialogService, FolderDialogService>();
         }
 
-        /// <summary>Registers the main window and every page View and ViewModel.</summary>
+        /// <summary>Registers the main window, the page factory, and every page View and ViewModel.</summary>
         /// <remarks>
         /// Views are transient and ViewModels are singletons, deliberately: navigating back to a page
         /// builds a fresh Control but re-attaches the ViewModel it had before, so a page's state
@@ -36,6 +37,7 @@ public static class ServiceCollectionExtensions
         public void AddPagesAndViewModels()
         {
             services.AddSingleton<MainWindow>();
+            services.AddSingleton<IPageFactory, PageFactory>();
 
             services.AddTransient<HomePageView>();
             services.AddTransient<BaseControlsPageView>();

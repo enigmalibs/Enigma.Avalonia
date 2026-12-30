@@ -1,6 +1,6 @@
 # CODE-REVIEW-3EF9 — [Medium] Two showcase view models use the container as a service locator
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-3ef9-page-factory`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -25,10 +25,10 @@ They take `IServiceProvider` and pull views and view models out of it, so their 
 
 ## 3. Acceptance criteria
 
-- [ ] No view model receives `IServiceProvider`.
-- [ ] `MainWindowViewModel` takes only what it uses.
-- [ ] Every page still opens.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] No view model receives `IServiceProvider`.
+- [x] `MainWindowViewModel` takes only what it uses.
+- [x] Every page still opens.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
