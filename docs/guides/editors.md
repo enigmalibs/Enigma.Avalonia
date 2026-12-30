@@ -44,6 +44,10 @@ concern — it belongs to the bound property, and the editor renders whatever `I
 reports (see [Validation from the ViewModel](#validation-from-the-viewmodel)). Input length is
 capped with the inherited `TextBox.MaxLength`.
 
+`SingleEditor` and `DoubleEditor` accept finite numbers only. `NaN`, `Infinity` and a number too large for the
+type, such as `1e999`, are errors: they would pass a range check written with `<` and `>`. A `Value` your code
+sets to one of them is still displayed.
+
 A comma is never taken for a decimal separator, and never dropped where it could be one:
 
 - **`DecimalEditor` accepts invariant group separators**, so `1,999.99` is valid input. The other numeric

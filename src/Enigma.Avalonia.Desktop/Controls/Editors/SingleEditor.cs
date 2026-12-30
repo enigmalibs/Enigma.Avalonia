@@ -10,7 +10,8 @@ public class SingleEditor : BaseEditor<float>
 {
     /// <summary>
     /// Attempts to parse <paramref name="text"/> as a <see cref="float"/> using invariant culture.
-    /// Accepts floating-point notation and an optional leading sign.
+    /// Accepts floating-point notation and an optional leading sign. The number has to be finite: <c>NaN</c>,
+    /// <c>Infinity</c> and a number too large for the type are refused.
     /// </summary>
     /// <param name="text">The text to parse.</param>
     /// <param name="result">The parsed value when the method returns <see langword="true"/>.</param>

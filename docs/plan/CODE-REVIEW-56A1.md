@@ -1,6 +1,6 @@
 # CODE-REVIEW-56A1 — [Medium] `DoubleEditor` and `SingleEditor` accept NaN and infinity as input
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-56a1-non-finite`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -22,9 +22,9 @@ Refuse typed text that does not give a finite number. A value set from code is s
 
 ## 3. Acceptance criteria
 
-- [ ] `NaN`, `Infinity`, `-Infinity` and `1e999` are invalid text in both editors.
-- [ ] A non-finite `Value` set by the application still shows.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] `NaN`, `Infinity`, `-Infinity` and `1e999` are invalid text in both editors.
+- [x] A non-finite `Value` set by the application still shows.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

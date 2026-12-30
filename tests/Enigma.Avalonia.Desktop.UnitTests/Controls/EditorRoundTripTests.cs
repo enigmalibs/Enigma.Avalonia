@@ -271,6 +271,60 @@ public sealed class EditorRoundTripTests
         Assert.Null(editor.Value);
     }
 
+    /// <summary>
+    /// .NET parses these, and turns a number too large for the type into an infinity. They pass range checks
+    /// written with comparisons, so the editor refuses them.
+    /// </summary>
+    /// <param name="text">Text that gives no finite number.</param>
+    [AvaloniaTheory]
+    [InlineData("NaN")]
+    [InlineData("nan")]
+    [InlineData("Infinity")]
+    [InlineData("-Infinity")]
+    [InlineData("\u221e")]
+    [InlineData("1e999")]
+    [InlineData("-1e999")]
+    public void TextThatGivesNoFiniteNumber_IsRefused(string text)
+    {
+        DoubleEditor wide = new() { Value = 7 };
+        SingleEditor narrow = new() { Value = 7 };
+
+        wide.Text = text;
+        narrow.Text = text;
+
+        Assert.True(wide.HasValidationError);
+        Assert.Equal(7, wide.Value);
+        Assert.True(narrow.HasValidationError);
+        Assert.Equal(7, narrow.Value);
+    }
+
+    /// <summary>The limit is the one of the editor's own type: 1e39 is too large for a float only.</summary>
+    [AvaloniaFact]
+    public void ANumberTooLargeForAFloat_IsStillADouble()
+    {
+        SingleEditor narrow = new() { Text = "1e39" };
+        DoubleEditor wide = new() { Text = "1e39" };
+
+        Assert.True(narrow.HasValidationError);
+        Assert.Null(narrow.Value);
+        Assert.False(wide.HasValidationError);
+        Assert.Equal(1e39, wide.Value);
+    }
+
+    /// <summary>A result the application computed is shown as it is, and is no error of the user.</summary>
+    [AvaloniaFact]
+    public void ANonFiniteValueFromTheApplication_IsShown()
+    {
+        DoubleEditor editor = new() { Value = double.NaN };
+        Assert.Equal("NaN", editor.Text);
+        Assert.False(editor.HasValidationError);
+
+        editor.Value = double.NegativeInfinity;
+        Assert.Equal("-Infinity", editor.Text);
+        Assert.Equal(double.NegativeInfinity, editor.Value);
+        Assert.False(editor.HasValidationError);
+    }
+
     /// <summary>The format string is applied when formatting, and the formatted text still parses back.</summary>
     [AvaloniaFact]
     public void TheFormatString_IsAppliedWhenFormatting()

@@ -4,7 +4,10 @@ using System.Numerics;
 
 namespace Enigma.Avalonia.Desktop.Controls.Editors;
 
-/// <summary>Invariant-culture number parsing for the numeric editors, strict about group separators.</summary>
+/// <summary>
+/// Invariant-culture number parsing for the numeric editors, strict about group separators and limited to
+/// finite numbers.
+/// </summary>
 /// <remarks>
 /// .NET drops a group separator wherever it is, so a decimal comma changes the magnitude of the number:
 /// <c>1,5</c> becomes 15. Here a separator somebody typed has to group three digits.
@@ -25,7 +28,7 @@ internal static class InvariantNumber
     /// around those, so they are ignored: deleting a digit from <c>1,234.50</c> leaves <c>1,23.50</c>.
     /// </param>
     /// <param name="result">The number, when the method returns <see langword="true"/>.</param>
-    /// <returns><see langword="true"/> if <paramref name="text"/> is a number.</returns>
+    /// <returns><see langword="true"/> if <paramref name="text"/> is a finite number.</returns>
     public static bool TryParse<T>(string? text, NumberStyles styles, string? format, bool separatorsAreRendered, out T result)
         where T : struct, INumberBase<T>
     {
@@ -46,7 +49,9 @@ internal static class InvariantNumber
         if (Writes('.', T.Zero, format))
             styles |= NumberStyles.AllowDecimalPoint;
 
-        return T.TryParse(text, styles, CultureInfo.InvariantCulture, out result);
+        // .NET also reads "NaN" and "Infinity", and turns a number too large for the type into an infinity. None
+        // of them is a number somebody typed, and they slip through range checks.
+        return T.TryParse(text, styles, CultureInfo.InvariantCulture, out result) && T.IsFinite(result);
     }
 
     /// <summary>Determines whether <paramref name="format"/> puts <paramref name="character"/> into <paramref name="sample"/>.</summary>

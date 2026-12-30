@@ -85,7 +85,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-8FF6 | [Medium] NavigationFailed off UI thread                                   | DONE   | docs/plan/CODE-REVIEW-8FF6.md |
 | CODE-REVIEW-D1F1 | [Medium] Docking and rail untested                                        | DONE   | docs/plan/CODE-REVIEW-D1F1.md |
 | CODE-REVIEW-49E4 | [Medium] InfoBar tests wait on the clock                                  | DONE   | docs/plan/CODE-REVIEW-49E4.md |
-| CODE-REVIEW-56A1 | [Medium] Editors accept NaN, infinity                                     | TODO   | docs/plan/CODE-REVIEW-56A1.md |
+| CODE-REVIEW-56A1 | [Medium] Editors accept NaN, infinity                                     | DONE   | docs/plan/CODE-REVIEW-56A1.md |
 | CODE-REVIEW-6A30 | [Medium] Dead links in packed READMEs                                     | TODO   | docs/plan/CODE-REVIEW-6A30.md |
 | CODE-REVIEW-BF3A | [Low] Nine copies of FormatValue                                          | TODO   | docs/plan/CODE-REVIEW-BF3A.md |
 | CODE-REVIEW-F313 | [Low] Host registration accepts null                                      | TODO   | docs/plan/CODE-REVIEW-F313.md |
