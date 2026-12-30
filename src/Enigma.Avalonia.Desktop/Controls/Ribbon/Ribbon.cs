@@ -17,6 +17,12 @@ public class Ribbon : TemplatedControl
     /// <summary>The <c>PART_TabStrip</c> ListBox used to display the tab headers.</summary>
     private ListBox? _tabStrip;
 
+    /// <summary>
+    /// The selected tab when the template was replaced. The tab strip of the old template loses its tabs, and
+    /// with them its selection, before the new one is there.
+    /// </summary>
+    private RibbonTab? _tabBeforeTemplate;
+
     /// <summary>Initializes a new instance of <see cref="Ribbon"/> and wires the visual-tree attachment handler.</summary>
     public Ribbon()
     {
@@ -78,11 +84,14 @@ public class Ribbon : TemplatedControl
         }
 
         if (SelectedTab is null && Tabs.Count > 0)
-            SelectedTab = Tabs[0];
+            SelectedTab = _tabBeforeTemplate is { } tab && Tabs.Contains(tab) ? tab : Tabs[0];
+
+        _tabBeforeTemplate = null;
     }
 
     /// <summary>
     /// Synchronizes <see cref="SelectedTab"/> with the tab strip and keeps <see cref="SelectedIndex"/> in sync when either property changes.
+    /// Remembers the tab when the template is about to be replaced.
     /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -109,6 +118,10 @@ public class Ribbon : TemplatedControl
                 if (SelectedTab != tab)
                     SelectedTab = tab;
             }
+        }
+        else if (change.Property == TemplateProperty)
+        {
+            _tabBeforeTemplate = SelectedTab;
         }
     }
 

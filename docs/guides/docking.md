@@ -306,8 +306,8 @@ Retemplating targets these parts:
   Hit-testing, event wiring and empty-group collapse traverse `DockSplitContainer.First` / `Second`
   only, so a group wrapped in a `Border` or `Grid` is invisible to the docking machinery — its tabs
   still render, but drops and closes are ignored.
-- `DockingHost.Panes` is consulted once, when the template is applied; adding to it later has no
-  effect. Collapsing a group discards the sizes of the split it removes — the surviving sibling
+- `DockingHost.Panes` is consulted once, when the template is first applied; adding to it later has no
+  effect. A template applied later takes over the layout the user has arranged by then. Collapsing a group discards the sizes of the split it removes — the surviving sibling
   inherits the slot, not the proportions — and a directional drop always splits 50/50.
 - `CanClose` and `CanMove` govern user gestures only. `ClosePane` closes a pane whose `CanClose` is
   `false`, and `SetRootLayout` places a pane whose `CanMove` is `false`. Closing drops the pane:

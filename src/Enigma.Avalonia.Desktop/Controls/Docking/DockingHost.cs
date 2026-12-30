@@ -28,6 +28,12 @@ public class DockingHost : TemplatedControl
     /// <summary>The <c>PART_RootPanel</c> Panel used to capture global pointer events during a drag operation.</summary>
     private Panel? _rootPanel;
 
+    /// <summary>
+    /// Indicates whether a layout has been shown. From then on it belongs to the user, who may have moved or
+    /// closed panes, and a new template takes it over.
+    /// </summary>
+    private bool _hasLayout;
+
     /// <summary>The active drag session, or <see langword="null"/> when no drag is in progress.</summary>
     private DockDragSession? _dragSession;
 
@@ -48,7 +54,8 @@ public class DockingHost : TemplatedControl
 
     /// <summary>
     /// Finds template parts <c>PART_RootHost</c>, <c>PART_DropOverlay</c>, and <c>PART_RootPanel</c>,
-    /// wires global pointer events for drag-and-drop, then initializes the layout.
+    /// wires global pointer events for drag-and-drop, then initializes the layout, or moves the current one
+    /// from the previous template.
     /// </summary>
     /// <param name="e">The template applied event data.</param>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -64,6 +71,10 @@ public class DockingHost : TemplatedControl
 
         EndDrag();
 
+        var layout = _rootHost?.Content;
+        if (_rootHost is not null)
+            _rootHost.Content = null;
+
         _rootHost = e.NameScope.Find<ContentControl>("PART_RootHost");
         _dropOverlay = e.NameScope.Find<Border>("PART_DropOverlay");
         _rootPanel = e.NameScope.Find<Panel>("PART_RootPanel");
@@ -75,7 +86,10 @@ public class DockingHost : TemplatedControl
             _rootPanel.PointerCaptureLost += OnRootPointerCaptureLost;
         }
 
-        InitializeLayout();
+        if (!_hasLayout)
+            InitializeLayout();
+        else if (_rootHost is not null)
+            _rootHost.Content = layout;
     }
 
     /// <summary>
@@ -103,8 +117,20 @@ public class DockingHost : TemplatedControl
         if (_rootHost == null)
             throw new InvalidOperationException("Cannot set layout before OnApplyTemplate");
 
+        ShowLayout(root);
+    }
+
+    /// <summary>Makes the given control the layout, and wires its groups in place of those of the previous one.</summary>
+    /// <param name="root">The root of the layout.</param>
+    private void ShowLayout(Control root)
+    {
+        if (_rootHost == null)
+            return;
+
+        UnwireAllGroups(_rootHost.Content as Control);
         _rootHost.Content = root;
         WireAllGroups(root);
+        _hasLayout = true;
     }
 
     /// <summary>Builds the visual layout tree from the current <see cref="LayoutRoot"/> model and sets it as the root content.</summary>
@@ -115,10 +141,7 @@ public class DockingHost : TemplatedControl
 
         var visualRoot = BuildVisualTree(LayoutRoot);
         if (visualRoot != null)
-        {
-            _rootHost.Content = visualRoot;
-            WireAllGroups(visualRoot);
-        }
+            ShowLayout(visualRoot);
     }
 
     /// <summary>Recursively converts a <see cref="DockLayoutNode"/> model into the corresponding visual control.</summary>
@@ -191,7 +214,7 @@ public class DockingHost : TemplatedControl
 
     /// <summary>
     /// Initializes the root layout from the model (if set), falls back to a single tab group containing all <see cref="Panes"/>,
-    /// or wires existing content when layout was set programmatically before the template was applied.
+    /// or wires the content the template came with.
     /// </summary>
     private void InitializeLayout()
     {
@@ -209,10 +232,10 @@ public class DockingHost : TemplatedControl
         if (Panes.Count == 0)
             return;
 
-        // Skip if layout already set programmatically
-        if (_rootHost.Content != null)
+        // A template may bring its own layout
+        if (_rootHost.Content is Control content)
         {
-            WireAllGroups(_rootHost.Content as Control);
+            ShowLayout(content);
             return;
         }
 
@@ -221,31 +244,35 @@ public class DockingHost : TemplatedControl
         foreach (var pane in Panes)
             group.Panes.Add(pane);
 
-        WireGroup(group);
-        _rootHost.Content = group;
+        ShowLayout(group);
     }
 
     /// <summary>Recursively traverses the layout tree and wires drag and close events on every <see cref="DockTabGroup"/>.</summary>
     /// <param name="control">The root control to start traversal from.</param>
     private void WireAllGroups(Control? control)
     {
-        if (control is DockTabGroup group)
-        {
-            WireGroup(group);
-            return;
-        }
-
-        if (control is DockSplitContainer split)
-        {
-            if (split.First != null) WireAllGroups(split.First);
-            if (split.Second != null) WireAllGroups(split.Second);
-        }
+        List<DockTabGroup> groups = [];
+        CollectTabGroups(control, groups);
+        groups.ForEach(WireGroup);
     }
 
-    /// <summary>Subscribes to drag and close events on the given <see cref="DockTabGroup"/>.</summary>
+    /// <summary>Recursively traverses the layout tree and unwires every <see cref="DockTabGroup"/>.</summary>
+    /// <param name="control">The root control to start traversal from.</param>
+    private void UnwireAllGroups(Control? control)
+    {
+        List<DockTabGroup> groups = [];
+        CollectTabGroups(control, groups);
+        groups.ForEach(UnwireGroup);
+    }
+
+    /// <summary>
+    /// Subscribes to drag and close events on the given <see cref="DockTabGroup"/>, once however often it is
+    /// wired: an application may reuse a group in the next layout.
+    /// </summary>
     /// <param name="group">The group to wire.</param>
     private void WireGroup(DockTabGroup group)
     {
+        UnwireGroup(group);
         group.PaneDragStarted += OnPaneDragStarted;
         group.PaneCloseRequested += OnPaneCloseRequested;
     }

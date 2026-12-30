@@ -47,6 +47,12 @@ public class DockTabGroup : TemplatedControl
     /// <summary>The <c>PART_TabStrip</c> ListBox used to display the tab headers.</summary>
     private ListBox? _tabStrip;
 
+    /// <summary>
+    /// The selected pane when the template was replaced. The tab strip of the old template loses its panes,
+    /// and with them its selection, before the new one is there.
+    /// </summary>
+    private DockPane? _paneBeforeTemplate;
+
     /// <summary>The canvas-space position where the pointer was pressed at the start of a potential drag.</summary>
     private Point _dragStartPoint;
 
@@ -111,11 +117,14 @@ public class DockTabGroup : TemplatedControl
         }
 
         if (SelectedPane is null && Panes.Count > 0)
-            SelectedPane = Panes[0];
+            SelectedPane = _paneBeforeTemplate is { } pane && Panes.Contains(pane) ? pane : Panes[0];
+
+        _paneBeforeTemplate = null;
     }
 
     /// <summary>
-    /// Synchronizes the tab strip's selected item when <see cref="SelectedPane"/> changes.
+    /// Synchronizes the tab strip's selected item when <see cref="SelectedPane"/> changes, and remembers the
+    /// pane when the template is about to be replaced.
     /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -127,6 +136,10 @@ public class DockTabGroup : TemplatedControl
             var pane = change.GetNewValue<DockPane?>();
             if (_tabStrip.SelectedItem != pane)
                 _tabStrip.SelectedItem = pane;
+        }
+        else if (change.Property == TemplateProperty)
+        {
+            _paneBeforeTemplate = SelectedPane;
         }
     }
 

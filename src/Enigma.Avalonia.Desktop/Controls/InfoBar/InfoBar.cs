@@ -18,6 +18,9 @@ namespace Enigma.Avalonia.Desktop.Controls.InfoBar;
 /// </remarks>
 public class InfoBar : ContentControl
 {
+    /// <summary>The <c>PART_CloseButton</c> template part.</summary>
+    private Button? _closeButton;
+
     /// <summary>The pending auto-close countdown, disposed to cancel it; <see langword="null"/> when none runs.</summary>
     private IDisposable? _displayCountdown;
 
@@ -138,9 +141,13 @@ public class InfoBar : ContentControl
     {
         base.OnApplyTemplate(e);
 
-        var closeButton = e.NameScope.Find<Button>("PART_CloseButton");
-        if (closeButton != null)
-            closeButton.Click += OnCloseButtonClick;
+        if (_closeButton is not null)
+            _closeButton.Click -= OnCloseButtonClick;
+
+        _closeButton = e.NameScope.Find<Button>("PART_CloseButton");
+
+        if (_closeButton is not null)
+            _closeButton.Click += OnCloseButtonClick;
     }
 
     /// <summary>Handles the close button click by calling <see cref="Close"/>.</summary>

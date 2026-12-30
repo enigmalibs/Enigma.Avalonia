@@ -1,6 +1,6 @@
 # CODE-REVIEW-3DDE — [Medium] Two controls mishandle a second template
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-3dde-second-template`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,10 +23,10 @@ CLAUDE.md gotcha 7: `OnApplyTemplate` can run more than once. `InfoBar` keeps th
 
 ## 3. Acceptance criteria
 
-- [ ] The old close button no longer closes the bar.
-- [ ] A new template keeps the docking layout, closed panes included.
-- [ ] Setting the same root twice raises each event once.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] The old close button no longer closes the bar.
+- [x] A new template keeps the docking layout, closed panes included.
+- [x] Setting the same root twice raises each event once.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
