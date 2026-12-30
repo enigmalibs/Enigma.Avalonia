@@ -1,6 +1,6 @@
 # CODE-REVIEW-6EB3 — [High] `DecimalEditor` turns a comma decimal into another number
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-6eb3-decimal-comma`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -21,10 +21,10 @@ Typing `1,5` stores `15`, and `3,14` stores `314`, without an error: `NumberStyl
 
 ## 3. Acceptance criteria
 
-- [ ] `1,5`, `3,14`, `1,2,3` and `12,34.5` are invalid and leave `Value` alone.
-- [ ] `1,999.99` and `-1,234,567` still parse.
-- [ ] The editors guide states the rule.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] `1,5`, `3,14`, `1,2,3` and `12,34.5` are invalid and leave `Value` alone.
+- [x] `1,999.99` and `-1,234,567` still parse.
+- [x] The editors guide states the rule.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

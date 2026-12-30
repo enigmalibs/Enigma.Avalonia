@@ -10,14 +10,15 @@ public class DecimalEditor : BaseEditor<decimal>
 {
     /// <summary>
     /// Attempts to parse <paramref name="text"/> as a <see cref="decimal"/> using invariant culture.
-    /// Accepts standard numeric notation including thousands separators and decimal points.
+    /// Accepts standard numeric notation with a decimal point, and thousands separators that group three
+    /// digits: <c>1,999.99</c> is a number, <c>1,5</c> is not.
     /// </summary>
     /// <param name="text">The text to parse.</param>
     /// <param name="result">The parsed value when the method returns <see langword="true"/>.</param>
     /// <returns><see langword="true"/> if parsing succeeded; otherwise <see langword="false"/>.</returns>
     protected override bool TryParse(string? text, out decimal result)
     {
-        return decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out result);
+        return InvariantNumber.TryParse(text, NumberStyles.Number, FormatString, SeparatorsAreRendered, out result);
     }
 
     /// <summary>

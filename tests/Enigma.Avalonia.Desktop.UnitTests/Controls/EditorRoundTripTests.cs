@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -81,19 +82,97 @@ public sealed class EditorRoundTripTests
     public void DecimalEditor_RoundTripsItsValue() => AssertRoundTrip<DecimalEditor, decimal>(19.99m, "19.99", "abc");
 
     /// <summary>
-    /// <see cref="DecimalEditor"/> parses with <c>NumberStyles.Number</c>, which accepts invariant
-    /// group separators — <c>"1,999.99"</c> is a valid input, not an error. Pinned because the sibling
-    /// editors are stricter and a reader would reasonably expect them to agree.
+    /// <see cref="DecimalEditor"/> accepts group separators without being told to by its format string.
+    /// Pinned because the sibling editors do not.
     /// </summary>
-    [AvaloniaFact]
-    public void DecimalEditor_AcceptsInvariantGroupSeparators()
+    /// <param name="text">A number written with group separators.</param>
+    /// <param name="expected">The number, without them.</param>
+    [AvaloniaTheory]
+    [InlineData("1,999.99", "1999.99")]
+    [InlineData("-1,234,567", "-1234567")]
+    [InlineData(" 12,345 ", "12345")]
+    [InlineData("1,234-", "-1234")]
+    public void DecimalEditor_AcceptsInvariantGroupSeparators(string text, string expected)
     {
         DecimalEditor editor = new();
 
-        editor.Text = "1,999.99";
+        editor.Text = text;
 
         Assert.False(editor.HasValidationError);
-        Assert.Equal(1999.99m, editor.Value);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), editor.Value);
+    }
+
+    /// <summary>
+    /// A comma that does not group three digits is a decimal comma or a slip of the finger. .NET would drop
+    /// it and store another number, so the editor refuses the text.
+    /// </summary>
+    /// <param name="text">Text whose comma groups anything but three digits.</param>
+    [AvaloniaTheory]
+    [InlineData("1,5")]
+    [InlineData("3,14")]
+    [InlineData("0,500")]
+    [InlineData("1,2,3")]
+    [InlineData("12,34.5")]
+    [InlineData("1234,567")]
+    [InlineData("1,,234")]
+    [InlineData(",500")]
+    [InlineData("1.234,56")]
+    public void DecimalEditor_RefusesACommaThatDoesNotGroupThreeDigits(string text)
+    {
+        DecimalEditor editor = new() { Value = 7m };
+
+        editor.Text = text;
+
+        Assert.True(editor.HasValidationError);
+        Assert.Equal(7m, editor.Value);
+    }
+
+    /// <summary>
+    /// The separators the editor wrote are only decoration: adding or deleting a digit moves the others
+    /// around them, and the text is still the number the user sees.
+    /// </summary>
+    /// <param name="edited">The text after one edit of <c>1,234.50</c>.</param>
+    /// <param name="expected">The number it stands for.</param>
+    [AvaloniaTheory]
+    [InlineData("1,2345.50", "12345.50")]
+    [InlineData("1,23.50", "123.50")]
+    [InlineData(",234.50", "234.50")]
+    [InlineData("1,234.5", "1234.5")]
+    public void EditingAroundTheEditorsOwnSeparators_KeepsTheTextValid(string edited, string expected)
+    {
+        DecimalEditor editor = new() { FormatString = "N2", Value = 1234.5m };
+        Assert.Equal("1,234.50", editor.Text);
+
+        editor.Text = edited;
+
+        Assert.False(editor.HasValidationError);
+        Assert.Equal(decimal.Parse(expected, CultureInfo.InvariantCulture), editor.Value);
+    }
+
+    /// <summary>Replacing the whole text of a formatted editor is typing, even though the old text held a comma.</summary>
+    [AvaloniaFact]
+    public void TypingADecimalCommaOverAFormattedValue_IsRefused()
+    {
+        DecimalEditor editor = new() { FormatString = "N2", Value = 1234.5m };
+
+        editor.Text = "1";
+        editor.Text = "1,";
+        editor.Text = "1,5";
+
+        Assert.True(editor.HasValidationError);
+        Assert.Equal(1m, editor.Value);
+    }
+
+    /// <summary>A format that pads with zeros writes a leading zero group, which has to parse back.</summary>
+    [AvaloniaFact]
+    public void AZeroPaddedFormat_ParsesBack()
+    {
+        DecimalEditor editor = new() { FormatString = "0,000" };
+
+        editor.Text = "0,042";
+
+        Assert.False(editor.HasValidationError);
+        Assert.Equal(42m, editor.Value);
     }
 
     /// <summary>

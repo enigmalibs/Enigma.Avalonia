@@ -22,9 +22,9 @@ per finding, with the severity in its title, so that this same run fixes them al
 
 ## 3. Acceptance criteria
 
-- [ ] The report covers every dimension, saying so when one is empty.
-- [ ] Every finding has a roadmap item with its severity in the title.
-- [ ] The 1.4.0 release item is planned as the run's last row.
+- [x] The report covers every dimension, saying so when one is empty.
+- [x] Every finding has a roadmap item with its severity in the title.
+- [x] The 1.4.0 release item is planned as the run's last row.
 
 ## Decisions taken autonomously
 

@@ -1,3 +1,4 @@
+using System;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data;
@@ -33,6 +34,13 @@ public abstract class BaseEditor<T> : BaseEditor where T : struct
 
     /// <summary>Tracks whether the user has modified the text since the last focus or value change.</summary>
     private bool _textModifiedByUser;
+
+    /// <summary>
+    /// Gets a value indicating whether the editor itself wrote every group separator in the text. It stays
+    /// <see langword="true"/> while the user edits around them, and turns <see langword="false"/> once the user
+    /// types or pastes one.
+    /// </summary>
+    private protected bool SeparatorsAreRendered { get; private set; } = true;
 
     /// <summary>Gets or sets the typed value represented by this editor.</summary>
     public T? Value
@@ -87,12 +95,45 @@ public abstract class BaseEditor<T> : BaseEditor where T : struct
             editor.SyncTextFromValue();
         });
 
-        TextProperty.Changed.AddClassHandler<BaseEditor<T>>((editor, _) =>
+        TextProperty.Changed.AddClassHandler<BaseEditor<T>>((editor, e) =>
         {
             if (!editor._isSyncing)
+            {
                 editor._textModifiedByUser = true;
+                editor.TrackSeparators(e.GetOldValue<string?>(), e.GetNewValue<string?>());
+            }
+
             editor.SyncValueFromText();
         });
+    }
+
+    /// <summary>Renders <paramref name="value"/> as the text. Callers suppress the synchronisation themselves.</summary>
+    /// <param name="value">The value to render.</param>
+    private void RenderText(T? value)
+    {
+        Text = value.HasValue ? FormatValue(value.Value) : null;
+        SeparatorsAreRendered = true;
+    }
+
+    /// <summary>Updates <see cref="SeparatorsAreRendered"/> after an edit.</summary>
+    /// <param name="oldText">The text before the edit.</param>
+    /// <param name="newText">The text after the edit.</param>
+    private void TrackSeparators(ReadOnlySpan<char> oldText, ReadOnlySpan<char> newText)
+    {
+        if (!newText.Contains(','))
+        {
+            SeparatorsAreRendered = true;
+            return;
+        }
+
+        // What the edit inserted is what is left between the longest common start and end.
+        var start = oldText.CommonPrefixLength(newText);
+        var end = 0;
+        while (end < Math.Min(oldText.Length, newText.Length) - start && oldText[^(end + 1)] == newText[^(end + 1)])
+            end++;
+
+        if (newText[start..^end].Contains(','))
+            SeparatorsAreRendered = false;
     }
 
     /// <summary>
@@ -105,7 +146,7 @@ public abstract class BaseEditor<T> : BaseEditor where T : struct
         _isSyncing = true;
         try
         {
-            Text = Value.HasValue ? FormatValue(Value.Value) : null;
+            RenderText(Value);
             ClearParseError();
         }
         finally
@@ -167,7 +208,7 @@ public abstract class BaseEditor<T> : BaseEditor where T : struct
             _isSyncing = true;
             try
             {
-                Text = Value.HasValue ? FormatValue(Value.Value) : null;
+                RenderText(Value);
             }
             finally
             {
@@ -191,7 +232,7 @@ public abstract class BaseEditor<T> : BaseEditor where T : struct
             try
             {
                 Value = parsed;
-                Text = FormatValue(parsed);
+                RenderText(parsed);
                 ClearParseError();
             }
             finally

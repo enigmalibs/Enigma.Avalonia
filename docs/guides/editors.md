@@ -31,10 +31,10 @@ ViewModel never sees the bad input, and correcting the text clears the error on 
 | `ULongEditor` | `Value` | `ulong?` | `ulong.TryParse`, `NumberStyles.Integer` | none |
 | `SingleEditor` | `Value` | `float?` | `float.TryParse`, `NumberStyles.Float \| AllowLeadingSign` | none |
 | `DoubleEditor` | `Value` | `double?` | `double.TryParse`, `NumberStyles.Float \| AllowLeadingSign` | none |
-| `DecimalEditor` | `Value` | `decimal?` | `decimal.TryParse`, `NumberStyles.Number` | none |
+| `DecimalEditor` | `Value` | `decimal?` | `decimal.TryParse`, `NumberStyles.Number`, grouped by three | none |
 | `ByteArrayEditor` (abstract) | `Value` | `byte[]?` | defined by the subclass | none |
-| `HexadecimalEditor` | `Value` | `byte[]?` | `HexService.Decode` | none |
-| `Base64Editor` | `Value` | `byte[]?` | `Base64Service.Decode` | none |
+| `HexadecimalEditor` | `Value` | `byte[]?` | `Convert.FromHexString`, whitespace ignored | none |
+| `Base64Editor` | `Value` | `byte[]?` | `Convert.FromBase64String`, whitespace ignored | none |
 
 No editor declares a minimum, maximum or format property of its own. The only formatting knob is
 `FormatString`, declared once on `BaseEditor<T>` and passed to the value's
@@ -44,10 +44,13 @@ concern — it belongs to the bound property, and the editor renders whatever `I
 reports (see [Validation from the ViewModel](#validation-from-the-viewmodel)). Input length is
 capped with the inherited `TextBox.MaxLength`.
 
-`DecimalEditor` is the one editor whose parse rule is looser than its siblings:
-`NumberStyles.Number` accepts invariant group separators, so `1,999.99` is valid input. Every other
-numeric editor rejects a comma outright rather than reinterpreting it, so a value can never change
-magnitude because of the machine's locale.
+`DecimalEditor` is the one editor whose parse rule is looser than its siblings: it accepts invariant
+group separators, so `1,999.99` is valid input. The separator has to group three digits, which is what
+keeps a decimal comma from changing the magnitude of a value: `1,5`, `3,14` and `0,500` are errors, not
+15, 314 and 500. Every other numeric editor rejects a comma outright.
+
+The separators the editor wrote itself are never in the way. With `FormatString="N2"`, a digit added to
+`1,234.50` gives `1,2345.50`: the editor reads 12345.50 and writes `12,345.50` when the focus leaves.
 
 ## Key types
 
