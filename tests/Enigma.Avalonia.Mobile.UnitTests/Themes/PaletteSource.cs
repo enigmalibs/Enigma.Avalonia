@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 
@@ -34,22 +33,17 @@ internal static class PaletteSource
         new(@"\{(?:Dynamic|Static)Resource\s+(?<key>[A-Za-z0-9_]+)\s*\}", RegexOptions.Compiled);
 
     /// <summary>Gets the keys defined in <c>Brushes.axaml</c>, in declaration order.</summary>
-    public static IReadOnlyList<string> BrushKeys { get; } = Document("Brushes.axaml")
-        .Root!
-        .Elements()
+    public static IReadOnlyList<string> BrushKeys { get; } = Entries("Brushes.axaml")
         .Select(element => (string?)element.Attribute(Xaml + "Key"))
-        .Where(key => key is not null)
-        .Select(key => key!)
+        .OfType<string>()
         .ToArray();
 
     /// <summary>Gets each brush key in <c>Brushes.axaml</c> paired with the colour key its <c>Color</c> binds to.</summary>
-    public static IReadOnlyDictionary<string, string> BrushColorBindings { get; } = Document("Brushes.axaml")
-        .Root!
-        .Elements()
+    public static IReadOnlyDictionary<string, string> BrushColorBindings { get; } = Entries("Brushes.axaml")
         .Where(element => element.Attribute(Xaml + "Key") is not null && element.Attribute("Color") is not null)
         .ToDictionary(
-            element => (string)element.Attribute(Xaml + "Key")!,
-            element => ResourceReference.Match((string)element.Attribute("Color")!).Groups["key"].Value,
+            element => Required(element, Xaml + "Key"),
+            element => ResourceReference.Match(Required(element, "Color")).Groups["key"].Value,
             StringComparer.Ordinal);
 
     /// <summary>Gets the literal colour values one theme variant declares, keyed by colour key.</summary>
@@ -60,9 +54,21 @@ internal static class PaletteSource
         .Single(dictionary => (string?)dictionary.Attribute(Xaml + "Key") == variant)
         .Elements()
         .ToDictionary(
-            element => (string)element.Attribute(Xaml + "Key")!,
+            element => Required(element, Xaml + "Key"),
             element => element.Value.Trim(),
             StringComparer.Ordinal);
+
+    /// <summary>Gets an attribute every such element has to carry.</summary>
+    /// <param name="element">The element.</param>
+    /// <param name="name">The attribute's name.</param>
+    /// <returns>The attribute's value.</returns>
+    private static string Required(XElement element, XName name) => (string?)element.Attribute(name)
+        ?? throw new InvalidOperationException($"A {element.Name.LocalName} has no {name.LocalName}: {element}");
+
+    /// <summary>Gets the entries of an embedded resource dictionary.</summary>
+    /// <param name="file">The file name — <c>Colors.axaml</c> or <c>Brushes.axaml</c>.</param>
+    /// <returns>The elements directly below the root.</returns>
+    private static IEnumerable<XElement> Entries(string file) => Document(file).Root?.Elements() ?? [];
 
     /// <summary>Parses an embedded palette file.</summary>
     /// <param name="file">The file name — <c>Colors.axaml</c> or <c>Brushes.axaml</c>.</param>

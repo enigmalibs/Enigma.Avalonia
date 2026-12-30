@@ -1,7 +1,7 @@
 # Enigma.Avalonia.Mobile
 
 [![NuGet](https://img.shields.io/nuget/v/Enigma.Avalonia.Mobile.svg)](https://www.nuget.org/packages/Enigma.Avalonia.Mobile)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://licenses.nuget.org/MIT)
 
 Enigma.Avalonia.Mobile gives an Avalonia 12 mobile application — Android first, iOS alike — the look
 of the applications built on **Enigma.Avalonia.Desktop**. It is one resource dictionary you merge once
@@ -10,6 +10,9 @@ once per theme variant, brushes that follow the active variant at runtime, and t
 the framework's `TextBox` and `ComboBox`. It ships no controls and no services — every control on the
 screen keeps its FluentTheme template — and it is compiled from the very files the desktop library
 uses, so a view painted with these keys looks the same on a phone as in a desktop window.
+
+> **What's new in 1.4** — `AccentPalette` sets the accent of every control on the screen from one colour.
+> See RELEASENOTES.md in the repository.
 
 ## Features
 
@@ -20,6 +23,8 @@ uses, so a view painted with these keys looks the same on a phone as in a deskto
   mode repaints every view that resolves them with `DynamicResource`.
 - **Standard controls in the same skin** — FluentTheme's own `TextBox` and `ComboBox` brush keys,
   redefined on top of the palette.
+- **Your accent colour** — `AccentPalette` re-colours every control on the screen from one colour, and
+  can change it while the application runs.
 - **One palette, two packages** — the same keys and values as `Enigma.Avalonia.Desktop` at the same
   version: both packages are compiled from one set of source files and released together.
 
@@ -57,6 +62,9 @@ solution — while each head keeps its own platform package (`Avalonia.Android`,
 </Application>
 ```
 
+To use your own accent colour, add `<theming:AccentPalette Accent="#7A5AF8" />` on the line after the
+`ResourceInclude`, with `xmlns:theming="using:Enigma.Avalonia.Mobile.Theming"`.
+
 Leave `RequestedThemeVariant` unset and the app follows the device's dark-theme setting; set it to
 `Dark` or `Light` to pin one variant.
 
@@ -88,4 +96,4 @@ and values are identical in both packages.
 
 ## License
 
-Enigma.Avalonia.Mobile is released under the [MIT License](LICENSE.md).
+Enigma.Avalonia.Mobile is released under the [MIT License](https://licenses.nuget.org/MIT).

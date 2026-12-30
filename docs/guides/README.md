@@ -24,8 +24,8 @@ guide is under [Mobile](#mobile) below.
 ## Foundation
 
 - [Theming](theming.md) — merging `Fluent.axaml` as a `ResourceInclude`, the full `Enigma*` colour
-  and brush key reference, Dark/Light theme dictionaries, runtime variant switching, and why these
-  keys are always reached with `DynamicResource`.
+  and brush key reference, choosing the accent colour with `AccentPalette`, Dark/Light theme
+  dictionaries, runtime variant switching, and why these keys are always reached with `DynamicResource`.
 
 ## Application shell
 
@@ -40,7 +40,7 @@ guide is under [Mobile](#mobile) below.
 
 ## Input and content
 
-- [Editors](editors.md) — `BaseEditor<T>` and the fourteen typed editors, leading and action
+- [Editors](editors.md) — `BaseEditor<T>` and the thirteen typed editors, leading and action
   content, validation states and the `:error` pseudo-class, and the Base64/hexadecimal byte-array
   editors.
 - [Settings cards](settings-cards.md) — `SettingsCard` and `SettingsCardExpander` for building a

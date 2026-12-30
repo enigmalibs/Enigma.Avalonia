@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using Avalonia.Collections;
+using Avalonia.Utilities;
 
 namespace Enigma.Avalonia.Desktop.Data;
 
@@ -28,6 +30,7 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     private static readonly ConcurrentDictionary<(Type, string), Func<object, object?>> _accessorCache = new();
 
     private readonly IEnumerable _source;
+    private readonly SourceListener _sourceListener;
     private List<object> _view = [];
     private IReadOnlyList<CollectionViewGroup>? _groups;
     private int _deferLevel;
@@ -35,16 +38,18 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     /// <summary>
     /// Initializes a new instance of <see cref="CollectionView"/> over the specified source collection.
     /// If the source implements <see cref="INotifyCollectionChanged"/>, the view refreshes automatically
-    /// when the source changes.
+    /// when the source changes. The source does not keep the view alive: hold a reference to a view that no
+    /// control is bound to.
     /// </summary>
     /// <param name="source">The source collection to wrap.</param>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="source"/> is <see langword="null"/>.</exception>
     public CollectionView(IEnumerable source)
     {
         _source = source ?? throw new ArgumentNullException(nameof(source));
+        _sourceListener = new SourceListener(this);
 
         if (source is INotifyCollectionChanged incc)
-            incc.CollectionChanged += OnSourceCollectionChanged;
+            WeakEvents.CollectionChanged.Subscribe(incc, _sourceListener);
     }
 
     /// <summary>Raised when the contents of the view change, for example after a call to <see cref="Refresh"/>.</summary>
@@ -124,26 +129,9 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
         }
 
         // 2. Sort
+        // Order is stable, List.Sort is not: rows with equal keys keep the order they have in the source.
         if (SortDescriptions.Count > 0)
-        {
-            filtered.Sort((a, b) =>
-            {
-                foreach (var desc in SortDescriptions)
-                {
-                    if (string.IsNullOrEmpty(desc.PropertyName))
-                        continue;
-
-                    var valA = GetPropertyValue(a, desc.PropertyName);
-                    var valB = GetPropertyValue(b, desc.PropertyName);
-
-                    int cmp = Comparer.Default.Compare(valA, valB);
-                    if (cmp != 0)
-                        return desc.Direction == SortDirection.Descending ? -cmp : cmp;
-                }
-
-                return 0;
-            });
-        }
+            filtered = [.. filtered.Order(Comparer<object>.Create(CompareItems))];
 
         // 3. Group
         if (GroupDescriptions.Count > 0)
@@ -196,7 +184,7 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     internal void Detach()
     {
         if (_source is INotifyCollectionChanged incc)
-            incc.CollectionChanged -= OnSourceCollectionChanged;
+            WeakEvents.CollectionChanged.Unsubscribe(incc, _sourceListener);
     }
 
     /// <summary>Returns an enumerator that iterates over the filtered and sorted items in the view.</summary>
@@ -249,7 +237,27 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     public void RemoveAt(int index) =>
         throw new NotSupportedException("Remove from the source collection, or exclude the item with Filter.");
 
-    private void OnSourceCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) => Refresh();
+    /// <summary>Compares two items by <see cref="SortDescriptions"/>, in order of priority.</summary>
+    /// <param name="a">The first item.</param>
+    /// <param name="b">The second item.</param>
+    /// <returns>A negative number, zero or a positive number, as for any comparison.</returns>
+    private int CompareItems(object a, object b)
+    {
+        foreach (var description in SortDescriptions)
+        {
+            if (string.IsNullOrEmpty(description.PropertyName))
+                continue;
+
+            var comparison = Comparer.Default.Compare(
+                GetPropertyValue(a, description.PropertyName),
+                GetPropertyValue(b, description.PropertyName));
+
+            if (comparison != 0)
+                return description.Direction == SortDirection.Descending ? -comparison : comparison;
+        }
+
+        return 0;
+    }
 
     private static object? GetPropertyValue(object obj, string propertyName)
     {
@@ -271,9 +279,21 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
         object? rawKey = string.IsNullOrEmpty(desc.PropertyName) ? item : GetPropertyValue(item, desc.PropertyName);
 
         if (desc.ValueConverter is { } converter)
-            rawKey = converter.Convert(rawKey, typeof(object), null!, CultureInfo.CurrentCulture);
+            rawKey = converter.Convert(rawKey, typeof(object), null, CultureInfo.CurrentCulture);
 
         return rawKey ?? string.Empty;
+    }
+
+    /// <summary>
+    /// Refreshes a view when its source changes. The source holds this listener weakly: a collection often
+    /// lives as long as the application, and would otherwise keep every view ever built over it, with the page
+    /// whose filter the view calls.
+    /// </summary>
+    /// <param name="view">The view to refresh. It holds the listener, so both live exactly as long.</param>
+    private sealed class SourceListener(CollectionView view) : IWeakEventSubscriber<NotifyCollectionChangedEventArgs>
+    {
+        /// <inheritdoc/>
+        public void OnEvent(object? sender, WeakEvent ev, NotifyCollectionChangedEventArgs e) => view.Refresh();
     }
 
     private sealed class DeferToken : IDisposable

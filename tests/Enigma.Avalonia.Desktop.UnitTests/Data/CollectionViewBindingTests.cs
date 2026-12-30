@@ -108,7 +108,7 @@ public sealed class CollectionViewBindingTests
             People(),
             new SortDescription { PropertyName = "Age", Direction = SortDirection.Ascending });
 
-        Assert.Equal("Bob", ((TestPerson)view[0]!).Name);
+        Assert.Equal("Bob", Assert.IsType<TestPerson>(view[0]).Name);
         Assert.Equal(1, view.IndexOf(view[1]));
         Assert.True(view.Contains(view[2]));
         Assert.Equal(-1, view.IndexOf(new TestPerson("Nobody", 1)));

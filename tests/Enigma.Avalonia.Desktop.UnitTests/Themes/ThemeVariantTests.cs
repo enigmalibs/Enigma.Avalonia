@@ -30,7 +30,7 @@ public sealed class ThemeVariantTests
     /// <param name="variant">The variant to activate.</param>
     private static void Activate(ThemeVariant variant)
     {
-        Application.Current!.RequestedThemeVariant = variant;
+        TestApp.Running.RequestedThemeVariant = variant;
         Dispatcher.UIThread.RunJobs();
     }
 
@@ -39,7 +39,7 @@ public sealed class ThemeVariantTests
     /// <returns>The brush's colour.</returns>
     private static Color Sample(string key)
     {
-        Assert.True(Application.Current!.TryFindResource(key, null, out var value), $"'{key}' does not resolve.");
+        Assert.True(TestApp.Running.TryFindResource(key, null, out var value), $"'{key}' does not resolve.");
         return Assert.IsAssignableFrom<ISolidColorBrush>(value).Color;
     }
 

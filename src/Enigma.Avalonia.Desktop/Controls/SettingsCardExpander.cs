@@ -113,8 +113,15 @@ public class SettingsCardExpander : TemplatedControl
     }
 
     /// <summary>Applies the <c>:pressed</c> pseudo-class and toggles <see cref="IsExpanded"/> when the header is pressed.</summary>
+    /// <remarks>
+    /// Only the left button acts (a touch or a pen counts as one). Any other press is left unhandled, so
+    /// a right click opens the context menu the application sets.
+    /// </remarks>
     private void OnHeaderPointerPressed(object? sender, PointerPressedEventArgs e)
     {
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
         PseudoClasses.Add(":pressed");
         IsExpanded = !IsExpanded;
         e.Handled = true;

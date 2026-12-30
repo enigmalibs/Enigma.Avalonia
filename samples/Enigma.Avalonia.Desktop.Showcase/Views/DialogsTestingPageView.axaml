@@ -21,10 +21,8 @@
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
 
-      <TextBlock Text="File and Folder Dialogs"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="File and Folder Dialogs" />
       <!-- The pickers are the platform's own; what the library adds is reaching them from a ViewModel
            that never sees the window. -->
       <TextBlock Text="The file and folder picker services, driven from a ViewModel with no reference to the window."

@@ -13,11 +13,11 @@ namespace Enigma.Avalonia.Desktop.UnitTests.Services;
 /// </summary>
 public sealed class InfoBarServiceTests
 {
-    /// <summary>A display duration short enough to elapse quickly inside a test.</summary>
-    private static readonly TimeSpan Short = TimeSpan.FromMilliseconds(50);
+    /// <summary>The display duration of the timed messages.</summary>
+    private static readonly TimeSpan Duration = TimeSpan.FromSeconds(5);
 
-    /// <summary>How long a "does not close" test waits — several times <see cref="Short"/>.</summary>
-    private static readonly TimeSpan PastTheDeadline = TimeSpan.FromMilliseconds(400);
+    /// <summary>The time the timed messages follow.</summary>
+    private readonly ManualClock _clock = new();
 
     [AvaloniaFact]
     public async Task ShowAsync_BeforeRegisterHost_Throws()
@@ -128,16 +128,17 @@ public sealed class InfoBarServiceTests
     [AvaloniaFact]
     public async Task ShowAsync_WithADuration_OpensATimedBarThatClosesItself()
     {
-        InfoBar host = new();
+        var host = _clock.CreateInfoBar();
         InfoBarService service = new();
         service.RegisterHost(host);
 
-        Task pending = service.ShowAsync(Short, bar => bar.Title = "Saved");
+        Task pending = service.ShowAsync(Duration, bar => bar.Title = "Saved");
 
         Assert.True(host.IsOpen);
         Assert.Equal("Saved", host.Title);
-        Assert.Equal(Short, host.DisplayDuration);
+        Assert.Equal(Duration, host.DisplayDuration);
 
+        _clock.Advance(Duration);
         await TaskAssert.CompletesAsync(pending);
         Assert.False(host.IsOpen);
     }
@@ -146,14 +147,15 @@ public sealed class InfoBarServiceTests
     [AvaloniaFact]
     public async Task ShowAsync_WithADuration_TheArgumentWinsOverTheConfigurationAction()
     {
-        InfoBar host = new();
+        var host = _clock.CreateInfoBar();
         InfoBarService service = new();
         service.RegisterHost(host);
 
-        Task pending = service.ShowAsync(Short, bar => bar.DisplayDuration = TimeSpan.FromMinutes(1));
+        Task pending = service.ShowAsync(Duration, bar => bar.DisplayDuration = TimeSpan.FromMinutes(1));
 
-        Assert.Equal(Short, host.DisplayDuration);
+        Assert.Equal(Duration, host.DisplayDuration);
 
+        _clock.Advance(Duration);
         await TaskAssert.CompletesAsync(pending);
     }
 
@@ -185,10 +187,11 @@ public sealed class InfoBarServiceTests
     [AvaloniaFact]
     public async Task ShowAsync_ResetsTheDisplayDurationBetweenMessages()
     {
-        InfoBar host = new();
+        var host = _clock.CreateInfoBar();
         InfoBarService service = new();
         service.RegisterHost(host);
-        Task first = service.ShowAsync(Short);
+        Task first = service.ShowAsync(Duration);
+        _clock.Advance(Duration);
         await TaskAssert.CompletesAsync(first);
 
         Task second = service.ShowAsync(bar => bar.Title = "Untimed");
@@ -206,13 +209,13 @@ public sealed class InfoBarServiceTests
     [AvaloniaFact]
     public async Task AnUntimedMessageShownOverATimedOne_StaysOpen()
     {
-        InfoBar host = new();
+        var host = _clock.CreateInfoBar();
         InfoBarService service = new();
         service.RegisterHost(host);
-        Task timed = service.ShowAsync(Short, bar => bar.Title = "Timed");
+        Task timed = service.ShowAsync(Duration, bar => bar.Title = "Timed");
 
         Task untimed = service.ShowAsync(bar => bar.Title = "Untimed");
-        await Task.Delay(PastTheDeadline, TestContext.Current.CancellationToken);
+        _clock.Advance(TimeSpan.FromDays(1));
 
         Assert.True(host.IsOpen);
         Assert.Equal("Untimed", host.Title);

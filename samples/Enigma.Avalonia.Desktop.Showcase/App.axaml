@@ -1,10 +1,27 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:theming="using:Enigma.Avalonia.Desktop.Theming"
              x:Class="Enigma.Avalonia.Desktop.Showcase.App"
              RequestedThemeVariant="Dark">
 
   <Application.Styles>
     <FluentTheme />
+
+    <!-- The three texts every page is made of. A page adds only the styles that are its own. -->
+    <Style Selector="TextBlock.page-title">
+      <Setter Property="FontSize" Value="24" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock.section">
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    </Style>
   </Application.Styles>
 
   <Application.Resources>
@@ -13,6 +30,10 @@
         <!-- The library's single public theme entry point. It is a ResourceDictionary, so it is
              merged as a ResourceInclude — a StyleInclude would be wrong. -->
         <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml" />
+        <!-- The accent, after the theme so that it wins. Empty at startup, which keeps the theme's own
+             colours; the Settings page sets it. An application with a fixed accent writes
+             Accent="#7A5AF8" here and is done. -->
+        <theming:AccentPalette />
         <!-- Showcase-local control themes, merged after the library's so they can read its brushes. -->
         <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/Controls/ProgressOverlayCard.axaml" />
       </ResourceDictionary.MergedDictionaries>

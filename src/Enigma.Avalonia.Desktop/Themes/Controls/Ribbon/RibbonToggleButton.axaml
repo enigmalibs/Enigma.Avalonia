@@ -44,6 +44,10 @@
     <Style Selector="^:checked:pointerover /template/ Border#PART_Root">
       <Setter Property="Background" Value="{DynamicResource EnigmaAccentHoverBrush}" />
     </Style>
+
+    <Style Selector="^:disabled /template/ Border#PART_Root">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
   </ControlTheme>
 
 </ResourceDictionary>

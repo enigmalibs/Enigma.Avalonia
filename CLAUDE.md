@@ -6,8 +6,7 @@ the NuGet package.
 ## Commands
 
 ```bash
-# Build the whole solution (Desktop library for net8.0 + net10.0, Mobile library for net10.0,
-# showcase, tests)
+# Build the whole solution (Desktop and Mobile libraries, showcase, tests — all net10.0)
 dotnet build Enigma.Avalonia.slnx
 
 # Run the whole test suite (xUnit v3 under Microsoft.Testing.Platform)
@@ -16,9 +15,9 @@ dotnet test --solution Enigma.Avalonia.slnx
 # Run the showcase app — needs a real desktop session; a headless shell cannot show it
 dotnet run --project samples/Enigma.Avalonia.Desktop.Showcase
 
-# Pack the two libraries (release time only — the full runbook is docs/RELEASE.md)
-dotnet pack src/Enigma.Avalonia.Desktop/Enigma.Avalonia.Desktop.csproj -c Release
-dotnet pack src/Enigma.Avalonia.Mobile/Enigma.Avalonia.Mobile.csproj -c Release
+# Pack the two libraries into artifacts/ (release time only — the full runbook is docs/RELEASE.md).
+# The user runs it: it starts with `git clean -dxf`, which deletes every untracked file.
+./packaging/pack.sh          # or packaging/pack.ps1, packaging/pack.bat
 ```
 
 The SDK is pinned in `global.json` (10.0.100, `rollForward: latestFeature`), which also selects
@@ -30,26 +29,28 @@ Microsoft.Testing.Platform as the test runner — hence `dotnet test --solution`
 Five projects, one direction of dependency:
 
 ```
-src/Enigma.Avalonia.Desktop/            packable control library   (net8.0;net10.0)
+src/Enigma.Avalonia.Desktop/            packable control library   (net10.0)
   Controls/    ContentDialog · Docking · Editors · InfoBar · Navigation · Ribbon
                + Overlay, SettingsCard, SettingsCardExpander
   Services/    the six interfaces + implementations, and their extension methods
   Data/        CollectionView, CollectionViewSource, sorting/filtering/grouping types
   Themes/      Colors.axaml · Brushes.axaml · Controls/**  — merged by Fluent.axaml
+  Theming/     AccentPalette — the whole theme's accent from one colour
         ▲                            ▲
         │ ProjectReference           │ ProjectReference
 samples/Enigma.Avalonia.Desktop.Showcase/    non-packable desktop app (net10.0)
 tests/Enigma.Avalonia.Desktop.UnitTests/     xUnit v3 + Avalonia.Headless (net10.0)
 
-src/Enigma.Avalonia.Mobile/             packable theme library     (net10.0) — no C# at all
+src/Enigma.Avalonia.Mobile/             packable theme library     (net10.0) — no controls, no services
   Themes/      Fluent.axaml, merging Desktop's Colors.axaml · Brushes.axaml (linked, not copied)
+  Theming/     Desktop's AccentPalette.cs (linked, not copied)
         ▲
         │ ProjectReference
 tests/Enigma.Avalonia.Mobile.UnitTests/      xUnit v3 + Avalonia.Headless (net10.0)
 ```
 
 Neither the showcase nor the tests are referenced by a library, and the two libraries do not
-reference each other: Mobile shares Desktop's palette by compiling the same two files (gotcha 11). The showcase is the place to see
+reference each other: Mobile shares Desktop's palette by compiling the same files (gotcha 11). The showcase is the place to see
 every control working; the tests embed the library's theme XAML as `EmbeddedResource` (the XAML
 compiler makes it unreadable from the library assembly) and assert on it as text.
 
@@ -73,13 +74,18 @@ startup, before the window is shown — `samples/…/App.axaml.cs` is the refere
   Avalonia set is version-coupled — bump the whole set together, never one package. There is no
   `Avalonia.Diagnostics` package for Avalonia 12; never reintroduce that id.
 - **Packaging metadata lives in each library csproj**, in its own `PropertyGroup`: the twelve
-  release properties, including `<Version>`, plus the `ItemGroup` that packs a `README.md` and the
-  root `LICENSE.md`. Desktop packs the root `README.md`; Mobile packs its own
+  release properties, including `<Version>`, plus `PackageIcon` and the `ItemGroup` that packs a
+  `README.md`, the root `LICENSE.md` and the library's icon from `packaging/icon/`. Desktop packs the root `README.md`; Mobile packs its own
   `src/Enigma.Avalonia.Mobile/README.md`. **The two libraries are versioned in lockstep** — one bare
   tag releases both, at the same `<Version>`. **A release ships exactly one file, the `.nupkg`** — never add
   `GeneratePackageOnBuild`, `IncludeSymbols`, `SymbolPackageFormat`, `PublishRepositoryUrl` or
   `EmbedUntrackedSources`, and never pass `--include-symbols` to `dotnet pack`. Packing is an
   explicit release step, not something a local build does.
+- **No `CancellationToken` and no `ConfigureAwait(false)` in the library's async API.** Both are
+  deliberate; do not "fix" them. A dialog, an overlay or an info bar is cancelled by hiding it
+  (`HideAsync`), Avalonia's pickers take no token, and adding a parameter to a public interface breaks
+  everyone who implements or mocks it. The continuations of the services touch controls, so they have
+  to come back to the UI thread, which `ConfigureAwait(false)` would prevent.
 - **`LangVersion` 14**, set once in `Directory.Build.props` — never repeated in a csproj. The same
   goes for `Nullable`, `ImplicitUsings` and `TreatWarningsAsErrors`.
 - **`.slnx`, never `.sln`.** Solution folders `/src/`, `/samples/`, `/tests/`.
@@ -136,8 +142,9 @@ These cost real time when rediscovered. Read them before touching the correspond
 11. **The palette has one source and two packages.** `src/Enigma.Avalonia.Desktop/Themes/Colors.axaml`
     and `Brushes.axaml` are compiled into `Enigma.Avalonia.Mobile` too, as linked `AvaloniaResource`
     items — an edit there ships in both packages, and `Enigma.Avalonia.Mobile.UnitTests` checks the
-    mobile assembly against those source files. Never copy them into the mobile project. The mobile
-    assembly holds no C# type, so nothing loads it unless a compiled XAML file references it: a
-    `ResourceInclude` built in C# fails with "No precompiled XAML found" when nothing else has loaded
-    the assembly yet. Merge its dictionary from `App.axaml`, as its test fixture (`TestApp.axaml`)
-    does.
+    mobile assembly against those source files. Never copy them into the mobile project. The same goes
+    for `Theming/AccentPalette.cs`, the mobile assembly's only C# type: one linked file, whose
+    namespace is chosen by the `ENIGMA_AVALONIA_MOBILE` constant. Nothing loads the mobile assembly
+    until compiled XAML or C# code references it: a `ResourceInclude` built in C# fails with "No
+    precompiled XAML found" when nothing else has loaded it yet. Merge its dictionary from `App.axaml`,
+    as its test fixture (`TestApp.axaml`) does.

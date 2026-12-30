@@ -11,9 +11,9 @@ Pages are never constructed by the library itself. `INavigationService.PageFacto
 `DataContext` already set. The default factory calls `Activator.CreateInstance` on the entry's
 `PageType` and `PageViewModelType`; replacing it is how you resolve both halves from a DI container.
 
-Navigation is serialized by a single `SemaphoreSlim` taken with a **zero** timeout, so a navigation
-raised while another is still awaiting a lifecycle callback is *dropped*, not queued behind it — and
-nothing here ever throws at the caller. A page factory that blows up, or a lifecycle callback that
+Navigations never overlap. While one is awaiting a lifecycle callback, a `NavigateToAsync` call is
+*dropped*, not queued behind it; an entry the user selects in the meantime is opened when it ends, the
+last one if there are several. Nothing here ever throws at the caller. A page factory that blows up, or a lifecycle callback that
 throws, is reported on the `NavigationFailed` event instead.
 
 ## Operations
@@ -153,28 +153,33 @@ container keys rather than `Activator` arguments, so both halves may have constr
 ```csharp
 using System;
 using Avalonia.Controls;
-using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace MyApp;
 
-public sealed class ContainerPageFactory(IServiceProvider services)
+public interface IPageFactory
 {
-    public Control Create(NavigationItem item)
-    {
-        if (services.GetRequiredService(item.PageType) is not Control page)
-            throw new InvalidOperationException($"Page type {item.PageType} is not a Control.");
+    Control Create(Type pageType, Type viewModelType);
+}
 
-        page.DataContext = services.GetRequiredService(item.PageViewModelType);
+public sealed class ContainerPageFactory(IServiceProvider services) : IPageFactory
+{
+    public Control Create(Type pageType, Type viewModelType)
+    {
+        if (services.GetRequiredService(pageType) is not Control page)
+            throw new InvalidOperationException($"Page type {pageType} is not a Control.");
+
+        page.DataContext = services.GetRequiredService(viewModelType);
         return page;
     }
 }
 ```
 
-Assign it before the first navigation, otherwise the default factory runs instead:
-`Navigation.PageFactory = new ContainerPageFactory(services).Create;`. Registering Views transient and
-ViewModels singleton is a useful default — returning to a page then builds a fresh visual tree but
-re-attaches the ViewModel it had before, so page state survives leaving it.
+Register it as a singleton, and assign it before the first navigation, otherwise the default factory runs
+instead: `Navigation.PageFactory = item => pages.Create(item.PageType, item.PageViewModelType);`. The
+interface keeps `IServiceProvider` out of the ViewModels that open pages themselves, as below. Registering
+Views transient and ViewModels singleton is a useful default — returning to a page then builds a fresh
+visual tree but re-attaches the ViewModel it had before, so page state survives leaving it.
 
 ### Navigating from code
 
@@ -184,24 +189,22 @@ parameter. Once the page is set the service looks for a `NavigationItem` whose `
 matches, the rail's selection is cleared rather than left stale.
 
 ```csharp
-using System;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Services;
-using Microsoft.Extensions.DependencyInjection;
 using MyApp.Views;
 
 namespace MyApp.ViewModels;
 
 public class ReportsPageViewModel : ObservableObject
 {
-    private readonly IServiceProvider _services;
+    private readonly IPageFactory _pages;
     private readonly INavigationService _navigation;
 
-    public ReportsPageViewModel(IServiceProvider services, INavigationService navigation)
+    public ReportsPageViewModel(IPageFactory pages, INavigationService navigation)
     {
-        _services = services;
+        _pages = pages;
         _navigation = navigation;
         OpenSelectedCommand = new AsyncRelayCommand(OpenSelectedAsync);
     }
@@ -212,8 +215,7 @@ public class ReportsPageViewModel : ObservableObject
 
     private Task OpenSelectedAsync()
     {
-        var page = _services.GetRequiredService<ReportDetailPageView>();
-        page.DataContext = _services.GetRequiredService<ReportDetailPageViewModel>();
+        var page = _pages.Create(typeof(ReportDetailPageView), typeof(ReportDetailPageViewModel));
 
         // The parameter reaches the target's OnAppearingAsync — and only through this call.
         return _navigation.NavigateToAsync(page, SelectedReportId);
@@ -259,7 +261,9 @@ public class ReportDetailPageViewModel : ObservableObject, INavigationViewModel
 
 Nothing on `INavigationService` throws. Subscribe to `NavigationFailed` and branch on `Phase`, which
 is one of four literals. The service is a singleton, so a handler attached at startup lives as long
-as the app; detach it if you attach from something shorter-lived.
+as the app; detach it if you attach from something shorter-lived. Every failure is also written to
+Avalonia's log, at level `Error` in the area `Control`, so `.LogToTrace()` in `Program.cs` shows it even when
+nothing is subscribed.
 
 ```csharp
 using System;
@@ -338,28 +342,27 @@ clears the selection instead of highlighting the page it just opened. Put the en
 
 - Setting `SelectedItem` is fire-and-forget: the setter returns immediately and the navigation runs
   unawaited. `NavigateToAsync` is the awaitable path, and the only one that takes a parameter.
-- The navigation lock uses a zero timeout, so a second navigation raised while one is still awaiting a
-  lifecycle callback is dropped outright. `NavigateToAsync` returns a completed task in that case; it
-  does not report that it did nothing. Assigning `SelectedItem` mid-flight is worse — the property
-  change sticks and the rail highlights the new entry, but the page never changes. Gate rapid
-  re-entry with `CanExecute` rather than relying on the service.
-- The two paths differ on cancellation. When `OnDisappearingAsync` returns `false` for a rail-driven
-  navigation the previous `SelectedItem` is restored, so the rail never highlights a page that was not
-  shown; `NavigateToAsync` has no selection to roll back and returns with `CurrentPage` unchanged. A
+- `NavigateToAsync` does nothing while another navigation is still awaiting a lifecycle callback. It
+  returns a completed task in that case and does not report that it did nothing: gate rapid re-entry with
+  `CanExecute`.
+- `SelectedItem` can change at any time, and the last selection wins. An entry selected while a page is
+  loading is opened once that page has loaded, so the rail and the page on screen always agree in the end.
+  A page can use it to redirect: select another entry in its `OnAppearingAsync`.
+- When `OnDisappearingAsync` returns `false`, the page on screen stays, and so does its entry: whatever was
+  selected in the meantime, `SelectedItem` goes back to it. A
   *throwing* `OnDisappearingAsync` is reported and then treated as consent — a broken guard must not
   trap the user on a page, so only an explicit `false` cancels.
 - `PageFactory` failures clear `CurrentPage` to `null`, so the content area empties rather than
   keeping a page the rail no longer points at. The default factory throws `ArgumentNullException`
   when an entry's `PageType` was never assigned. Setting `SelectedItem` to `null` clears `CurrentPage`
   without invoking the factory at all.
-- `NavigationFailed` for the `PageFactory`, `OnAppearingAsync` and `OnDisappearingAsync` phases is
-  raised on the UI thread. The `TryNavigateToItemAsync` phase comes from a task continuation and may
-  not be; marshal through `Dispatcher.UIThread` before touching UI from that branch.
+- `NavigationFailed` is raised on the thread the navigation started on, the UI thread in an application, so a
+  handler may touch the UI in every phase.
 - The template exposes `PART_Border`, `PART_Logo`, `PART_ItemsListBox` and `PART_FooterListBox`, and
   both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. Entries sit
   in plain `ListBox`es, so `ListBoxItem` selectors reach them; see [theming](theming.md) for the brush
-  keys. Those pseudo-classes are stamped on when the template is applied and whenever `Orientation`
-  changes — not when the collections change, so populate `Items` and `FooterItems` before the rail is
-  shown.
+  keys.
+- `Items` and `FooterItems` may be filled or replaced once the rail is on screen, after a sign-in for
+  example. An entry selected before it was in the rail is highlighted as soon as it arrives.
 - `NavigationItem` is a control, so an instance belongs to exactly one rail: never share one between
   two `NavigationView`s, or move one between `Items` and `FooterItems` at runtime.

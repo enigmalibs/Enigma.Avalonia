@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Enigma.Avalonia.Desktop.Controls;
@@ -15,6 +16,7 @@ public interface IOverlayService
     /// This must be called once during application initialization before showing any overlays.
     /// </summary>
     /// <param name="presenter">The Overlay to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presenter"/> is <see langword="null"/>.</exception>
     void RegisterHost(Overlay presenter);
 
     /// <summary>

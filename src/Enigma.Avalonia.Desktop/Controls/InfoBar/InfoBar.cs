@@ -18,8 +18,21 @@ namespace Enigma.Avalonia.Desktop.Controls.InfoBar;
 /// </remarks>
 public class InfoBar : ContentControl
 {
+    /// <summary>The <c>PART_CloseButton</c> template part.</summary>
+    private Button? _closeButton;
+
     /// <summary>The pending auto-close countdown, disposed to cancel it; <see langword="null"/> when none runs.</summary>
     private IDisposable? _displayCountdown;
+
+    /// <summary>
+    /// Gets or sets what starts the auto-close countdown. It calls the action once the period has elapsed,
+    /// unless it was disposed first. Only the tests replace it, with a clock they advance themselves.
+    /// </summary>
+    internal Func<Action, TimeSpan, IDisposable> StartCountdown { get; set; } =
+        (elapsed, duration) => DispatcherTimer.RunOnce(elapsed, duration);
+
+    /// <summary>Reports the closings, to <see cref="Closed"/> and to what awaits <see cref="ShowAsync"/>.</summary>
+    private readonly Dismissal<EventArgs> _dismissal;
 
     /// <summary>Defines the <see cref="Title"/> property.</summary>
     public static readonly StyledProperty<string?> TitleProperty =
@@ -88,10 +101,17 @@ public class InfoBar : ContentControl
     }
 
     /// <summary>
-    /// Raised when the info bar is dismissed via its close button or <see cref="Close"/>, or closes itself
-    /// once its <see cref="DisplayDuration"/> has elapsed.
+    /// Raised once each time the info bar closes: by its close button, by <see cref="Close"/>, once its
+    /// <see cref="DisplayDuration"/> has elapsed, or because <see cref="IsOpen"/> was set to
+    /// <see langword="false"/>, in which case it is raised once the property change has been processed.
     /// </summary>
     public event EventHandler? Closed;
+
+    /// <summary>Initializes a new instance of the <see cref="InfoBar"/> class.</summary>
+    public InfoBar()
+    {
+        _dismissal = new Dismissal<EventArgs>(e => Closed?.Invoke(this, e));
+    }
 
     /// <summary>Determines whether a value is a valid <see cref="DisplayDuration"/>.</summary>
     /// <param name="value">The candidate value.</param>
@@ -103,7 +123,10 @@ public class InfoBar : ContentControl
     internal static bool IsValidDisplayDuration(TimeSpan? value) =>
         value is not { } duration || (duration > TimeSpan.Zero && duration.TotalMilliseconds <= int.MaxValue);
 
-    /// <summary>Restarts or stops the auto-close countdown when <see cref="IsOpen"/> or <see cref="DisplayDuration"/> changes.</summary>
+    /// <summary>
+    /// Restarts or stops the auto-close countdown when <see cref="IsOpen"/> or <see cref="DisplayDuration"/>
+    /// changes. Reports a closing that came from <see cref="IsOpen"/> itself.
+    /// </summary>
     /// <param name="change">The property change data.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -111,6 +134,9 @@ public class InfoBar : ContentControl
 
         if (change.Property == IsOpenProperty || change.Property == DisplayDurationProperty)
             RestartDisplayCountdown();
+
+        if (change.Property == IsOpenProperty && !change.GetNewValue<bool>() && !_dismissal.IsClosing)
+            _dismissal.ReportLater(EventArgs.Empty);
     }
 
     /// <summary>Finds <c>PART_CloseButton</c> and wires the click handler.</summary>
@@ -119,9 +145,13 @@ public class InfoBar : ContentControl
     {
         base.OnApplyTemplate(e);
 
-        var closeButton = e.NameScope.Find<Button>("PART_CloseButton");
-        if (closeButton != null)
-            closeButton.Click += OnCloseButtonClick;
+        if (_closeButton is not null)
+            _closeButton.Click -= OnCloseButtonClick;
+
+        _closeButton = e.NameScope.Find<Button>("PART_CloseButton");
+
+        if (_closeButton is not null)
+            _closeButton.Click += OnCloseButtonClick;
     }
 
     /// <summary>Handles the close button click by calling <see cref="Close"/>.</summary>
@@ -130,11 +160,14 @@ public class InfoBar : ContentControl
         Close();
     }
 
-    /// <summary>Hides the info bar and raises the <see cref="Closed"/> event.</summary>
+    /// <summary>
+    /// Hides the info bar and raises the <see cref="Closed"/> event. Does nothing when the info bar is closed
+    /// already.
+    /// </summary>
     public void Close()
     {
-        IsOpen = false;
-        Closed?.Invoke(this, EventArgs.Empty);
+        if (IsOpen)
+            _dismissal.Close(EventArgs.Empty, () => IsOpen = false);
     }
 
     /// <summary>Closes the info bar and returns a completed task.</summary>
@@ -145,27 +178,20 @@ public class InfoBar : ContentControl
         return Task.CompletedTask;
     }
 
-    /// <summary>Makes the info bar visible and returns a task that completes when it is dismissed.</summary>
+    /// <summary>
+    /// Makes the info bar visible and returns a task that completes when it closes, whatever closes it.
+    /// </summary>
     /// <returns>A task that completes when the info bar is closed.</returns>
     public Task ShowAsync()
     {
-        var tcs = new TaskCompletionSource();
-        EventHandler? handler = null;
-
-        handler = (s, e) =>
-        {
-            Closed -= handler;
-            tcs.SetResult();
-        };
-
-        Closed += handler;
+        Task dismissal = _dismissal.Task;
 
         if (IsOpen)
             RestartDisplayCountdown(); // Already open: the new message gets its full duration.
         else
             IsOpen = true;             // Opening starts the countdown through OnPropertyChanged.
 
-        return tcs.Task;
+        return dismissal;
     }
 
     /// <summary>
@@ -178,7 +204,7 @@ public class InfoBar : ContentControl
         _displayCountdown = null;
 
         if (IsOpen && DisplayDuration is { } duration)
-            _displayCountdown = DispatcherTimer.RunOnce(OnDisplayDurationElapsed, duration);
+            _displayCountdown = StartCountdown(OnDisplayDurationElapsed, duration);
     }
 
     /// <summary>Closes the info bar once its <see cref="DisplayDuration"/> has elapsed.</summary>

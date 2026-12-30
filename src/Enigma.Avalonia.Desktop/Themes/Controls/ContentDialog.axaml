@@ -69,27 +69,24 @@
                 </Grid>
               </ScrollViewer>
 
-              <!-- Buttons -->
+              <!-- Buttons. The control enables them: a flag and a command decide for each one. -->
               <StackPanel Grid.Row="2"
                           Orientation="Horizontal"
                           HorizontalAlignment="Right"
                           Spacing="8">
                 <Button Name="PART_PrimaryButton"
                         Content="{TemplateBinding PrimaryButtonText}"
-                        IsEnabled="{TemplateBinding IsPrimaryButtonEnabled}"
                         MinWidth="80"
                         HorizontalContentAlignment="Center"
                         Classes="accent"
                         IsVisible="{TemplateBinding PrimaryButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <Button Name="PART_SecondaryButton"
                         Content="{TemplateBinding SecondaryButtonText}"
-                        IsEnabled="{TemplateBinding IsSecondaryButtonEnabled}"
                         MinWidth="80"
                         HorizontalContentAlignment="Center"
                         IsVisible="{TemplateBinding SecondaryButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 <Button Name="PART_CloseButton"
                         Content="{TemplateBinding CloseButtonText}"
-                        IsEnabled="{TemplateBinding IsCloseButtonEnabled}"
                         MinWidth="80"
                         HorizontalContentAlignment="Center"
                         IsVisible="{TemplateBinding CloseButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

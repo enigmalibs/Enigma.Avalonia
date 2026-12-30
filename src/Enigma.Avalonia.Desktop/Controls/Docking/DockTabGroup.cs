@@ -47,6 +47,12 @@ public class DockTabGroup : TemplatedControl
     /// <summary>The <c>PART_TabStrip</c> ListBox used to display the tab headers.</summary>
     private ListBox? _tabStrip;
 
+    /// <summary>
+    /// The selected pane when the template was replaced. The tab strip of the old template loses its panes,
+    /// and with them its selection, before the new one is there.
+    /// </summary>
+    private DockPane? _paneBeforeTemplate;
+
     /// <summary>The canvas-space position where the pointer was pressed at the start of a potential drag.</summary>
     private Point _dragStartPoint;
 
@@ -96,6 +102,7 @@ public class DockTabGroup : TemplatedControl
             _tabStrip.RemoveHandler(PointerPressedEvent, OnTabStripPointerPressed);
             _tabStrip.RemoveHandler(PointerMovedEvent, OnTabStripPointerMoved);
             _tabStrip.RemoveHandler(PointerReleasedEvent, OnTabStripPointerReleased);
+            _tabStrip.PointerCaptureLost -= OnTabStripPointerCaptureLost;
         }
 
         _tabStrip = e.NameScope.Find<ListBox>("PART_TabStrip");
@@ -106,14 +113,18 @@ public class DockTabGroup : TemplatedControl
             _tabStrip.AddHandler(PointerPressedEvent, OnTabStripPointerPressed, RoutingStrategies.Bubble, true);
             _tabStrip.AddHandler(PointerMovedEvent, OnTabStripPointerMoved, RoutingStrategies.Bubble, true);
             _tabStrip.AddHandler(PointerReleasedEvent, OnTabStripPointerReleased, RoutingStrategies.Bubble, true);
+            _tabStrip.PointerCaptureLost += OnTabStripPointerCaptureLost;
         }
 
         if (SelectedPane is null && Panes.Count > 0)
-            SelectedPane = Panes[0];
+            SelectedPane = _paneBeforeTemplate is { } pane && Panes.Contains(pane) ? pane : Panes[0];
+
+        _paneBeforeTemplate = null;
     }
 
     /// <summary>
-    /// Synchronizes the tab strip's selected item when <see cref="SelectedPane"/> changes.
+    /// Synchronizes the tab strip's selected item when <see cref="SelectedPane"/> changes, and remembers the
+    /// pane when the template is about to be replaced.
     /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -125,6 +136,10 @@ public class DockTabGroup : TemplatedControl
             var pane = change.GetNewValue<DockPane?>();
             if (_tabStrip.SelectedItem != pane)
                 _tabStrip.SelectedItem = pane;
+        }
+        else if (change.Property == TemplateProperty)
+        {
+            _paneBeforeTemplate = SelectedPane;
         }
     }
 
@@ -187,12 +202,18 @@ public class DockTabGroup : TemplatedControl
             _isDragging = true;
             var pane = _dragCandidate;
             _dragCandidate = null;
-            PaneDragStarted?.Invoke(this, new DockTabGroupEventArgs(pane!, this, e.Pointer));
+            PaneDragStarted?.Invoke(this, new DockTabGroupEventArgs(pane, this, e.Pointer));
         }
     }
 
     /// <summary>Clears the drag candidate and drag state when the pointer is released.</summary>
-    private void OnTabStripPointerReleased(object? sender, PointerReleasedEventArgs e)
+    private void OnTabStripPointerReleased(object? sender, PointerReleasedEventArgs e) => ForgetPress();
+
+    /// <summary>Clears the drag candidate and drag state when something else takes the pointer.</summary>
+    private void OnTabStripPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e) => ForgetPress();
+
+    /// <summary>Clears the drag candidate and drag state.</summary>
+    private void ForgetPress()
     {
         _dragCandidate = null;
         _isDragging = false;

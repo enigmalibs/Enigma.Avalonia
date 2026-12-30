@@ -1,9 +1,15 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.Avalonia.Desktop.UnitTests.Controls;
 using Xunit;
 
 namespace Enigma.Avalonia.Desktop.UnitTests.Services;
@@ -168,5 +174,151 @@ public sealed class ContentDialogServiceTests
 
         await service.HideAsync();
         await pending;
+    }
+
+    /// <summary>A dialog that opts out of the initial focus does not opt the next one out.</summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_DoesNotLeakFocusMainButtonIntoTheNextDialog()
+    {
+        ContentDialog host = new();
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+
+        Task<DialogResult> first = service.ShowAsync(dialog => dialog.FocusMainButton = false);
+        Assert.False(host.FocusMainButton);
+        await service.HideAsync();
+        await first;
+
+        Task<DialogResult> second = service.ShowMessageAsync("Title", "Message");
+        Assert.True(host.FocusMainButton);
+        await service.HideAsync();
+        await second;
+    }
+
+    /// <summary>An application that turns the initial focus off on its host turns it off for every dialog.</summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_KeepsTheHostsOwnFocusMainButton()
+    {
+        ContentDialog host = new() { FocusMainButton = false };
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+
+        Task<DialogResult> first = service.ShowAsync(dialog => dialog.FocusMainButton = true);
+        Assert.True(host.FocusMainButton);
+        await service.HideAsync();
+        await first;
+
+        Task<DialogResult> second = service.ShowMessageAsync("Title", "Message");
+        Assert.False(host.FocusMainButton);
+        await service.HideAsync();
+        await second;
+    }
+
+    /// <summary>
+    /// Two questions, two answers: the second dialog waits until the first has closed, and only then is the
+    /// host configured for it.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_WhileADialogIsOpen_WaitsForItsTurn()
+    {
+        ContentDialog host = new();
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+        Task<DialogResult> first = service.ShowAsync(dialog => dialog.Title = "Delete everything?");
+
+        Task<DialogResult> second = service.ShowAsync(dialog =>
+        {
+            dialog.Title = "Leave?";
+            dialog.PrimaryButtonText = "Leave";
+        });
+
+        Assert.Equal("Delete everything?", host.Title);
+        await service.HideAsync();
+        Assert.Equal(DialogResult.None, await first);
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Leave?", host.Title);
+        Assert.True(host.IsOpen);
+        Assert.False(second.IsCompleted);
+
+        var window = ControlCatalog.Realise(host);
+        host.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "PART_PrimaryButton")
+            .RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(DialogResult.Primary, await second);
+        window.Close();
+    }
+
+    /// <summary>Dialogs show in the order they were asked for.</summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_CalledSeveralTimes_KeepsTheOrder()
+    {
+        ContentDialog host = new();
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+        List<Task<DialogResult>> pending = [];
+        List<string?> shown = [];
+
+        foreach (var title in new[] { "A", "B", "C" })
+            pending.Add(service.ShowAsync(dialog => dialog.Title = title));
+
+        foreach (Task<DialogResult> dialog in pending)
+        {
+            Dispatcher.UIThread.RunJobs();
+            shown.Add(host.Title);
+            await service.HideAsync();
+            await dialog;
+        }
+
+        Assert.Equal(["A", "B", "C"], shown);
+        Assert.False(host.IsOpen);
+    }
+
+    /// <summary>A dialog that fails to open does not hold back the next one.</summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_WhenConfigureThrows_LetsTheNextDialogOpen()
+    {
+        ContentDialog host = new();
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+        await Assert.ThrowsAsync<NotSupportedException>(() => service.ShowAsync(_ => throw new NotSupportedException()));
+
+        Task<DialogResult> next = service.ShowAsync(dialog => dialog.Title = "Next");
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(host.IsOpen);
+        await service.HideAsync();
+        await next;
+    }
+
+    /// <summary>A dialog left open on a host that was replaced does not hold back the new host.</summary>
+    [AvaloniaFact]
+    public async Task RegisterHost_WithAnotherHost_StartsANewQueue()
+    {
+        ContentDialog abandoned = new();
+        ContentDialog host = new();
+        ContentDialogService service = new();
+        service.RegisterHost(abandoned);
+        Task<DialogResult> unanswered = service.ShowAsync(_ => { });
+
+        service.RegisterHost(host);
+        Task<DialogResult> pending = service.ShowAsync(_ => { });
+
+        Assert.True(host.IsOpen);
+        Assert.False(unanswered.IsCompleted);
+        await service.HideAsync();
+        await pending;
+    }
+
+    /// <summary>The control has no queue: it refuses a second question rather than sharing the answer.</summary>
+    [AvaloniaFact]
+    public async Task TheControl_RefusesToShowWhileItIsOpen()
+    {
+        ContentDialog host = new();
+        Task<DialogResult> pending = host.ShowAsync();
+
+        Assert.Throws<InvalidOperationException>(() => { _ = host.ShowAsync(); });
+
+        await host.HideAsync();
+        Assert.Equal(DialogResult.None, await pending);
     }
 }

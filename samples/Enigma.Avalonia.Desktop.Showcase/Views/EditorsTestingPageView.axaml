@@ -21,10 +21,8 @@
   <ScrollViewer>
     <StackPanel Margin="24" Spacing="24" MaxWidth="840" HorizontalAlignment="Left">
 
-      <TextBlock Text="Editors"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Editors" />
       <!-- Every editor below binds a typed value, not a string. The text beside each one is the value
            the ViewModel actually holds: it changes only when a value is accepted, so an editor showing
            its :error state still reads out the last good value. -->

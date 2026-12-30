@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Enigma.Avalonia.Desktop.Data;
 using Xunit;
 
@@ -157,31 +158,27 @@ public sealed class CollectionViewSortingTests
     }
 
     /// <summary>
-    /// Duplicate keys are ordered by key only. The sort runs through <see cref="List{T}.Sort"/>,
-    /// which is not a stable sort, so the assertion pins the key sequence — the part of the
-    /// contract that holds — and deliberately not the relative order of the tied items.
+    /// Rows with equal keys keep the order they have in the source, in both directions, so a refresh never
+    /// moves a row that nothing happened to. Forty rows, because a short list is sorted by insertion, which
+    /// hides an unstable sort.
     /// </summary>
-    [Fact]
-    public void DuplicateSortKeys_ProduceANonDecreasingKeySequence()
+    /// <param name="direction">The direction of the sort.</param>
+    /// <param name="first">The age expected first.</param>
+    /// <param name="last">The age expected last.</param>
+    [Theory]
+    [InlineData(SortDirection.Ascending, 25, 30)]
+    [InlineData(SortDirection.Descending, 30, 25)]
+    public void EqualKeys_KeepTheOrderOfTheSource(SortDirection direction, int first, int last)
     {
-        CollectionView view = new(new List<TestPerson>
-        {
-            new("Alice", 30),
-            new("Bob", 25),
-            new("Carol", 30),
-            new("Dave", 25),
-            new("Erin", 30),
-        });
-        view.SortDescriptions.Add(new SortDescription { PropertyName = nameof(TestPerson.Age) });
+        List<TestPerson> people = [.. Enumerable.Range(0, 40).Select(i => new TestPerson($"P{i:00}", i % 2 == 0 ? 25 : 30))];
+        CollectionView view = new(people);
+        view.SortDescriptions.Add(new SortDescription { PropertyName = nameof(TestPerson.Age), Direction = direction });
 
         view.Refresh();
 
-        List<int> ages = [];
-        foreach (TestPerson person in view)
-            ages.Add(person.Age);
-
-        Assert.Equal([25, 25, 30, 30, 30], ages);
-        Assert.Equal(5, view.Count);
+        Assert.Equal(
+            people.Where(person => person.Age == first).Concat(people.Where(person => person.Age == last)).Select(person => person.Name),
+            ViewProjection.Names(view));
     }
 
     /// <summary>

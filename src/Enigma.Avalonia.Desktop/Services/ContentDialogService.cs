@@ -18,13 +18,30 @@ public class ContentDialogService : IContentDialogService
     private ContentDialog? _host;
 
     /// <summary>
+    /// The host's <see cref="ContentDialog.FocusMainButton"/> when it was registered: the value every
+    /// dialog starts with.
+    /// </summary>
+    private bool _focusMainButton = true;
+
+    /// <summary>Completes when the last dialog asked for so far has closed.</summary>
+    private Task _lastDialog = Task.CompletedTask;
+
+    /// <summary>
     /// Registers the host ContentDialog control that will be used to display all dialogs.
     /// This must be called once during application initialization before showing any dialogs.
     /// </summary>
     /// <param name="dialog">The ContentDialog control to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="dialog"/> is <see langword="null"/>.</exception>
     public void RegisterHost(ContentDialog dialog)
     {
+        ArgumentNullException.ThrowIfNull(dialog);
+
+        // A dialog left open on the previous host may never close: it must not hold back the new one.
+        if (!ReferenceEquals(dialog, _host))
+            _lastDialog = Task.CompletedTask;
+
         _host = dialog;
+        _focusMainButton = dialog.FocusMainButton;
     }
 
     /// <summary>
@@ -47,7 +64,8 @@ public class ContentDialogService : IContentDialogService
 
     /// <summary>
     /// Shows a fully customizable content dialog.
-    /// The dialog is reset to default state before the configuration action is applied.
+    /// The dialog is reset to default state before the configuration action is applied. One dialog shows at a
+    /// time: while another is open, this one waits for its turn.
     /// </summary>
     /// <param name="configure">An action that configures the ContentDialog properties before showing it.</param>
     /// <returns>A task that represents the asynchronous operation, containing the result of the dialog.</returns>
@@ -57,13 +75,28 @@ public class ContentDialogService : IContentDialogService
         if (_host is null)
             throw new InvalidOperationException("ContentDialog host has not been registered. Call RegisterHost first.");
 
-        ResetDialog(_host);
-        configure(_host);
-        return await _host.ShowAsync();
+        var host = _host;
+        var previousDialog = _lastDialog;
+
+        // The next dialog opens in its own dispatcher job, after the caller of this one has its answer.
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _lastDialog = closed.Task;
+
+        try
+        {
+            await previousDialog;
+            ResetDialog(host);
+            configure(host);
+            return await host.ShowAsync();
+        }
+        finally
+        {
+            closed.SetResult();
+        }
     }
 
     /// <summary>
-    /// Hides the currently displayed content dialog, if any.
+    /// Hides the currently displayed content dialog, if any. A dialog waiting for its turn then opens.
     /// </summary>
     /// <returns>A task that represents the asynchronous hide operation.</returns>
     public async Task HideAsync()
@@ -73,11 +106,12 @@ public class ContentDialogService : IContentDialogService
     }
 
     /// <summary>
-    /// Resets all properties of the specified ContentDialog to their default values.
+    /// Resets all properties of the specified ContentDialog to their default values, and
+    /// <see cref="ContentDialog.FocusMainButton"/> to the value the host was registered with.
     /// This ensures each dialog starts with a clean state.
     /// </summary>
     /// <param name="dialog">The ContentDialog to reset.</param>
-    private static void ResetDialog(ContentDialog dialog)
+    private void ResetDialog(ContentDialog dialog)
     {
         dialog.Title = null;
         dialog.Content = null;
@@ -91,6 +125,7 @@ public class ContentDialogService : IContentDialogService
         dialog.IsSecondaryButtonEnabled = true;
         dialog.IsCloseButtonEnabled = true;
         dialog.DefaultButton = DefaultButton.None;
+        dialog.FocusMainButton = _focusMainButton;
         dialog.IconData = null;
         dialog.ClearValue(ContentDialog.IconBrushProperty); // Clear to restore theme default
     }

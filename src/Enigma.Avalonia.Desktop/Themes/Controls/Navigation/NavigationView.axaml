@@ -11,6 +11,27 @@
                 BorderThickness="0,0,1,0"
                 Width="{TemplateBinding PaneSize}">
           <DockPanel>
+            <!-- For the two lists only: the logo is the application's own content. -->
+            <DockPanel.Styles>
+              <Style Selector="ListBox.rail > ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Padding" Value="8" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+              </Style>
+            </DockPanel.Styles>
+
             <ContentPresenter x:Name="PART_Logo"
                               Content="{TemplateBinding Logo}"
                               DockPanel.Dock="Top"
@@ -19,55 +40,17 @@
                               IsVisible="{TemplateBinding Logo, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
             <ListBox Name="PART_FooterListBox"
+                     Classes="rail"
                      DockPanel.Dock="Bottom"
                      ItemsSource="{TemplateBinding FooterItems}"
                      Background="Transparent"
-                     BorderThickness="0">
-              <ListBox.Styles>
-                <Style Selector="ListBoxItem">
-                  <Setter Property="HorizontalContentAlignment" Value="Center" />
-                  <Setter Property="VerticalContentAlignment" Value="Center" />
-                  <Setter Property="Padding" Value="8" />
-                </Style>
-                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
-                </Style>
-                <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-                </Style>
-                <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-                </Style>
-                <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-                </Style>
-              </ListBox.Styles>
-            </ListBox>
+                     BorderThickness="0" />
 
             <ListBox Name="PART_ItemsListBox"
+                     Classes="rail"
                      ItemsSource="{TemplateBinding Items}"
                      Background="Transparent"
-                     BorderThickness="0">
-              <ListBox.Styles>
-                <Style Selector="ListBoxItem">
-                  <Setter Property="HorizontalContentAlignment" Value="Center" />
-                  <Setter Property="VerticalContentAlignment" Value="Center" />
-                  <Setter Property="Padding" Value="8" />
-                </Style>
-                <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
-                </Style>
-                <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-                </Style>
-                <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-                </Style>
-                <Style Selector="ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-                </Style>
-              </ListBox.Styles>
-            </ListBox>
+                     BorderThickness="0" />
           </DockPanel>
         </Border>
       </ControlTemplate>

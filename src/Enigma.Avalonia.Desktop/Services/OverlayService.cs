@@ -21,8 +21,11 @@ public class OverlayService : IOverlayService
     /// This must be called once during application initialization before showing any overlays.
     /// </summary>
     /// <param name="presenter">The Overlay to register as the host.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="presenter"/> is <see langword="null"/>.</exception>
     public void RegisterHost(Overlay presenter)
     {
+        ArgumentNullException.ThrowIfNull(presenter);
+
         _host = presenter;
     }
 

@@ -12,11 +12,9 @@
                Size="30"
                VerticalAlignment="Center"
                Foreground="{DynamicResource EnigmaAccentBrush}" />
-      <TextBlock Text="Unlisted page"
-                 FontSize="24"
-                 FontWeight="SemiBold"
-                 VerticalAlignment="Center"
-                 Foreground="{DynamicResource EnigmaForegroundBrush}" />
+      <TextBlock Classes="page-title"
+                 Text="Unlisted page"
+                 VerticalAlignment="Center" />
     </StackPanel>
 
     <TextBlock TextWrapping="Wrap"
