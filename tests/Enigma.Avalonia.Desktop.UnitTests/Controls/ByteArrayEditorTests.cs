@@ -9,7 +9,7 @@ using Xunit;
 namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 
 /// <summary>
-/// What the two binary editors do beyond encoding: leaving an untouched value alone, and showing the
+/// The two binary editors: they encode and decode their bytes, leave an untouched value alone, and show the
 /// validation errors of the view model like every other typed editor.
 /// </summary>
 public sealed class ByteArrayEditorTests
@@ -31,6 +31,110 @@ public sealed class ByteArrayEditorTests
             editor.Text = text;
         next.Focus();
         window.Close();
+    }
+
+    /// <summary>
+    /// <see cref="Base64Editor"/> round-trips a byte array as padded Base64.
+    /// </summary>
+    [AvaloniaFact]
+    public void Base64Editor_RoundTripsAByteArray()
+    {
+        byte[] payload = [0x01, 0x02, 0x03, 0xFA];
+        Base64Editor encoding = new();
+
+        encoding.Value = payload;
+
+        Assert.Equal("AQID+g==", encoding.Text);
+
+        Base64Editor decoding = new();
+        decoding.Text = "AQID+g==";
+
+        Assert.Equal(payload, decoding.Value);
+        Assert.False(decoding.HasValidationError);
+    }
+
+    /// <summary>
+    /// <see cref="HexadecimalEditor"/> round-trips a byte array. The encoder emits lower case; the
+    /// decoder accepts either.
+    /// </summary>
+    [AvaloniaFact]
+    public void HexadecimalEditor_RoundTripsAByteArray()
+    {
+        byte[] payload = [0x01, 0x02, 0x03, 0xFA];
+        HexadecimalEditor encoding = new();
+
+        encoding.Value = payload;
+
+        Assert.Equal("010203fa", encoding.Text);
+
+        HexadecimalEditor decoding = new();
+        decoding.Text = "0A0B";
+
+        Assert.Equal<byte[]>([0x0A, 0x0B], decoding.Value);
+        Assert.False(decoding.HasValidationError);
+    }
+
+    /// <summary>Undecodable text raises the error and leaves the last good value in place.</summary>
+    /// <param name="hex">Whether to exercise the hexadecimal editor rather than the Base64 one.</param>
+    /// <param name="invalidText">Text the editor cannot decode.</param>
+    [AvaloniaTheory]
+    [InlineData(false, "!!!not base64!!!")]
+    [InlineData(false, "-_-_")]     // base64url is a different alphabet
+    [InlineData(false, "QU\u00e9D")] // outside ASCII
+    [InlineData(false, "QUJ")]      // truncated
+    [InlineData(false, "QU=")]      // incomplete padding
+    [InlineData(false, "QUI=QUJD")] // data after the padding
+    [InlineData(true, "ZZZZ")]
+    [InlineData(true, "0x0a")]      // no prefix
+    [InlineData(true, "0a-0b")]     // no separator but whitespace
+    [InlineData(true, "abc")]       // odd number of digits
+    [InlineData(true, "0\uff11")]   // a full-width digit is not a hexadecimal digit
+    public void AByteArrayEditor_RejectsUndecodableTextWithoutLosingItsValue(bool hex, string invalidText)
+    {
+        byte[] payload = [0x01, 0x02, 0x03];
+        ByteArrayEditor editor = hex ? new HexadecimalEditor() : new Base64Editor();
+        editor.Value = payload;
+
+        editor.Text = invalidText;
+
+        Assert.True(editor.HasValidationError);
+        Assert.Equal($"Invalid value '{invalidText}'", editor.ValidationErrorMessage);
+        Assert.Equal(payload, editor.Value);
+        Assert.Contains(":error", editor.Classes);
+    }
+
+    /// <summary>
+    /// Pasted text is often wrapped or spaced out: both decoders ignore spaces, tabs and line breaks,
+    /// wherever they are.
+    /// </summary>
+    /// <param name="hex">Whether to exercise the hexadecimal editor rather than the Base64 one.</param>
+    /// <param name="text">The same three bytes, spread out.</param>
+    [AvaloniaTheory]
+    [InlineData(false, "QU JD")]
+    [InlineData(false, " Q\tUJ\r\nD\n")]
+    [InlineData(true, "41 42 43")]
+    [InlineData(true, " 4\t142\r\n43\n")]
+    public void AByteArrayEditor_IgnoresWhitespaceInTheText(bool hex, string text)
+    {
+        ByteArrayEditor editor = hex ? new HexadecimalEditor() : new Base64Editor();
+
+        editor.Text = text;
+
+        Assert.Equal<byte[]>([0x41, 0x42, 0x43], editor.Value);
+        Assert.False(editor.HasValidationError);
+    }
+
+    /// <summary>Clearing a byte-array editor clears the value, with no error.</summary>
+    [AvaloniaFact]
+    public void ClearingAByteArrayEditor_ClearsItsValue()
+    {
+        Base64Editor editor = new();
+        editor.Value = [1, 2, 3];
+
+        editor.Text = string.Empty;
+
+        Assert.Null(editor.Value);
+        Assert.False(editor.HasValidationError);
     }
 
     /// <summary>

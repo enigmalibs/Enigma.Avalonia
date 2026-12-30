@@ -1,6 +1,6 @@
 # CODE-REVIEW-B4CA — [Low] Three files hold several responsibilities
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-b4ca-oversized-files`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,10 +23,10 @@ Move the layout building and the tree editing to internal classes, one demo to o
 
 ## 3. Acceptance criteria
 
-- [ ] No file over 500 lines.
-- [ ] The public API is unchanged.
-- [ ] The suite passes without changes to its assertions.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] No file over 500 lines.
+- [x] The public API is unchanged.
+- [x] The suite passes without changes to its assertions.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

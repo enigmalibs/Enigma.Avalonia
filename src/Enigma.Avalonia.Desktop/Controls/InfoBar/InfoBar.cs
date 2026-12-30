@@ -31,11 +31,8 @@ public class InfoBar : ContentControl
     internal Func<Action, TimeSpan, IDisposable> StartCountdown { get; set; } =
         (elapsed, duration) => DispatcherTimer.RunOnce(elapsed, duration);
 
-    /// <summary>What <see cref="ShowAsync"/> awaits, or <see langword="null"/> when nobody awaits the info bar.</summary>
-    private TaskCompletionSource? _dismissal;
-
-    /// <summary>Whether <see cref="Close"/> is the one closing the info bar.</summary>
-    private bool _isClosing;
+    /// <summary>Reports the closings, to <see cref="Closed"/> and to what awaits <see cref="ShowAsync"/>.</summary>
+    private readonly Dismissal<EventArgs> _dismissal;
 
     /// <summary>Defines the <see cref="Title"/> property.</summary>
     public static readonly StyledProperty<string?> TitleProperty =
@@ -110,6 +107,12 @@ public class InfoBar : ContentControl
     /// </summary>
     public event EventHandler? Closed;
 
+    /// <summary>Initializes a new instance of the <see cref="InfoBar"/> class.</summary>
+    public InfoBar()
+    {
+        _dismissal = new Dismissal<EventArgs>(e => Closed?.Invoke(this, e));
+    }
+
     /// <summary>Determines whether a value is a valid <see cref="DisplayDuration"/>.</summary>
     /// <param name="value">The candidate value.</param>
     /// <returns>
@@ -132,14 +135,8 @@ public class InfoBar : ContentControl
         if (change.Property == IsOpenProperty || change.Property == DisplayDurationProperty)
             RestartDisplayCountdown();
 
-        if (change.Property == IsOpenProperty && !change.GetNewValue<bool>() && !_isClosing)
-        {
-            var dismissal = TakeDismissal();
-
-            // Later: code that awaits the info bar may open it again, and IsOpen must not change again while
-            // this change is still being delivered.
-            Dispatcher.UIThread.Post(() => ReportClosed(dismissal));
-        }
+        if (change.Property == IsOpenProperty && !change.GetNewValue<bool>() && !_dismissal.IsClosing)
+            _dismissal.ReportLater(EventArgs.Empty);
     }
 
     /// <summary>Finds <c>PART_CloseButton</c> and wires the click handler.</summary>
@@ -169,20 +166,8 @@ public class InfoBar : ContentControl
     /// </summary>
     public void Close()
     {
-        if (!IsOpen)
-            return;
-
-        _isClosing = true;
-        try
-        {
-            IsOpen = false;
-        }
-        finally
-        {
-            _isClosing = false;
-        }
-
-        ReportClosed(TakeDismissal());
+        if (IsOpen)
+            _dismissal.Close(EventArgs.Empty, () => IsOpen = false);
     }
 
     /// <summary>Closes the info bar and returns a completed task.</summary>
@@ -199,7 +184,6 @@ public class InfoBar : ContentControl
     /// <returns>A task that completes when the info bar is closed.</returns>
     public Task ShowAsync()
     {
-        _dismissal ??= new TaskCompletionSource();
         Task dismissal = _dismissal.Task;
 
         if (IsOpen)
@@ -208,23 +192,6 @@ public class InfoBar : ContentControl
             IsOpen = true;             // Opening starts the countdown through OnPropertyChanged.
 
         return dismissal;
-    }
-
-    /// <summary>Takes what <see cref="ShowAsync"/> awaits, so that a message shown from now on gets its own.</summary>
-    /// <returns>The pending dismissal, or <see langword="null"/>.</returns>
-    private TaskCompletionSource? TakeDismissal()
-    {
-        var dismissal = _dismissal;
-        _dismissal = null;
-        return dismissal;
-    }
-
-    /// <summary>Raises <see cref="Closed"/>, then completes the task of <see cref="ShowAsync"/>.</summary>
-    /// <param name="dismissal">The pending dismissal, or <see langword="null"/>.</param>
-    private void ReportClosed(TaskCompletionSource? dismissal)
-    {
-        Closed?.Invoke(this, EventArgs.Empty);
-        dismissal?.SetResult();
     }
 
     /// <summary>

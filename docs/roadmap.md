@@ -92,7 +92,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-250B | [Low] Async policy is not written down                                    | DONE   | docs/plan/CODE-REVIEW-250B.md |
 | CODE-REVIEW-79F3 | [Low] Showcase prints the password                                        | DONE   | docs/plan/CODE-REVIEW-79F3.md |
 | CODE-REVIEW-D152 | [Low] Unexplained null-forgiving                                          | DONE   | docs/plan/CODE-REVIEW-D152.md |
-| CODE-REVIEW-B4CA | [Low] Three oversized files                                               | TODO   | docs/plan/CODE-REVIEW-B4CA.md |
+| CODE-REVIEW-B4CA | [Low] Three oversized files                                               | DONE   | docs/plan/CODE-REVIEW-B4CA.md |
 | CODE-REVIEW-803B | [Low] Stale comments and leftovers                                        | TODO   | docs/plan/CODE-REVIEW-803B.md |
 | FEATURE-73B2     | Release 1.4.0 of both packages                                            | TODO   | docs/plan/FEATURE-73B2.md     |
 

@@ -1,12 +1,10 @@
 using System;
-using System.Collections.Generic;
 using Avalonia;
 using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Metadata;
 
@@ -19,8 +17,8 @@ namespace Enigma.Avalonia.Desktop.Controls.Docking;
 /// </summary>
 public class DockingHost : TemplatedControl
 {
-    /// <summary>The <c>PART_RootHost</c> ContentControl that holds the root of the docking layout tree.</summary>
-    private ContentControl? _rootHost;
+    /// <summary>The layout shown in <c>PART_RootHost</c>, or <see langword="null"/> without a template that has this part.</summary>
+    private DockLayoutTree? _layout;
 
     /// <summary>The <c>PART_DropOverlay</c> border displayed as a visual hint for the current drop target zone.</summary>
     private Border? _dropOverlay;
@@ -71,11 +69,13 @@ public class DockingHost : TemplatedControl
 
         EndDrag();
 
-        var layout = _rootHost?.Content;
-        if (_rootHost is not null)
-            _rootHost.Content = null;
+        var root = _layout?.Root;
+        if (_layout is not null)
+            _layout.Root = null;
 
-        _rootHost = e.NameScope.Find<ContentControl>("PART_RootHost");
+        _layout = e.NameScope.Find<ContentControl>("PART_RootHost") is { } rootHost
+            ? new DockLayoutTree(rootHost, WireGroup, UnwireGroup)
+            : null;
         _dropOverlay = e.NameScope.Find<Border>("PART_DropOverlay");
         _rootPanel = e.NameScope.Find<Panel>("PART_RootPanel");
 
@@ -88,8 +88,8 @@ public class DockingHost : TemplatedControl
 
         if (!_hasLayout)
             InitializeLayout();
-        else if (_rootHost is not null)
-            _rootHost.Content = layout;
+        else if (_layout is not null)
+            _layout.Root = root;
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ public class DockingHost : TemplatedControl
     /// <exception cref="InvalidOperationException">Thrown if called before the control template has been applied.</exception>
     public void SetRootLayout(Control root)
     {
-        if (_rootHost == null)
+        if (_layout == null)
             throw new InvalidOperationException("Cannot set layout before OnApplyTemplate");
 
         ShowLayout(root);
@@ -124,92 +124,22 @@ public class DockingHost : TemplatedControl
     /// <param name="root">The root of the layout.</param>
     private void ShowLayout(Control root)
     {
-        if (_rootHost == null)
+        if (_layout == null)
             return;
 
-        UnwireAllGroups(_rootHost.Content as Control);
-        _rootHost.Content = root;
-        WireAllGroups(root);
+        _layout.Show(root);
         _hasLayout = true;
     }
 
     /// <summary>Builds the visual layout tree from the current <see cref="LayoutRoot"/> model and sets it as the root content.</summary>
     private void BuildLayoutFromModel()
     {
-        if (_rootHost == null || LayoutRoot == null)
+        if (_layout == null || LayoutRoot == null)
             return;
 
-        var visualRoot = BuildVisualTree(LayoutRoot);
+        var visualRoot = DockLayoutBuilder.Build(LayoutRoot);
         if (visualRoot != null)
             ShowLayout(visualRoot);
-    }
-
-    /// <summary>Recursively converts a <see cref="DockLayoutNode"/> model into the corresponding visual control.</summary>
-    /// <param name="node">The model node to convert.</param>
-    /// <returns>The visual control, or <see langword="null"/> for unrecognised node types.</returns>
-    private Control? BuildVisualTree(DockLayoutNode node)
-    {
-        return node switch
-        {
-            DockPaneModel paneModel => BuildPane(paneModel),
-            DockTabGroupModel groupModel => BuildTabGroup(groupModel),
-            DockSplitModel splitModel => BuildSplit(splitModel),
-            _ => null
-        };
-    }
-
-    /// <summary>Creates a <see cref="DockPane"/> from the given <see cref="DockPaneModel"/>.</summary>
-    /// <param name="model">The pane model to convert.</param>
-    /// <returns>A new <see cref="DockPane"/> populated with model data.</returns>
-    private DockPane BuildPane(DockPaneModel model)
-    {
-        return new DockPane
-        {
-            Header = model.Header,
-            PaneContent = model.Content,
-            CanClose = model.CanClose,
-            CanMove = model.CanMove
-        };
-    }
-
-    /// <summary>Creates a <see cref="DockTabGroup"/> from the given <see cref="DockTabGroupModel"/>, building each pane and setting the initial selection.</summary>
-    /// <param name="model">The tab group model to convert.</param>
-    /// <returns>A new <see cref="DockTabGroup"/> populated with model data.</returns>
-    private DockTabGroup BuildTabGroup(DockTabGroupModel model)
-    {
-        var group = new DockTabGroup();
-
-        foreach (var paneModel in model.Panes)
-        {
-            var pane = BuildPane(paneModel);
-            group.Panes.Add(pane);
-
-            if (paneModel == model.SelectedPane)
-                group.SelectedPane = pane;
-        }
-
-        return group;
-    }
-
-    /// <summary>Creates a <see cref="DockSplitContainer"/> from the given <see cref="DockSplitModel"/>, recursively building each child.</summary>
-    /// <param name="model">The split model to convert.</param>
-    /// <returns>A new <see cref="DockSplitContainer"/> populated with model data.</returns>
-    private DockSplitContainer BuildSplit(DockSplitModel model)
-    {
-        var split = new DockSplitContainer
-        {
-            Orientation = model.Orientation,
-            FirstSize = model.FirstSize,
-            SecondSize = model.SecondSize
-        };
-
-        if (model.First != null)
-            split.First = BuildVisualTree(model.First);
-
-        if (model.Second != null)
-            split.Second = BuildVisualTree(model.Second);
-
-        return split;
     }
 
     /// <summary>
@@ -218,7 +148,7 @@ public class DockingHost : TemplatedControl
     /// </summary>
     private void InitializeLayout()
     {
-        if (_rootHost == null)
+        if (_layout == null)
             return;
 
         // If LayoutRoot model is set, build from model
@@ -233,7 +163,7 @@ public class DockingHost : TemplatedControl
             return;
 
         // A template may bring its own layout
-        if (_rootHost.Content is Control content)
+        if (_layout.Root is { } content)
         {
             ShowLayout(content);
             return;
@@ -245,24 +175,6 @@ public class DockingHost : TemplatedControl
             group.Panes.Add(pane);
 
         ShowLayout(group);
-    }
-
-    /// <summary>Recursively traverses the layout tree and wires drag and close events on every <see cref="DockTabGroup"/>.</summary>
-    /// <param name="control">The root control to start traversal from.</param>
-    private void WireAllGroups(Control? control)
-    {
-        List<DockTabGroup> groups = [];
-        CollectTabGroups(control, groups);
-        groups.ForEach(WireGroup);
-    }
-
-    /// <summary>Recursively traverses the layout tree and unwires every <see cref="DockTabGroup"/>.</summary>
-    /// <param name="control">The root control to start traversal from.</param>
-    private void UnwireAllGroups(Control? control)
-    {
-        List<DockTabGroup> groups = [];
-        CollectTabGroups(control, groups);
-        groups.ForEach(UnwireGroup);
     }
 
     /// <summary>
@@ -353,7 +265,7 @@ public class DockingHost : TemplatedControl
         e.Pointer.Capture(null);
 
         if (session.TargetGroup is { } targetGroup)
-            ExecuteDrop(session, targetGroup);
+            _layout?.Move(session.Pane, session.SourceGroup, targetGroup, session.TargetPosition);
     }
 
     /// <summary>Abandons the drag when something else takes the pointer: no release will come to end it.</summary>
@@ -440,203 +352,14 @@ public class DockingHost : TemplatedControl
         _dropOverlay.IsVisible = true;
     }
 
-    /// <summary>
-    /// Executes the pending drop: moves <paramref name="session"/>.Pane from its source group to the target,
-    /// either adding it as a tab (center drop) or splitting the target group (directional drop).
-    /// </summary>
-    /// <param name="session">The completed drag session containing pane, source and position.</param>
-    /// <param name="targetGroup">The group the pane is dropped on.</param>
-    private void ExecuteDrop(DockDragSession session, DockTabGroup targetGroup)
-    {
-        var pane = session.Pane;
-        var sourceGroup = session.SourceGroup;
-        var position = session.TargetPosition;
-
-        // Drop on own group at center → no-op
-        if (sourceGroup == targetGroup && position == DockPosition.Center)
-            return;
-
-        // Drop on own group at edge with single pane → no-op
-        if (sourceGroup == targetGroup && sourceGroup.Panes.Count <= 1)
-            return;
-
-        // Switch selection away first so the ContentPresenter releases the
-        // pane from the logical tree before we re-parent it.
-        if (sourceGroup.SelectedPane == pane)
-        {
-            var idx = sourceGroup.Panes.IndexOf(pane);
-            sourceGroup.SelectedPane = sourceGroup.Panes.Count > 1
-                ? sourceGroup.Panes[idx == 0 ? 1 : idx - 1]
-                : null;
-        }
-
-        sourceGroup.Panes.Remove(pane);
-
-        if (position == DockPosition.Center)
-        {
-            // Move to target group as new tab
-            targetGroup.Panes.Add(pane);
-            targetGroup.SelectedPane = pane;
-        }
-        else
-        {
-            // Split target group
-            SplitGroup(targetGroup, pane, position);
-        }
-
-        // Collapse empty groups
-        if (sourceGroup.Panes.Count == 0)
-            CollapseEmptyGroup(sourceGroup);
-    }
-
-    /// <summary>
-    /// Splits <paramref name="targetGroup"/> by inserting a new <see cref="DockTabGroup"/> containing <paramref name="pane"/>
-    /// on the side indicated by <paramref name="position"/>, wrapping both in a new <see cref="DockSplitContainer"/>.
-    /// </summary>
-    private void SplitGroup(DockTabGroup targetGroup, DockPane pane, DockPosition position)
-    {
-        if (_rootHost == null)
-            return;
-
-        var newGroup = new DockTabGroup();
-        newGroup.Panes.Add(pane);
-        newGroup.SelectedPane = pane;
-        WireGroup(newGroup);
-
-        var orientation = position is DockPosition.Left or DockPosition.Right
-            ? Orientation.Horizontal
-            : Orientation.Vertical;
-
-        var split = new DockSplitContainer { Orientation = orientation };
-
-        bool newIsFirst = position is DockPosition.Left or DockPosition.Top;
-
-        if (newIsFirst)
-        {
-            split.First = newGroup;
-            split.Second = targetGroup;
-        }
-        else
-        {
-            split.First = targetGroup;
-            split.Second = newGroup;
-        }
-
-        ReplaceInParent(targetGroup, split);
-    }
-
-    /// <summary>
-    /// Removes an empty <see cref="DockTabGroup"/> from the layout tree. If it was the root content it is simply cleared;
-    /// otherwise the parent <see cref="DockSplitContainer"/> is replaced by its surviving child.
-    /// </summary>
-    private void CollapseEmptyGroup(DockTabGroup emptyGroup)
-    {
-        if (_rootHost == null)
-            return;
-
-        UnwireGroup(emptyGroup);
-
-        // If the empty group is the root content
-        if (_rootHost.Content == emptyGroup)
-        {
-            _rootHost.Content = null;
-            return;
-        }
-
-        // Find parent DockSplitContainer
-        var parent = FindParentSplit(emptyGroup);
-        if (parent == null)
-            return;
-
-        // Get the surviving child
-        Control? survivor = null;
-        if (parent.First == emptyGroup)
-            survivor = parent.Second;
-        else if (parent.Second == emptyGroup)
-            survivor = parent.First;
-
-        if (survivor == null)
-            return;
-
-        // Detach survivor from the split
-        parent.First = null;
-        parent.Second = null;
-
-        // Replace the split with the survivor
-        ReplaceInParent(parent, survivor);
-    }
-
-    /// <summary>Replaces <paramref name="target"/> with <paramref name="replacement"/> in the layout tree, either at the root or inside its parent split container.</summary>
-    private void ReplaceInParent(Control target, Control replacement)
-    {
-        if (_rootHost == null)
-            return;
-
-        if (_rootHost.Content == target)
-        {
-            _rootHost.Content = replacement;
-            return;
-        }
-
-        var parent = FindParentSplit(target);
-        if (parent == null)
-            return;
-
-        if (parent.First == target)
-            parent.First = replacement;
-        else if (parent.Second == target)
-            parent.Second = replacement;
-    }
-
-    /// <summary>Finds the <see cref="DockSplitContainer"/> that directly contains <paramref name="child"/> in the layout tree.</summary>
-    /// <param name="child">The control whose parent split container is sought.</param>
-    /// <returns>The parent <see cref="DockSplitContainer"/>, or <see langword="null"/> if not found.</returns>
-    private DockSplitContainer? FindParentSplit(Control child)
-    {
-        if (_rootHost?.Content is not Control root)
-            return null;
-
-        return FindParentSplitRecursive(root, child);
-    }
-
-    /// <summary>Recursively searches the layout tree for the <see cref="DockSplitContainer"/> that directly contains <paramref name="target"/>.</summary>
-    /// <param name="current">The current node being examined.</param>
-    /// <param name="target">The control to find a parent for.</param>
-    /// <returns>The containing split container, or <see langword="null"/> if not found.</returns>
-    private DockSplitContainer? FindParentSplitRecursive(Control current, Control target)
-    {
-        if (current is DockSplitContainer split)
-        {
-            if (split.First == target || split.Second == target)
-                return split;
-
-            if (split.First != null)
-            {
-                var result = FindParentSplitRecursive(split.First, target);
-                if (result != null) return result;
-            }
-
-            if (split.Second != null)
-            {
-                var result = FindParentSplitRecursive(split.Second, target);
-                if (result != null) return result;
-            }
-        }
-
-        return null;
-    }
-
     /// <summary>Returns the <see cref="DockTabGroup"/> whose bounds contain <paramref name="position"/> in root-panel space, or <see langword="null"/> if none.</summary>
     /// <param name="position">The position in root-panel space to test.</param>
     private DockTabGroup? HitTestTabGroup(Point position)
     {
-        if (_rootPanel == null)
+        if (_rootPanel == null || _layout == null)
             return null;
 
-        var groups = new List<DockTabGroup>();
-        CollectTabGroups(_rootHost?.Content as Control, groups);
-
-        foreach (var group in groups)
+        foreach (var group in _layout.Groups)
         {
             var topLeft = group.TranslatePoint(new Point(0, 0), _rootPanel);
             if (topLeft == null) continue;
@@ -649,55 +372,11 @@ public class DockingHost : TemplatedControl
         return null;
     }
 
-    /// <summary>Recursively collects all <see cref="DockTabGroup"/> instances in the layout tree into <paramref name="groups"/>.</summary>
-    private void CollectTabGroups(Control? control, List<DockTabGroup> groups)
-    {
-        if (control is DockTabGroup group)
-        {
-            groups.Add(group);
-            return;
-        }
-
-        if (control is DockSplitContainer split)
-        {
-            if (split.First != null) CollectTabGroups(split.First, groups);
-            if (split.Second != null) CollectTabGroups(split.Second, groups);
-        }
-    }
-
     /// <summary>
     /// Finds the group containing the given pane, removes it, and collapses the group if it becomes empty.
     /// </summary>
     /// <param name="pane">The pane to close.</param>
-    public void ClosePane(DockPane pane)
-    {
-        if (_rootHost?.Content == null)
-            return;
-
-        var groups = new List<DockTabGroup>();
-        CollectTabGroups(_rootHost.Content as Control, groups);
-
-        foreach (var group in groups)
-        {
-            if (group.Panes.Contains(pane))
-            {
-                if (group.SelectedPane == pane)
-                {
-                    var idx = group.Panes.IndexOf(pane);
-                    group.SelectedPane = group.Panes.Count > 1
-                        ? group.Panes[idx == 0 ? 1 : idx - 1]
-                        : null;
-                }
-
-                group.Panes.Remove(pane);
-
-                if (group.Panes.Count == 0)
-                    CollapseEmptyGroup(group);
-
-                return;
-            }
-        }
-    }
+    public void ClosePane(DockPane pane) => _layout?.Close(pane);
 
     /// <summary>Handles a close request from a tab group by forwarding to <see cref="ClosePane"/>.</summary>
     private void OnPaneCloseRequested(object? sender, DockTabGroupEventArgs e)

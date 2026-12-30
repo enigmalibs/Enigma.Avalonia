@@ -62,6 +62,9 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<EditorsTestingPageViewModel>();
             services.AddSingleton<DialogsTestingPageViewModel>();
             services.AddSingleton<ServicesTestingPageViewModel>();
+            services.AddSingleton<DialogDemoViewModel>();
+            services.AddSingleton<OverlayDemoViewModel>();
+            services.AddSingleton<InfoBarDemoViewModel>();
             services.AddSingleton<RibbonTestingPageViewModel>();
             services.AddSingleton<DockingTestingPageViewModel>();
             services.AddSingleton<NavigationDemoPageViewModel>();
