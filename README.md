@@ -1,7 +1,7 @@
 # Enigma.Avalonia.Desktop
 
 [![NuGet](https://img.shields.io/nuget/v/Enigma.Avalonia.Desktop.svg)](https://www.nuget.org/packages/Enigma.Avalonia.Desktop)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://licenses.nuget.org/MIT)
 
 Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications: a navigation
 shell, a ribbon, a docking host, typed editors, dialogs, settings cards and a sortable, filterable
@@ -14,8 +14,8 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
 `Window`.
 
 > **What's new in 1.3** — built on Avalonia 12.1.4, and a companion package,
-> `Enigma.Avalonia.Mobile`, that brings this palette to Avalonia mobile apps. See
-> [RELEASENOTES.md](RELEASENOTES.md).
+> `Enigma.Avalonia.Mobile`, that brings this palette to Avalonia mobile apps. See RELEASENOTES.md in
+> the repository.
 
 ## Features
 
@@ -28,10 +28,10 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
   `RibbonDropDownButton` and `RibbonMenuItem`.
 - **Docking** — `DockingHost` and the layout tree it builds from `DockSplitContainer`,
   `DockTabGroup` and `DockPane`, plus `DockLayoutNode` model types for describing a layout in code.
-- **Editors** — `BaseEditor<T>` and fourteen typed editors covering text, multi-line text, every
-  built-in numeric type, and byte arrays as raw, Base64 or hexadecimal text; each with a title,
-  watermark and unit label, leading and action content slots, and a validation state surfaced as the
-  `:error` pseudo-class.
+- **Editors** — `BaseEditor<T>` and thirteen typed editors covering text, multi-line text, nine
+  numeric types, and byte arrays as Base64 or hexadecimal text; each with a title, watermark and unit
+  label, leading and action content slots, and a validation state surfaced as the `:error`
+  pseudo-class.
 - **Dialogs, overlay and info bar** — `ContentDialog` (three configurable buttons, an icon, six size
   properties, a `secondary` background style and a `DialogResult`), `Overlay` for hosting arbitrary
   blocking content, and `InfoBar` with four severities and an optional auto-close `DisplayDuration`
@@ -191,4 +191,4 @@ is merged, so every other guide assumes you have done that and does not repeat i
 
 ## License
 
-Enigma.Avalonia.Desktop is released under the [MIT License](LICENSE.md).
+Enigma.Avalonia.Desktop is released under the [MIT License](https://licenses.nuget.org/MIT).

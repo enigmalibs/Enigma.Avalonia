@@ -1,7 +1,7 @@
 # Enigma.Avalonia.Mobile
 
 [![NuGet](https://img.shields.io/nuget/v/Enigma.Avalonia.Mobile.svg)](https://www.nuget.org/packages/Enigma.Avalonia.Mobile)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://licenses.nuget.org/MIT)
 
 Enigma.Avalonia.Mobile gives an Avalonia 12 mobile application — Android first, iOS alike — the look
 of the applications built on **Enigma.Avalonia.Desktop**. It is one resource dictionary you merge once
@@ -93,4 +93,4 @@ and values are identical in both packages.
 
 ## License
 
-Enigma.Avalonia.Mobile is released under the [MIT License](LICENSE.md).
+Enigma.Avalonia.Mobile is released under the [MIT License](https://licenses.nuget.org/MIT).

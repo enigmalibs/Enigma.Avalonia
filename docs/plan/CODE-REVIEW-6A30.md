@@ -1,6 +1,6 @@
 # CODE-REVIEW-6A30 — [Medium] The packed READMEs have dead links and a wrong count
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-6a30-readme-links`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -28,9 +28,9 @@ Both files are the packages' nuget.org pages, and nuget.org resolves no relative
 
 ## 3. Acceptance criteria
 
-- [ ] No relative link in either packed README.
-- [ ] Every count matches the code.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] No relative link in either packed README.
+- [x] Every count matches the code.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

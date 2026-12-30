@@ -40,7 +40,7 @@ guide is under [Mobile](#mobile) below.
 
 ## Input and content
 
-- [Editors](editors.md) — `BaseEditor<T>` and the fourteen typed editors, leading and action
+- [Editors](editors.md) — `BaseEditor<T>` and the thirteen typed editors, leading and action
   content, validation states and the `:error` pseudo-class, and the Base64/hexadecimal byte-array
   editors.
 - [Settings cards](settings-cards.md) — `SettingsCard` and `SettingsCardExpander` for building a
