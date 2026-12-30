@@ -65,10 +65,17 @@ public class RibbonDropDownButton : TemplatedControl
     }
 
     /// <summary>Applies the <c>:pressed</c> pseudo-class and toggles the drop-down on pointer press.</summary>
+    /// <remarks>
+    /// Only the left button acts (a touch or a pen counts as one). Any other press is left unhandled.
+    /// </remarks>
     /// <param name="e">The pointer pressed event data.</param>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
         PseudoClasses.Add(":pressed");
         IsDropDownOpen = !IsDropDownOpen;
         e.Handled = true;

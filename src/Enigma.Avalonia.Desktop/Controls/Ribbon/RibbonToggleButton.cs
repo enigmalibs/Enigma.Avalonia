@@ -86,10 +86,17 @@ public class RibbonToggleButton : TemplatedControl
     }
 
     /// <summary>Applies the <c>:pressed</c> pseudo-class, toggles <see cref="IsChecked"/>, and executes <see cref="Command"/> on pointer press.</summary>
+    /// <remarks>
+    /// Only the left button acts (a touch or a pen counts as one). Any other press is left unhandled.
+    /// </remarks>
     /// <param name="e">The pointer pressed event data.</param>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
         PseudoClasses.Add(":pressed");
 
         IsChecked = !IsChecked;

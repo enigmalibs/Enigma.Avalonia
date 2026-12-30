@@ -1,6 +1,6 @@
 # BUG-2F62 — Buttons react to the right mouse button
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** BUG
 **Branches:** `bugfix/bug-2f62-phase01-settings-cards`, `bugfix/bug-2f62-phase02-ribbon-buttons`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -31,13 +31,13 @@ the command, expands the card or toggles the button, and marks the event handled
 
 ## 4. PHASE02 — Ribbon buttons
 
-**Status:** TODO
+**Status:** DONE
 
 1. The same rule in `RibbonButton`, `RibbonToggleButton` and `RibbonDropDownButton`, with tests.
 2. `docs/guides/ribbon.md` where it describes the press.
 
 **Acceptance**
-- [ ] Right and middle clicks do nothing on the three ribbon buttons; left behaves as before.
+- [x] Right and middle clicks do nothing on the three ribbon buttons; left behaves as before.
 
 ## 5. Out of scope
 

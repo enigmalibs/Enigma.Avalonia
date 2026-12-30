@@ -310,6 +310,8 @@ template. Put this in a `Styles` file merged into `Application.Styles`, or inlin
 - `RibbonButton` and `RibbonToggleButton` execute on pointer press, not release. `RibbonButton` marks
   the press handled only when the command actually ran, so a press blocked by `CanExecute` keeps
   bubbling; `RibbonToggleButton` and `RibbonDropDownButton` always handle it.
+- Only the left button acts; a touch or a pen press counts as one. Right and middle presses are left
+  unhandled, so a `ContextFlyout` set on a ribbon button opens on right click.
 - `RibbonToggleButton` writes `IsChecked` before invoking `Command`, and the property binds two-way by
   default. Read the bound state in the handler rather than flipping it — flipping there fights the
   binding.

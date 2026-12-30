@@ -56,10 +56,17 @@ public class RibbonButton : TemplatedControl
     }
 
     /// <summary>Applies the <c>:pressed</c> pseudo-class and executes <see cref="Command"/> on pointer press.</summary>
+    /// <remarks>
+    /// Only the left button acts (a touch or a pen counts as one). Any other press is left unhandled.
+    /// </remarks>
     /// <param name="e">The pointer pressed event data.</param>
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
+
+        if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+            return;
+
         PseudoClasses.Add(":pressed");
 
         if (Command is { } command && command.CanExecute(CommandParameter))
