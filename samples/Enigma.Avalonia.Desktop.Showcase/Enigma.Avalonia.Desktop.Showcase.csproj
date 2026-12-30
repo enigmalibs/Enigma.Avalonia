@@ -6,13 +6,13 @@
   <PropertyGroup>
     <!-- WinExe suppresses the console window on Windows; inert on Linux. -->
     <OutputType>WinExe</OutputType>
-    <!-- Plan §2.2: an app ships a single runtime. -->
+    <!-- An app ships a single runtime. -->
     <TargetFramework>net10.0</TargetFramework>
 
     <!-- The showcase is the visual verification, never a shipped artifact. -->
     <IsPackable>false</IsPackable>
 
-    <!-- Plan §2.4.12 — see the same property on the library for why it is not optional. -->
+    <!-- See the same property on the library for why it is not optional. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
     <!-- Deliberately NOT set: GenerateDocumentationFile. CS1591 exists to cover packed API surface
@@ -35,7 +35,7 @@
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
-  <!-- No Version= — Central Package Management (plan §2.3, §2.4.8). -->
+  <!-- No Version= — Central Package Management. -->
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />

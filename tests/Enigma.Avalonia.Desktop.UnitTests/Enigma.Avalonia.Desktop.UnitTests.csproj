@@ -17,7 +17,7 @@
   <!-- No Microsoft.NET.Test.Sdk and no xunit.runner.visualstudio: that VSTest-era pair breaks the
        Microsoft Testing Platform, whose runner comes from global.json. Avalonia.Headless.XUnit is
        xUnit v3-native, so there is no v2/v3 conflict with xunit.v3.
-       No Version= — Central Package Management (plan §2.3, §2.4.8). -->
+       No Version= — Central Package Management. -->
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
     <PackageReference Include="Avalonia.Headless.XUnit" />

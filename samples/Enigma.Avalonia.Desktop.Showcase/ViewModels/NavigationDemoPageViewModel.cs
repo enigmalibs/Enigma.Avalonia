@@ -131,8 +131,8 @@ public class NavigationDemoPageViewModel : ObservableObject, INavigationViewMode
             dialog.PrimaryButtonText = "Discard changes";
             dialog.SecondaryButtonText = "Keep editing";
 
-            // Secondary is the safe answer, so it takes the accent and the initial focus: Enter keeps
-            // the work rather than throwing it away.
+            // Secondary is the safe answer, so it takes the initial focus: Enter keeps the work rather than
+            // throwing it away. The accent stays on the primary button.
             dialog.DefaultButton = DefaultButton.Secondary;
         });
 

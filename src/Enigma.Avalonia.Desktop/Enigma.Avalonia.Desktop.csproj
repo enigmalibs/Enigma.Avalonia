@@ -10,12 +10,12 @@
          netstandard2.0 target could not resolve the dependency. -->
     <TargetFramework>net10.0</TargetFramework>
 
-    <!-- Plan §2.4.12: Avalonia's build targets default this to false and pass it to the XAML compiler
+    <!-- Avalonia's build targets default this to false and pass it to the XAML compiler
          as DefaultCompileBindings. On, every {Binding} is verified against its x:DataType at build
          time; off, x:DataType is decorative and bindings silently fall back to reflection. -->
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
 
-    <!-- Plan §2.4.5: XML docs on every public member — with TreatWarningsAsErrors this makes CS1591
+    <!-- XML docs on every public member — with TreatWarningsAsErrors this makes CS1591
          a build error, which is the point. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
@@ -53,8 +53,8 @@
     <None Include="..\..\packaging\icon\enigma-avalonia-desktop-128.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
-  <!-- The theme dictionary, addressable as avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml
-       (plan §2.5). The Avalonia targets also route .axaml files under AvaloniaResource through the
+  <!-- The theme dictionary, addressable as avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml.
+       The Avalonia targets also route .axaml files under AvaloniaResource through the
        XAML compiler, so this dictionary is compiled, not just embedded. -->
   <ItemGroup>
     <AvaloniaResource Include="Themes\**" />
@@ -65,7 +65,7 @@
     <InternalsVisibleTo Include="Enigma.Avalonia.Desktop.UnitTests" />
   </ItemGroup>
 
-  <!-- No Version= — Central Package Management (plan §2.3, §2.4.8). -->
+  <!-- No Version= — Central Package Management. -->
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />

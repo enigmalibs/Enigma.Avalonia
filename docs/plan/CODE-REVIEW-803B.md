@@ -1,6 +1,6 @@
 # CODE-REVIEW-803B — [Low] Stale comments and unused leftovers
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-803b-leftovers`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -26,8 +26,8 @@ A popup field nothing reads, a style class nothing defines, comments that name p
 
 ## 3. Acceptance criteria
 
-- [ ] None of the six is left.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] None of the six is left.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

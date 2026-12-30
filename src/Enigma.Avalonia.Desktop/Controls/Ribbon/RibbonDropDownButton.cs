@@ -17,9 +17,6 @@ namespace Enigma.Avalonia.Desktop.Controls.Ribbon;
 /// </summary>
 public class RibbonDropDownButton : TemplatedControl
 {
-    /// <summary>The <c>PART_Popup</c> template part used to show the drop-down menu.</summary>
-    private Popup? _popup;
-
     /// <summary>Defines the <see cref="Header"/> property.</summary>
     public static readonly StyledProperty<string?> HeaderProperty =
         AvaloniaProperty.Register<RibbonDropDownButton, string?>(nameof(Header));
@@ -60,14 +57,6 @@ public class RibbonDropDownButton : TemplatedControl
     {
         get => GetValue(IsDropDownOpenProperty);
         set => SetValue(IsDropDownOpenProperty, value);
-    }
-
-    /// <summary>Finds the <c>PART_Popup</c> template part.</summary>
-    /// <param name="e">The template applied event data.</param>
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        base.OnApplyTemplate(e);
-        _popup = e.NameScope.Find<Popup>("PART_Popup");
     }
 
     /// <summary>Closes the drop-down when one of its items is clicked. The click bubbles up from the popup.</summary>
