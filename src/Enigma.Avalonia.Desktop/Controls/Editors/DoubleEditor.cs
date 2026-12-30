@@ -17,7 +17,7 @@ public class DoubleEditor : BaseEditor<double>
     /// <returns><see langword="true"/> if parsing succeeded; otherwise <see langword="false"/>.</returns>
     protected override bool TryParse(string? text, out double result)
     {
-        return double.TryParse(text, NumberStyles.Float | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out result);
+        return InvariantNumber.TryParse(text, NumberStyles.Float | NumberStyles.AllowLeadingSign, FormatString, SeparatorsAreRendered, out result);
     }
 
     /// <summary>

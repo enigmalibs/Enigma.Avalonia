@@ -16,7 +16,7 @@ public class UIntEditor : BaseEditor<uint>
     /// <returns><see langword="true"/> if parsing succeeded; otherwise <see langword="false"/>.</returns>
     protected override bool TryParse(string? text, out uint result)
     {
-        return uint.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out result);
+        return InvariantNumber.TryParse(text, NumberStyles.Integer, FormatString, SeparatorsAreRendered, out result);
     }
 
     /// <summary>

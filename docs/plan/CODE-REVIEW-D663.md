@@ -1,6 +1,6 @@
 # CODE-REVIEW-D663 — [High] Numeric editors refuse the text their own `FormatString` produced
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-d663-own-format`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -28,10 +28,10 @@ With `FormatString="N2"` a `DoubleEditor` shows `1,234.50`; adding one digit mak
 
 ## 3. Acceptance criteria
 
-- [ ] An editor formatted with `N0`/`N2`/`#,##0` parses its own text after an edit.
-- [ ] Without such a format a comma is still refused.
-- [ ] Malformed grouping is always refused.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] An editor formatted with `N0`/`N2`/`#,##0` parses its own text after an edit.
+- [x] Without such a format a comma is still refused.
+- [x] Malformed grouping is always refused.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

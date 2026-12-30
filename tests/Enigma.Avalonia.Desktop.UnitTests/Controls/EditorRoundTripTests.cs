@@ -163,6 +163,87 @@ public sealed class EditorRoundTripTests
         Assert.Equal(1m, editor.Value);
     }
 
+    /// <summary>Asserts that an editor reads its own formatted text, and that text after a digit was added.</summary>
+    /// <typeparam name="TEditor">The editor under test.</typeparam>
+    /// <typeparam name="T">The value type it edits.</typeparam>
+    /// <param name="format">The format string.</param>
+    /// <param name="value">The value to render.</param>
+    /// <param name="text">The text it renders as.</param>
+    /// <param name="edited">The same text after one more digit.</param>
+    /// <param name="editedValue">The value of the edited text.</param>
+    private static void AssertReadsItsOwnFormat<TEditor, T>(string format, T value, string text, string edited, T editedValue)
+        where TEditor : BaseEditor<T>, new()
+        where T : struct
+    {
+        TEditor editing = new() { FormatString = format, Value = value };
+        Assert.Equal(text, editing.Text);
+        editing.Text = edited;
+        Assert.False(editing.HasValidationError);
+        Assert.Equal(editedValue, editing.Value);
+
+        // Pasted, the separators are not the editor's own, but they are where the format puts them.
+        TEditor pasting = new() { FormatString = format };
+        pasting.Text = text;
+        Assert.False(pasting.HasValidationError);
+        Assert.Equal(value, pasting.Value);
+    }
+
+    /// <summary>Every numeric editor reads the text its own format string wrote.</summary>
+    [AvaloniaFact]
+    public void EveryNumericEditor_ReadsItsOwnFormat()
+    {
+        AssertReadsItsOwnFormat<DoubleEditor, double>("N2", 1234.5, "1,234.50", "1,2345.50", 12345.5);
+        AssertReadsItsOwnFormat<SingleEditor, float>("N1", -1234.5f, "-1,234.5", "-1,2349.5", -12349.5f);
+        AssertReadsItsOwnFormat<DecimalEditor, decimal>("#,##0.00", 1234.5m, "1,234.50", "1,2345.50", 12345.5m);
+        AssertReadsItsOwnFormat<IntEditor, int>("N0", -12_345, "-12,345", "-12,3456", -123_456);
+        AssertReadsItsOwnFormat<IntEditor, int>("N", 1234, "1,234.00", "1,2345.00", 12_345);
+        AssertReadsItsOwnFormat<LongEditor, long>("#,##0", 9_876_543_210, "9,876,543,210", "9,876,543,2101", 98_765_432_101);
+        AssertReadsItsOwnFormat<ShortEditor, short>("N0", 1234, "1,234", "1,2345", 12_345);
+        AssertReadsItsOwnFormat<UIntEditor, uint>("N0", 1234, "1,234", "1,2345", 12_345);
+        AssertReadsItsOwnFormat<ULongEditor, ulong>("N0", 1234, "1,234", "1,2345", 12_345);
+        AssertReadsItsOwnFormat<UShortEditor, ushort>("N0", 1234, "1,234", "1,2345", 12_345);
+    }
+
+    /// <summary>
+    /// Group separators are accepted only where the format writes them, and only where they group three
+    /// digits: anywhere else a comma may be a decimal one.
+    /// </summary>
+    /// <param name="format">The format string.</param>
+    /// <param name="text">The typed text.</param>
+    [AvaloniaTheory]
+    [InlineData(null, "1,234")]
+    [InlineData("F2", "1,234")]
+    [InlineData("N2", "1,5")]
+    [InlineData("N2", "0,500")]
+    public void ACommaTheFormatDoesNotWrite_IsRefused(string? format, string text)
+    {
+        DoubleEditor editor = new() { FormatString = format };
+
+        editor.Text = text;
+
+        Assert.True(editor.HasValidationError);
+        Assert.Null(editor.Value);
+    }
+
+    /// <summary>An integer editor reads back the zeros its format appends, but still refuses a fraction.</summary>
+    /// <param name="format">The format string.</param>
+    /// <param name="text">The typed text.</param>
+    /// <param name="isValid">Whether the editor accepts it.</param>
+    [AvaloniaTheory]
+    [InlineData("F2", "12.00", true)]
+    [InlineData("F2", "12.50", false)]
+    [InlineData(null, "12.00", false)]
+    [InlineData("N0", "1.000", false)]
+    public void AnIntegerEditor_ReadsBackOnlyTheDecimalsItsFormatWrites(string? format, string text, bool isValid)
+    {
+        IntEditor editor = new() { FormatString = format };
+
+        editor.Text = text;
+
+        Assert.Equal(!isValid, editor.HasValidationError);
+        Assert.Equal(isValid ? 12 : null, editor.Value);
+    }
+
     /// <summary>A format that pads with zeros writes a leading zero group, which has to parse back.</summary>
     [AvaloniaFact]
     public void AZeroPaddedFormat_ParsesBack()

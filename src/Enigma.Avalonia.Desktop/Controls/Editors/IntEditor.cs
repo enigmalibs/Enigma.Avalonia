@@ -16,7 +16,7 @@ public class IntEditor : BaseEditor<int>
     /// <returns><see langword="true"/> if parsing succeeded; otherwise <see langword="false"/>.</returns>
     protected override bool TryParse(string? text, out int result)
     {
-        return int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out result);
+        return InvariantNumber.TryParse(text, NumberStyles.Integer, FormatString, SeparatorsAreRendered, out result);
     }
 
     /// <summary>

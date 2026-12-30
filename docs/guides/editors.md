@@ -44,13 +44,16 @@ concern — it belongs to the bound property, and the editor renders whatever `I
 reports (see [Validation from the ViewModel](#validation-from-the-viewmodel)). Input length is
 capped with the inherited `TextBox.MaxLength`.
 
-`DecimalEditor` is the one editor whose parse rule is looser than its siblings: it accepts invariant
-group separators, so `1,999.99` is valid input. The separator has to group three digits, which is what
-keeps a decimal comma from changing the magnitude of a value: `1,5`, `3,14` and `0,500` are errors, not
-15, 314 and 500. Every other numeric editor rejects a comma outright.
+A comma is never taken for a decimal separator, and never dropped where it could be one:
 
-The separators the editor wrote itself are never in the way. With `FormatString="N2"`, a digit added to
-`1,234.50` gives `1,2345.50`: the editor reads 12345.50 and writes `12,345.50` when the focus leaves.
+- **`DecimalEditor` accepts invariant group separators**, so `1,999.99` is valid input. The other numeric
+  editors accept them only when their own `FormatString` writes them (`N2`, `#,##0`), and refuse every
+  comma otherwise.
+- **A separator has to group three digits.** `1,5`, `3,14` and `0,500` are errors in every editor, not 15,
+  314 and 500, so a value never changes magnitude because of the reader's locale.
+- **The separators the editor wrote itself are ignored while the text is edited.** With
+  `FormatString="N2"`, a digit added to `1,234.50` gives `1,2345.50`: the editor reads 12345.50 and writes
+  `12,345.50` when the focus leaves.
 
 ## Key types
 

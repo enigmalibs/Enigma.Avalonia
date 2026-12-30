@@ -11,7 +11,11 @@ namespace Enigma.Avalonia.Desktop.Controls.Editors;
 /// </remarks>
 internal static class InvariantNumber
 {
-    /// <summary>Parses <paramref name="text"/>, refusing a group separator that groups anything but three digits.</summary>
+    /// <summary>
+    /// Parses <paramref name="text"/>, refusing a group separator that groups anything but three digits.
+    /// Group separators and a decimal point are accepted beyond <paramref name="styles"/> when
+    /// <paramref name="format"/> writes them, so that an editor can read its own text.
+    /// </summary>
     /// <typeparam name="T">The number type.</typeparam>
     /// <param name="text">The text to parse.</param>
     /// <param name="styles">The notations to accept.</param>
@@ -34,7 +38,13 @@ internal static class InvariantNumber
                 result = default;
                 return false;
             }
+            else if (Writes(',', T.CreateSaturating(1000), format))
+                styles |= NumberStyles.AllowThousands;
         }
+
+        // An integer type accepts the point only when nothing but zeros follows it.
+        if (Writes('.', T.Zero, format))
+            styles |= NumberStyles.AllowDecimalPoint;
 
         return T.TryParse(text, styles, CultureInfo.InvariantCulture, out result);
     }

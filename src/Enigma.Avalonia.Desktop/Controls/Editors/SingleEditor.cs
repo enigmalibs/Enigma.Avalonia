@@ -17,7 +17,7 @@ public class SingleEditor : BaseEditor<float>
     /// <returns><see langword="true"/> if parsing succeeded; otherwise <see langword="false"/>.</returns>
     protected override bool TryParse(string? text, out float result)
     {
-        return float.TryParse(text, NumberStyles.Float | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out result);
+        return InvariantNumber.TryParse(text, NumberStyles.Float | NumberStyles.AllowLeadingSign, FormatString, SeparatorsAreRendered, out result);
     }
 
     /// <summary>

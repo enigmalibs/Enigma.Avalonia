@@ -64,7 +64,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02        | Pack scripts & runbook                                                    | DONE   | (in FEATURE-2C88.md)          |
 | FEATURE-DA79     | Full solution review                                                      | DONE   | docs/plan/FEATURE-DA79.md     |
 | CODE-REVIEW-6EB3 | [High] DecimalEditor reads 1,5 as 15                                      | DONE   | docs/plan/CODE-REVIEW-6EB3.md |
-| CODE-REVIEW-D663 | [High] Editors reject their own format                                    | TODO   | docs/plan/CODE-REVIEW-D663.md |
+| CODE-REVIEW-D663 | [High] Editors reject their own format                                    | DONE   | docs/plan/CODE-REVIEW-D663.md |
 | CODE-REVIEW-DFB5 | [High] Dock drag outlives its capture                                     | TODO   | docs/plan/CODE-REVIEW-DFB5.md |
 | CODE-REVIEW-EF9F | [High] Closing by IsOpen hangs ShowAsync                                  | TODO   | docs/plan/CODE-REVIEW-EF9F.md |
 | CODE-REVIEW-B625 | [High] Overlapping dialogs share answers                                  | TODO   | docs/plan/CODE-REVIEW-B625.md |
