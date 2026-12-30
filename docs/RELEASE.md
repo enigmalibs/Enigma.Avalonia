@@ -30,9 +30,9 @@ Run from the repository root, on the branch that will be merged:
 - [ ] The packed READMEs reflect `X.Y.Z` — the root `README.md` (Desktop's: badges and the "what's
       new" callout) and `src/Enigma.Avalonia.Mobile/README.md` (Mobile's: its Avalonia version line).
 - [ ] `SECURITY.md`'s supported-versions row still covers the version being released.
-- [ ] Desktop's `<TargetFrameworks>` reads `net8.0;net10.0`, Mobile's `<TargetFramework>` reads
-      `net10.0`. There is deliberately **no** `netstandard2.0`: Avalonia 12 ships `lib/net8.0` and
-      `lib/net10.0` assets only, so a `netstandard2.0` target could not resolve the dependency. Any
+- [ ] `<TargetFramework>` reads `net10.0` in both libraries. There is deliberately **no**
+      `netstandard2.0`: Avalonia 12 ships `lib/net8.0` and `lib/net10.0` assets only, so a
+      `netstandard2.0` target could not resolve the dependency. Any
       change here is a compatibility decision — propose it, confirm it, and log it in
       `RELEASENOTES.md` *Compatibility*.
 - [ ] Clean, warning-free build across all TFMs:
@@ -107,14 +107,14 @@ Confirm the version in both filenames matches the tag, then inspect each package
 - [ ] `LICENSE.md` is present.
 - [ ] In the nuspec: `<version>` is `X.Y.Z`, `<title>`, `<license type="file">LICENSE.md</license>`,
       `<readme>README.md</readme>` and `<releaseNotes>` are all correct.
-- [ ] Desktop's dependency groups are exactly `net8.0` and `net10.0`, each listing `Avalonia`,
+- [ ] Desktop's dependency group is exactly `net10.0`, listing `Avalonia`,
       `Avalonia.Themes.Fluent`, `CommunityToolkit.Mvvm` and `Enigma.Core` at the versions pinned in
       `Directory.Packages.props`. Mobile's is exactly one group, `net10.0`, listing `Avalonia` and
       `Avalonia.Themes.Fluent` only. Neither lists a showcase-only package (`Enigma.Icons.Avalonia`,
       `LiveChartsCore.*`, `Avalonia.Desktop`, `Avalonia.Fonts.Inter`,
       `AvaloniaUI.DiagnosticsSupport`, `Microsoft.Extensions.Hosting`) or a test package, and Mobile
       does not depend on Desktop.
-- [ ] Desktop's `lib/net8.0/` and `lib/net10.0/` each carry both `Enigma.Avalonia.Desktop.dll` and
+- [ ] Desktop's `lib/net10.0/` carries both `Enigma.Avalonia.Desktop.dll` and
       `Enigma.Avalonia.Desktop.xml` — the XML documentation file is part of the public surface.
       Mobile's `lib/net10.0/` carries `Enigma.Avalonia.Mobile.dll` and `Enigma.Avalonia.Mobile.xml`.
 

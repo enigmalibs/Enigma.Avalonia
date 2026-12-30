@@ -1,6 +1,6 @@
 # FEATURE-782D — .NET 10 only, fewer dependencies
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branches:** `feature/feature-782d-phase01-drop-net8`, `feature/feature-782d-phase02-drop-enigma-core`, `feature/feature-782d-phase03-nuget-refresh`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -24,15 +24,15 @@ refreshing.
 
 ## 3. PHASE01 — Drop the net8.0 target
 
-**Status:** TODO
+**Status:** DONE
 
 1. Desktop: `<TargetFrameworks>net8.0;net10.0</TargetFrameworks>` → `<TargetFramework>net10.0</TargetFramework>`, comment updated.
 2. Comments and documents that state the old pair: test csproj, `CLAUDE.md`, root `README.md`
    *Targets* line, `docs/RELEASE.md`.
 
 **Acceptance**
-- [ ] No `net8.0` target left in any csproj; the build output holds `net10.0` only.
-- [ ] Documents that describe the present state name .NET 10 alone (history is left as written).
+- [x] No `net8.0` target left in any csproj; the build output holds `net10.0` only.
+- [x] Documents that describe the present state name .NET 10 alone (history is left as written).
 
 ## 4. PHASE02 — Replace Enigma.Core in the editors
 

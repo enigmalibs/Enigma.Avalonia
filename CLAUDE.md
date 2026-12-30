@@ -6,8 +6,7 @@ the NuGet package.
 ## Commands
 
 ```bash
-# Build the whole solution (Desktop library for net8.0 + net10.0, Mobile library for net10.0,
-# showcase, tests)
+# Build the whole solution (Desktop and Mobile libraries, showcase, tests — all net10.0)
 dotnet build Enigma.Avalonia.slnx
 
 # Run the whole test suite (xUnit v3 under Microsoft.Testing.Platform)
@@ -30,7 +29,7 @@ Microsoft.Testing.Platform as the test runner — hence `dotnet test --solution`
 Five projects, one direction of dependency:
 
 ```
-src/Enigma.Avalonia.Desktop/            packable control library   (net8.0;net10.0)
+src/Enigma.Avalonia.Desktop/            packable control library   (net10.0)
   Controls/    ContentDialog · Docking · Editors · InfoBar · Navigation · Ribbon
                + Overlay, SettingsCard, SettingsCardExpander
   Services/    the six interfaces + implementations, and their extension methods
