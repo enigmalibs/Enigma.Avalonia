@@ -1,6 +1,6 @@
 # CODE-REVIEW-250B — [Low] The library's async policy differs from the house rules and is not written down
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-250b-async-policy`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -27,8 +27,8 @@ No service takes a `CancellationToken` and nothing uses `ConfigureAwait(false)`.
 
 ## 3. Acceptance criteria
 
-- [ ] CLAUDE.md states both choices and why.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] CLAUDE.md states both choices and why.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

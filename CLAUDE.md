@@ -81,6 +81,11 @@ startup, before the window is shown — `samples/…/App.axaml.cs` is the refere
   `GeneratePackageOnBuild`, `IncludeSymbols`, `SymbolPackageFormat`, `PublishRepositoryUrl` or
   `EmbedUntrackedSources`, and never pass `--include-symbols` to `dotnet pack`. Packing is an
   explicit release step, not something a local build does.
+- **No `CancellationToken` and no `ConfigureAwait(false)` in the library's async API.** Both are
+  deliberate; do not "fix" them. A dialog, an overlay or an info bar is cancelled by hiding it
+  (`HideAsync`), Avalonia's pickers take no token, and adding a parameter to a public interface breaks
+  everyone who implements or mocks it. The continuations of the services touch controls, so they have
+  to come back to the UI thread, which `ConfigureAwait(false)` would prevent.
 - **`LangVersion` 14**, set once in `Directory.Build.props` — never repeated in a csproj. The same
   goes for `Nullable`, `ImplicitUsings` and `TreatWarningsAsErrors`.
 - **`.slnx`, never `.sln`.** Solution folders `/src/`, `/samples/`, `/tests/`.
