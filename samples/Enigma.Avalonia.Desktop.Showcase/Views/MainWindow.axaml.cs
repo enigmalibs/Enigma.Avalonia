@@ -11,6 +11,9 @@ public partial class MainWindow : Window
     /// <summary>Set once the user has confirmed the close, so the second Close() goes through.</summary>
     private bool _forceClose;
 
+    /// <summary>Set while the question is asked, so that closing again does not ask it twice.</summary>
+    private bool _isAsking;
+
     /// <summary>Initializes a new instance of the <see cref="MainWindow"/> class.</summary>
     public MainWindow()
     {
@@ -33,19 +36,27 @@ public partial class MainWindow : Window
 
         e.Cancel = true;
 
-        if (DataContext is not MainWindowViewModel vm)
+        if (_isAsking || DataContext is not MainWindowViewModel vm)
             return;
 
-        var result = await vm.DialogService.ShowAsync(dialog =>
+        _isAsking = true;
+        try
         {
-            dialog.Title = "Quit the showcase";
-            dialog.Content = "Are you sure you want to leave?";
-            dialog.PrimaryButtonText = "Leave";
-            dialog.CloseButtonText = "Cancel";
-        });
+            var result = await vm.DialogService.ShowAsync(dialog =>
+            {
+                dialog.Title = "Quit the showcase";
+                dialog.Content = "Are you sure you want to leave?";
+                dialog.PrimaryButtonText = "Leave";
+                dialog.CloseButtonText = "Cancel";
+            });
 
-        if (result != DialogResult.Primary)
-            return;
+            if (result != DialogResult.Primary)
+                return;
+        }
+        finally
+        {
+            _isAsking = false;
+        }
 
         _forceClose = true;
         Close();

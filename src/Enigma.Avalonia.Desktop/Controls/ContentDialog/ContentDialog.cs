@@ -555,11 +555,16 @@ public class ContentDialog : ContentControl
     /// whatever closes it.
     /// </summary>
     /// <returns>A task that completes with the <see cref="DialogResult"/> when the dialog is dismissed.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Thrown if the dialog is open already: one answer cannot be given to two questions.
+    /// </exception>
     public Task<DialogResult> ShowAsync()
     {
-        _answer ??= new TaskCompletionSource<DialogResult>();
-        var answer = _answer.Task;
+        if (IsOpen)
+            throw new InvalidOperationException("The dialog is already open. Wait until it has closed before showing it again.");
+
+        var answer = _answer = new TaskCompletionSource<DialogResult>();
         IsOpen = true;
-        return answer;
+        return answer.Task;
     }
 }

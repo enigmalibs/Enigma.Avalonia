@@ -1,6 +1,6 @@
 # CODE-REVIEW-B625 — [High] Two overlapping dialogs receive the same answer
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-b625-dialog-overlap`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,11 +23,11 @@ A second `ShowAsync` rewrites the open dialog in place, and one click then answe
 
 ## 3. Acceptance criteria
 
-- [ ] Overlapping service calls show one after the other, each with its own answer.
-- [ ] `configure` runs when its dialog's turn comes.
-- [ ] An exception in `configure` does not block the queue.
-- [ ] The guide documents the queue.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Overlapping service calls show one after the other, each with its own answer.
+- [x] `configure` runs when its dialog's turn comes.
+- [x] An exception in `configure` does not block the queue.
+- [x] The guide documents the queue.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

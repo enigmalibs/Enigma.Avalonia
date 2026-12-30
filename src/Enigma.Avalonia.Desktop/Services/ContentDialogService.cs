@@ -23,6 +23,9 @@ public class ContentDialogService : IContentDialogService
     /// </summary>
     private bool _focusMainButton = true;
 
+    /// <summary>Completes when the last dialog asked for so far has closed.</summary>
+    private Task _lastDialog = Task.CompletedTask;
+
     /// <summary>
     /// Registers the host ContentDialog control that will be used to display all dialogs.
     /// This must be called once during application initialization before showing any dialogs.
@@ -30,6 +33,10 @@ public class ContentDialogService : IContentDialogService
     /// <param name="dialog">The ContentDialog control to register as the host.</param>
     public void RegisterHost(ContentDialog dialog)
     {
+        // A dialog left open on the previous host may never close: it must not hold back the new one.
+        if (!ReferenceEquals(dialog, _host))
+            _lastDialog = Task.CompletedTask;
+
         _host = dialog;
         _focusMainButton = dialog.FocusMainButton;
     }
@@ -54,7 +61,8 @@ public class ContentDialogService : IContentDialogService
 
     /// <summary>
     /// Shows a fully customizable content dialog.
-    /// The dialog is reset to default state before the configuration action is applied.
+    /// The dialog is reset to default state before the configuration action is applied. One dialog shows at a
+    /// time: while another is open, this one waits for its turn.
     /// </summary>
     /// <param name="configure">An action that configures the ContentDialog properties before showing it.</param>
     /// <returns>A task that represents the asynchronous operation, containing the result of the dialog.</returns>
@@ -64,13 +72,28 @@ public class ContentDialogService : IContentDialogService
         if (_host is null)
             throw new InvalidOperationException("ContentDialog host has not been registered. Call RegisterHost first.");
 
-        ResetDialog(_host);
-        configure(_host);
-        return await _host.ShowAsync();
+        var host = _host;
+        var previousDialog = _lastDialog;
+
+        // The next dialog opens in its own dispatcher job, after the caller of this one has its answer.
+        var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _lastDialog = closed.Task;
+
+        try
+        {
+            await previousDialog;
+            ResetDialog(host);
+            configure(host);
+            return await host.ShowAsync();
+        }
+        finally
+        {
+            closed.SetResult();
+        }
     }
 
     /// <summary>
-    /// Hides the currently displayed content dialog, if any.
+    /// Hides the currently displayed content dialog, if any. A dialog waiting for its turn then opens.
     /// </summary>
     /// <returns>A task that represents the asynchronous hide operation.</returns>
     public async Task HideAsync()

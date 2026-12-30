@@ -99,7 +99,7 @@ page-local host that nothing registers:
 
 | Control | Member | Behaviour |
 |---------|--------|-----------|
-| `ContentDialog` | `Task<DialogResult> ShowAsync()` | Sets `IsOpen`; completes when the dialog closes. |
+| `ContentDialog` | `Task<DialogResult> ShowAsync()` | Sets `IsOpen`; completes when the dialog closes. Throws if it is open already. |
 | | `Task HideAsync()` | Closes with `DialogResult.None`; already completed if the dialog was not open. |
 | | `event EventHandler<DialogResult>? Closed` | Raised once per closing, after `DialogResult` and `IsOpen` are updated. |
 | `InfoBar` | `Task ShowAsync()` | Sets `IsOpen`; completes when the bar is dismissed or closes itself. On a bar that is already open it restarts the `DisplayDuration` countdown. |
@@ -407,6 +407,13 @@ public class ImportViewModel : ObservableObject
   arbitrary moment a page happens to raise a dialog.
 - Registering a host a second time replaces the first. Each service holds one host, not a stack, so a
   second window cannot share the same singleton service and expect both to work.
+- `ContentDialogService` shows one dialog at a time. A `ShowAsync` called while a dialog is open waits for
+  its turn, in the order of the calls, and its `configure` runs only then: each caller gets the answer to
+  its own question. A button inside an open dialog can therefore not ask a second question on top of it;
+  close the first dialog, or ask in its own content. `HideAsync` closes the open dialog, and the next one
+  opens.
+- `ContentDialog.ShowAsync`, called on the control itself, has no such queue: it throws an
+  `InvalidOperationException` when the dialog is already open.
 - `DefaultButton` chooses the button that gets the focus, not how it looks: the primary button carries
   the accent styling whatever the value.
 - `Enter` presses the focused button only. From a field in the content it does nothing, unless you handle
