@@ -1,6 +1,6 @@
 # FEATURE-31C3 — ContentDialog focuses its main button
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-31c3-dialog-focus`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -41,10 +41,10 @@ cancels without touching the mouse. A property turns it off.
 
 ## 5. Acceptance criteria
 
-- [ ] A dialog opened through the service or `ShowAsync` has its main button focused by default.
-- [ ] `FocusMainButton = false` leaves the focus where it was.
-- [ ] Focus returns to the previous control when the dialog closes.
-- [ ] `Escape` closes a dialog that was just opened.
+- [x] A dialog opened through the service or `ShowAsync` has its main button focused by default.
+- [x] `FocusMainButton = false` leaves the focus where it was.
+- [x] Focus returns to the previous control when the dialog closes.
+- [x] `Escape` closes a dialog that was just opened.
 
 ## 6. Out of scope
 

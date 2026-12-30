@@ -55,7 +55,7 @@ replaces the host rather than stacking one on another.
 | Type | Namespace | Role |
 |------|-----------|------|
 | `ContentDialog` | `Enigma.Avalonia.Desktop.Controls.ContentDialog` | Modal dialog host. A `ContentControl`. |
-| `DefaultButton` | `Enigma.Avalonia.Desktop.Controls.ContentDialog` | Enum: `None`, `Primary`, `Secondary`, `Close`. |
+| `DefaultButton` | `Enigma.Avalonia.Desktop.Controls.ContentDialog` | Enum: `None`, `Primary`, `Secondary`, `Close`. Names a dialog's main button. |
 | `DialogResult` | `Enigma.Avalonia.Desktop.Controls.ContentDialog` | Enum: `None`, `Primary`, `Secondary`, `Close`. |
 | `Overlay` | `Enigma.Avalonia.Desktop.Controls` | Full-window scrim hosting arbitrary content. A `ContentControl`. |
 | `InfoBar` | `Enigma.Avalonia.Desktop.Controls.InfoBar` | Inline notification host. A `ContentControl`. |
@@ -76,7 +76,8 @@ replaces the host rather than stacking one on another.
 | `PrimaryButtonText`, `SecondaryButtonText`, `CloseButtonText` | `null` | Each button is visible only while its text is non-empty. The primary button carries the `accent` class. |
 | `IsPrimaryButtonEnabled`, `IsSecondaryButtonEnabled`, `IsCloseButtonEnabled` | `true` | Per-button enablement. |
 | `PrimaryButtonCommand`, `SecondaryButtonCommand`, `CloseButtonCommand` | `null` | Executed with a `null` parameter on click, *before* the dialog closes. |
-| `DefaultButton` | `DefaultButton.None` | Declares intent only — see Notes. |
+| `DefaultButton` | `DefaultButton.None` | The main button, focused when the dialog opens. With `None`, or when that button is hidden or disabled: the first usable one of primary, secondary and close. |
+| `FocusMainButton` | `true` | Whether the main button gets the focus when the dialog opens. |
 | `DialogResult` | `DialogResult.None` | Set to the closing button just before `Closed` fires. |
 | `IsOpen` | `false` | Drives visibility; `ShowAsync` sets it. |
 | `OverlayBrush` | `#4D000000` | The scrim behind the card. Clicking it closes with `DialogResult.None`. |
@@ -283,6 +284,46 @@ public class ProjectViewModel : ObservableObject
 }
 ```
 
+### Choosing what has the focus
+
+When a dialog opens, its main button gets the keyboard focus: `Enter` presses it and `Escape` closes the
+dialog. `DefaultButton` says which button that is. The example above picks `Close`, because `Enter` must
+not delete anything by accident.
+
+In a dialog made to type in, focus the field instead, from its `Loaded` event:
+
+```csharp
+using System.Threading.Tasks;
+using Avalonia.Controls;
+using Enigma.Avalonia.Desktop.Controls.ContentDialog;
+using Enigma.Avalonia.Desktop.Services;
+
+namespace MyApp.Services;
+
+public sealed class RenamePrompt(IContentDialogService dialogService)
+{
+    public async Task<string?> AskAsync(string currentName)
+    {
+        var name = new TextBox { Text = currentName };
+        name.Loaded += (_, _) => name.Focus();
+
+        DialogResult result = await dialogService.ShowAsync(dialog =>
+        {
+            dialog.FocusMainButton = false;
+            dialog.Title = "Rename";
+            dialog.Content = name;
+            dialog.PrimaryButtonText = "Rename";
+            dialog.CloseButtonText = "Cancel";
+        });
+
+        return result == DialogResult.Primary ? name.Text : null;
+    }
+}
+```
+
+To turn it off for every dialog, set `FocusMainButton="False"` on the host in XAML: the service starts
+each dialog with the value the host had when it was registered.
+
 ### An overlay around a long operation, and an info bar for the outcome
 
 `IOverlayService.ShowAsync` takes any `Control` — a panel built in code, or your own templated
@@ -366,17 +407,20 @@ public class ImportViewModel : ObservableObject
   arbitrary moment a page happens to raise a dialog.
 - Registering a host a second time replaces the first. Each service holds one host, not a stack, so a
   second window cannot share the same singleton service and expect both to work.
-- `DefaultButton` currently records intent only: the bundled theme has no selector for it and the
-  control performs no focus assignment, so the primary button carries the accent styling regardless
-  and there is no Enter-to-commit. Set it to express intent, but do not rely on it for visuals.
-- `Escape` closes the dialog only while focus is inside it — the handler is on the control and
-  `KeyDown` bubbles, and neither the control nor the theme moves focus into the card when it opens.
-  Give a control in your `Content` initial focus if the shortcut has to work immediately.
+- `DefaultButton` chooses the button that gets the focus, not how it looks: the primary button carries
+  the accent styling whatever the value.
+- `Enter` presses the focused button only. From a field in the content it does nothing, unless you handle
+  it there.
+- `Escape` closes the dialog only while the focus is inside it. With `FocusMainButton` set to `false`,
+  focus something in your `Content` if the shortcut has to work immediately.
+- When the dialog closes with the focus inside it, the element that had the focus before gets it back,
+  unless your code has moved the focus in the meantime. A button still disabled at that moment, because
+  its command goes on after the dialog, cannot take it.
 - A click on the scrim closes with `DialogResult.None`. There is no must-choose mode; treat
   `DialogResult.None` as a cancel.
 - `ContentDialogService.ShowAsync` resets the title, content, all three button texts, all three
-  button commands, all three enabled flags, `DefaultButton` and `IconData`, and calls `ClearValue` on
-  `IconBrush`. It does **not** reset the six `Dialog*` size properties, `OverlayBrush`, `Background`,
+  button commands, all three enabled flags, `DefaultButton` and `IconData`, calls `ClearValue` on
+  `IconBrush`, and puts `FocusMainButton` back to the value the host was registered with. It does **not** reset the six `Dialog*` size properties, `OverlayBrush`, `Background`,
   the host's `Classes` or `DialogResult` — put those on the host once, in XAML. A host declared with
   `Classes="secondary"` therefore shows every dialog on the secondary background; to use both looks,
   give the secondary one a host of its own, or add the class in `configure` and remove it once the

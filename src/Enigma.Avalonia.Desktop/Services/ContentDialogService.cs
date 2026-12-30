@@ -18,6 +18,12 @@ public class ContentDialogService : IContentDialogService
     private ContentDialog? _host;
 
     /// <summary>
+    /// The host's <see cref="ContentDialog.FocusMainButton"/> when it was registered: the value every
+    /// dialog starts with.
+    /// </summary>
+    private bool _focusMainButton = true;
+
+    /// <summary>
     /// Registers the host ContentDialog control that will be used to display all dialogs.
     /// This must be called once during application initialization before showing any dialogs.
     /// </summary>
@@ -25,6 +31,7 @@ public class ContentDialogService : IContentDialogService
     public void RegisterHost(ContentDialog dialog)
     {
         _host = dialog;
+        _focusMainButton = dialog.FocusMainButton;
     }
 
     /// <summary>
@@ -73,11 +80,12 @@ public class ContentDialogService : IContentDialogService
     }
 
     /// <summary>
-    /// Resets all properties of the specified ContentDialog to their default values.
+    /// Resets all properties of the specified ContentDialog to their default values, and
+    /// <see cref="ContentDialog.FocusMainButton"/> to the value the host was registered with.
     /// This ensures each dialog starts with a clean state.
     /// </summary>
     /// <param name="dialog">The ContentDialog to reset.</param>
-    private static void ResetDialog(ContentDialog dialog)
+    private void ResetDialog(ContentDialog dialog)
     {
         dialog.Title = null;
         dialog.Content = null;
@@ -91,6 +99,7 @@ public class ContentDialogService : IContentDialogService
         dialog.IsSecondaryButtonEnabled = true;
         dialog.IsCloseButtonEnabled = true;
         dialog.DefaultButton = DefaultButton.None;
+        dialog.FocusMainButton = _focusMainButton;
         dialog.IconData = null;
         dialog.ClearValue(ContentDialog.IconBrushProperty); // Clear to restore theme default
     }

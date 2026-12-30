@@ -5,8 +5,15 @@ using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
 using Enigma.Avalonia.Desktop.UnitTests;
+using Xunit;
 
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
+
+// One test at a time. The headless session sets the application up again for every test, and a plain
+// [Fact] running beside it that creates an Avalonia object at that moment becomes the owner of the UI
+// thread: the run then ends with "The calling thread cannot access this object", now and then. The
+// headless tests share one thread anyway, so parallel collections gained almost nothing.
+[assembly: CollectionBehavior(DisableTestParallelization = true)]
 
 namespace Enigma.Avalonia.Desktop.UnitTests;
 

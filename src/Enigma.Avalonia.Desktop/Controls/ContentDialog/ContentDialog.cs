@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Avalonia;
@@ -7,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Threading;
 
 namespace Enigma.Avalonia.Desktop.Controls.ContentDialog;
 
@@ -18,6 +20,21 @@ public class ContentDialog : ContentControl
 {
     /// <summary>The <c>PART_Overlay</c> border used to detect clicks outside the dialog card, closing it with <see cref="DialogResult.None"/>.</summary>
     private Border? _overlayPart;
+
+    /// <summary>The <c>PART_PrimaryButton</c> template part.</summary>
+    private Button? _primaryButton;
+
+    /// <summary>The <c>PART_SecondaryButton</c> template part.</summary>
+    private Button? _secondaryButton;
+
+    /// <summary>The <c>PART_CloseButton</c> template part.</summary>
+    private Button? _closeButton;
+
+    /// <summary>The element that had the focus before the dialog opened, until it gets it back.</summary>
+    private IInputElement? _previousFocus;
+
+    /// <summary>How <see cref="_previousFocus"/> had been focused, so that a visible focus comes back visible.</summary>
+    private NavigationMethod _previousFocusMethod;
 
     /// <summary>Defines the <see cref="Title"/> property.</summary>
     public static readonly StyledProperty<string?> TitleProperty =
@@ -62,6 +79,10 @@ public class ContentDialog : ContentControl
     /// <summary>Defines the <see cref="DefaultButton"/> property.</summary>
     public static readonly StyledProperty<DefaultButton> DefaultButtonProperty =
         AvaloniaProperty.Register<ContentDialog, DefaultButton>(nameof(DefaultButton), DefaultButton.None);
+
+    /// <summary>Defines the <see cref="FocusMainButton"/> property.</summary>
+    public static readonly StyledProperty<bool> FocusMainButtonProperty =
+        AvaloniaProperty.Register<ContentDialog, bool>(nameof(FocusMainButton), true);
 
     /// <summary>Defines the <see cref="IsOpen"/> property.</summary>
     public static readonly StyledProperty<bool> IsOpenProperty =
@@ -179,11 +200,32 @@ public class ContentDialog : ContentControl
         set => SetValue(IsCloseButtonEnabledProperty, value);
     }
 
-    /// <summary>Gets or sets which button is styled as the default (keyboard-focused) action.</summary>
+    /// <summary>
+    /// Gets or sets which button is the dialog's main one: the one <see cref="FocusMainButton"/> focuses.
+    /// </summary>
+    /// <remarks>
+    /// With <c>None</c>, or when that button is hidden or disabled, the main button is the first usable one
+    /// of primary, secondary and close. It does not change how the buttons look.
+    /// </remarks>
     public DefaultButton DefaultButton
     {
         get => GetValue(DefaultButtonProperty);
         set => SetValue(DefaultButtonProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the main button (see <see cref="DefaultButton"/>) gets the
+    /// keyboard focus when the dialog opens, so that <c>Enter</c> presses it and <c>Escape</c> closes the
+    /// dialog. Defaults to <see langword="true"/>.
+    /// </summary>
+    /// <remarks>
+    /// Content that takes the focus itself keeps it. When the dialog closes with the focus inside it, the
+    /// element that had the focus before gets it back, whatever the value of this property.
+    /// </remarks>
+    public bool FocusMainButton
+    {
+        get => GetValue(FocusMainButtonProperty);
+        set => SetValue(FocusMainButtonProperty, value);
     }
 
     /// <summary>Gets or sets a value indicating whether the dialog is currently visible.</summary>
@@ -274,29 +316,123 @@ public class ContentDialog : ContentControl
     {
         base.OnApplyTemplate(e);
 
+        // The template can be applied more than once: drop the previous parts' handlers first.
+        if (_overlayPart is not null) _overlayPart.PointerPressed -= OnOverlayPointerPressed;
+        if (_primaryButton is not null) _primaryButton.Click -= OnPrimaryButtonClick;
+        if (_secondaryButton is not null) _secondaryButton.Click -= OnSecondaryButtonClick;
+        if (_closeButton is not null) _closeButton.Click -= OnCloseButtonClick;
+
         _overlayPart = e.NameScope.Find<Border>("PART_Overlay");
-        if (_overlayPart != null)
+        _primaryButton = e.NameScope.Find<Button>("PART_PrimaryButton");
+        _secondaryButton = e.NameScope.Find<Button>("PART_SecondaryButton");
+        _closeButton = e.NameScope.Find<Button>("PART_CloseButton");
+
+        if (_overlayPart is not null) _overlayPart.PointerPressed += OnOverlayPointerPressed;
+        if (_primaryButton is not null) _primaryButton.Click += OnPrimaryButtonClick;
+        if (_secondaryButton is not null) _secondaryButton.Click += OnSecondaryButtonClick;
+        if (_closeButton is not null) _closeButton.Click += OnCloseButtonClick;
+    }
+
+    /// <summary>Moves the focus into the dialog when it opens, and back when it closes.</summary>
+    /// <param name="change">Details about the property that changed.</param>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property != IsOpenProperty)
+            return;
+
+        if (change.GetNewValue<bool>())
+            OnOpened();
+        else
+            OnClosing();
+    }
+
+    /// <summary>Focuses the main button of a dialog that was already open when it was added to a window.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+
+        if (IsOpen)
+            OnOpened();
+    }
+
+    /// <summary>Forgets the element to give the focus back to: it belongs to the window the dialog leaves.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _previousFocus = null;
+    }
+
+    /// <summary>Remembers the focused element, then focuses the main button once the dialog is on screen.</summary>
+    private void OnOpened()
+    {
+        if (TopLevel.GetTopLevel(this) is not { } topLevel)
+            return;
+
+        // Nothing has the focus when this dialog opens right after the previous one on the same host: the
+        // element to go back to is then still the one remembered for the previous dialog.
+        if (!IsKeyboardFocusWithin && topLevel.FocusManager?.GetFocusedElement() is { } focused)
         {
-            _overlayPart.PointerPressed += OnOverlayPointerPressed;
+            _previousFocus = focused;
+            _previousFocusMethod = focused is StyledElement element && element.Classes.Contains(":focus-visible")
+                ? NavigationMethod.Tab
+                : NavigationMethod.Unspecified;
         }
 
-        var primaryButton = e.NameScope.Find<Button>("PART_PrimaryButton");
-        if (primaryButton != null)
+        Dispatcher.UIThread.Post(FocusTheMainButton, DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Focuses the main button, unless something in the dialog has the focus already.</summary>
+    private void FocusTheMainButton()
+    {
+        if (!IsOpen || !FocusMainButton || IsKeyboardFocusWithin)
+            return;
+
+        // The first time a dialog opens, its template is only applied by the layout pass.
+        UpdateLayout();
+
+        var named = DefaultButton switch
         {
-            primaryButton.Click += OnPrimaryButtonClick;
+            DefaultButton.Primary => _primaryButton,
+            DefaultButton.Secondary => _secondaryButton,
+            DefaultButton.Close => _closeButton,
+            _ => null,
+        };
+
+        // Focused as if by Tab, so that the focus is drawn: the user has to see what Enter will press.
+        new[] { named, _primaryButton, _secondaryButton, _closeButton }
+            .FirstOrDefault(button => button is { IsEffectivelyVisible: true, IsEffectivelyEnabled: true })
+            ?.Focus(NavigationMethod.Tab);
+    }
+
+    /// <summary>Plans to give the focus back, if it is in the dialog that closes.</summary>
+    private void OnClosing()
+    {
+        if (!IsKeyboardFocusWithin)
+        {
+            _previousFocus = null;
+            return;
         }
 
-        var secondaryButton = e.NameScope.Find<Button>("PART_SecondaryButton");
-        if (secondaryButton != null)
-        {
-            secondaryButton.Click += OnSecondaryButtonClick;
-        }
+        // Later, not now: the button that opened the dialog is often disabled until the command that awaits
+        // the result has finished.
+        Dispatcher.UIThread.Post(RestoreFocus, DispatcherPriority.Loaded);
+    }
 
-        var closeButton = e.NameScope.Find<Button>("PART_CloseButton");
-        if (closeButton != null)
-        {
-            closeButton.Click += OnCloseButtonClick;
-        }
+    /// <summary>Gives the focus back to the element that had it, unless the application moved it since.</summary>
+    private void RestoreFocus()
+    {
+        // Open again: the element is kept for when that dialog closes.
+        if (IsOpen || _previousFocus is not { } previous)
+            return;
+
+        _previousFocus = null;
+
+        if (IsKeyboardFocusWithin || TopLevel.GetTopLevel(this)?.FocusManager?.GetFocusedElement() is null)
+            previous.Focus(_previousFocusMethod);
     }
 
     /// <summary>Closes the dialog with <see cref="DialogResult.None"/> when the Escape key is pressed while the dialog is open.</summary>

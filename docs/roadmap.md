@@ -58,7 +58,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | BUG-2F62     | Buttons react to the right mouse button                                   | DONE   | docs/plan/BUG-2F62.md     |
 | - PHASE01    | Settings cards                                                            | DONE   | (in BUG-2F62.md)          |
 | - PHASE02    | Ribbon buttons                                                            | DONE   | (in BUG-2F62.md)          |
-| FEATURE-31C3 | ContentDialog focuses its main button                                     | TODO   | docs/plan/FEATURE-31C3.md |
+| FEATURE-31C3 | ContentDialog focuses its main button                                     | DONE   | docs/plan/FEATURE-31C3.md |
 | FEATURE-2C88 | Package icons & pack scripts                                              | TODO   | docs/plan/FEATURE-2C88.md |
 | - PHASE01    | Package icons                                                             | TODO   | (in FEATURE-2C88.md)      |
 | - PHASE02    | Pack scripts & runbook                                                    | TODO   | (in FEATURE-2C88.md)      |

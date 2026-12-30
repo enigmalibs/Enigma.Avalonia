@@ -1,19 +1,19 @@
 namespace Enigma.Avalonia.Desktop.Controls.ContentDialog;
 
 /// <summary>
-/// Specifies which button in a <see cref="ContentDialog"/> is styled as the default action.
+/// Specifies the main button of a <see cref="ContentDialog"/>: the one focused when it opens.
 /// </summary>
 public enum DefaultButton
 {
-    /// <summary>No button is styled as the default.</summary>
+    /// <summary>The first usable button of primary, secondary and close.</summary>
     None,
 
-    /// <summary>The primary button is styled as the default.</summary>
+    /// <summary>The primary button.</summary>
     Primary,
 
-    /// <summary>The secondary button is styled as the default.</summary>
+    /// <summary>The secondary button.</summary>
     Secondary,
 
-    /// <summary>The close button is styled as the default.</summary>
+    /// <summary>The close button.</summary>
     Close
 }

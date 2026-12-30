@@ -190,8 +190,8 @@ public class ServicesTestingPageViewModel : ObservableObject
             dialog.SecondaryButtonText = "Maybe Later";
             dialog.CloseButtonText = "Cancel";
 
-            // The only dialog here that nominates a default: Confirm gets the accent treatment and
-            // the initial focus, so Enter commits the affirmative action.
+            // Confirm has the focus when the dialog opens, so Enter commits the affirmative action. For
+            // something the user cannot undo, nominate DefaultButton.Close instead.
             dialog.DefaultButton = DefaultButton.Primary;
         });
 
@@ -210,8 +210,12 @@ public class ServicesTestingPageViewModel : ObservableObject
             Width = 300,
         };
 
+        // The dialog is there to type in: its field takes the focus, so its main button must not.
+        passwordBox.Loaded += (_, _) => passwordBox.Focus();
+
         var result = await _dialogService.ShowAsync(dialog =>
         {
+            dialog.FocusMainButton = false;
             dialog.Title = "Password Required";
             dialog.IconData = Glyph(PhosphorIcon.Lock);
             dialog.Content = new StackPanel
@@ -225,7 +229,6 @@ public class ServicesTestingPageViewModel : ObservableObject
             };
             dialog.PrimaryButtonText = "OK";
             dialog.CloseButtonText = "Cancel";
-            dialog.DefaultButton = DefaultButton.Primary;
         });
 
         LastDialogResult = result == DialogResult.Primary

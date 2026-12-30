@@ -169,4 +169,42 @@ public sealed class ContentDialogServiceTests
         await service.HideAsync();
         await pending;
     }
+
+    /// <summary>A dialog that opts out of the initial focus does not opt the next one out.</summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_DoesNotLeakFocusMainButtonIntoTheNextDialog()
+    {
+        ContentDialog host = new();
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+
+        Task<DialogResult> first = service.ShowAsync(dialog => dialog.FocusMainButton = false);
+        Assert.False(host.FocusMainButton);
+        await service.HideAsync();
+        await first;
+
+        Task<DialogResult> second = service.ShowMessageAsync("Title", "Message");
+        Assert.True(host.FocusMainButton);
+        await service.HideAsync();
+        await second;
+    }
+
+    /// <summary>An application that turns the initial focus off on its host turns it off for every dialog.</summary>
+    [AvaloniaFact]
+    public async Task ShowAsync_KeepsTheHostsOwnFocusMainButton()
+    {
+        ContentDialog host = new() { FocusMainButton = false };
+        ContentDialogService service = new();
+        service.RegisterHost(host);
+
+        Task<DialogResult> first = service.ShowAsync(dialog => dialog.FocusMainButton = true);
+        Assert.True(host.FocusMainButton);
+        await service.HideAsync();
+        await first;
+
+        Task<DialogResult> second = service.ShowMessageAsync("Title", "Message");
+        Assert.False(host.FocusMainButton);
+        await service.HideAsync();
+        await second;
+    }
 }
