@@ -60,6 +60,11 @@
     <AvaloniaResource Include="Themes\**" />
   </ItemGroup>
 
+  <!-- For what a test must control and an application must not see, such as the clock of an info bar. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Enigma.Avalonia.Desktop.UnitTests" />
+  </ItemGroup>
+
   <!-- No Version= — Central Package Management (plan §2.3, §2.4.8). -->
   <ItemGroup>
     <PackageReference Include="Avalonia" />

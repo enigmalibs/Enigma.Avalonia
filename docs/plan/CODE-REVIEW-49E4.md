@@ -1,6 +1,6 @@
 # CODE-REVIEW-49E4 — [Medium] The info bar tests wait on the real clock
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-49e4-infobar-clock`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -27,9 +27,9 @@ Six fixed waits cost about three seconds per run and depend on a quick machine: 
 
 ## 3. Acceptance criteria
 
-- [ ] No fixed wait is left in these two files.
-- [ ] One test still proves that the real timer closes the bar.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] No fixed wait is left in these two files.
+- [x] One test still proves that the real timer closes the bar.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

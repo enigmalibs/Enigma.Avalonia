@@ -24,6 +24,13 @@ public class InfoBar : ContentControl
     /// <summary>The pending auto-close countdown, disposed to cancel it; <see langword="null"/> when none runs.</summary>
     private IDisposable? _displayCountdown;
 
+    /// <summary>
+    /// Gets or sets what starts the auto-close countdown. It calls the action once the period has elapsed,
+    /// unless it was disposed first. Only the tests replace it, with a clock they advance themselves.
+    /// </summary>
+    internal Func<Action, TimeSpan, IDisposable> StartCountdown { get; set; } =
+        (elapsed, duration) => DispatcherTimer.RunOnce(elapsed, duration);
+
     /// <summary>What <see cref="ShowAsync"/> awaits, or <see langword="null"/> when nobody awaits the info bar.</summary>
     private TaskCompletionSource? _dismissal;
 
@@ -230,7 +237,7 @@ public class InfoBar : ContentControl
         _displayCountdown = null;
 
         if (IsOpen && DisplayDuration is { } duration)
-            _displayCountdown = DispatcherTimer.RunOnce(OnDisplayDurationElapsed, duration);
+            _displayCountdown = StartCountdown(OnDisplayDurationElapsed, duration);
     }
 
     /// <summary>Closes the info bar once its <see cref="DisplayDuration"/> has elapsed.</summary>
