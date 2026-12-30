@@ -232,7 +232,7 @@ public class ServicesTestingPageViewModel : ObservableObject
         });
 
         LastDialogResult = result == DialogResult.Primary
-            ? $"Password entered: {passwordBox.Text}"
+            ? $"Password entered ({passwordBox.Text?.Length ?? 0} characters)."
             : "Password dialog cancelled.";
     }
 

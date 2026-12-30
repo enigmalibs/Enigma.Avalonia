@@ -90,7 +90,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-BF3A | [Low] Nine copies of FormatValue                                          | DONE   | docs/plan/CODE-REVIEW-BF3A.md |
 | CODE-REVIEW-F313 | [Low] Host registration accepts null                                      | DONE   | docs/plan/CODE-REVIEW-F313.md |
 | CODE-REVIEW-250B | [Low] Async policy is not written down                                    | DONE   | docs/plan/CODE-REVIEW-250B.md |
-| CODE-REVIEW-79F3 | [Low] Showcase prints the password                                        | TODO   | docs/plan/CODE-REVIEW-79F3.md |
+| CODE-REVIEW-79F3 | [Low] Showcase prints the password                                        | DONE   | docs/plan/CODE-REVIEW-79F3.md |
 | CODE-REVIEW-D152 | [Low] Unexplained null-forgiving                                          | TODO   | docs/plan/CODE-REVIEW-D152.md |
 | CODE-REVIEW-B4CA | [Low] Three oversized files                                               | TODO   | docs/plan/CODE-REVIEW-B4CA.md |
 | CODE-REVIEW-803B | [Low] Stale comments and leftovers                                        | TODO   | docs/plan/CODE-REVIEW-803B.md |
