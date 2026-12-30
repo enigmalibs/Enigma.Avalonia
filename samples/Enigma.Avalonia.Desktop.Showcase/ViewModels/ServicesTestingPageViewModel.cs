@@ -271,10 +271,9 @@ public class ServicesTestingPageViewModel : ObservableObject
             columns.Children.Add(column);
         }
 
-        var result = await _dialogService.ShowAsync(dialog =>
+        var result = await ShowSizedDialogAsync(ContentDialog.DialogMaxWidthProperty, 900, dialog =>
         {
             dialog.Title = "Wide Dialog";
-            dialog.DialogMaxWidth = 900;
             dialog.Content = columns;
             dialog.PrimaryButtonText = "OK";
             dialog.CloseButtonText = "Cancel";
@@ -295,16 +294,48 @@ public class ServicesTestingPageViewModel : ObservableObject
                 "EnigmaForegroundBrush"));
         }
 
-        var result = await _dialogService.ShowAsync(dialog =>
+        var result = await ShowSizedDialogAsync(ContentDialog.DialogMaxHeightProperty, 400, dialog =>
         {
             dialog.Title = "Tall Dialog";
-            dialog.DialogMaxHeight = 400;
             dialog.Content = lines;
             dialog.PrimaryButtonText = "OK";
             dialog.CloseButtonText = "Cancel";
         });
 
         LastDialogResult = $"Tall dialog result: {result}";
+    }
+
+    /// <summary>Shows a dialog with one of its size limits changed, and puts the limit back when it has closed.</summary>
+    /// <remarks>
+    /// The limits are host settings, like the background below: the service leaves them alone, so every later
+    /// dialog of the window would keep them.
+    /// </remarks>
+    /// <param name="limit">The limit to change.</param>
+    /// <param name="value">Its value for this dialog.</param>
+    /// <param name="configure">Configures the dialog.</param>
+    /// <returns>The dialog's result.</returns>
+    private async Task<DialogResult> ShowSizedDialogAsync(
+        StyledProperty<double> limit,
+        double value,
+        Action<ContentDialog> configure)
+    {
+        ContentDialog? shown = null;
+        var previous = 0.0;
+
+        try
+        {
+            return await _dialogService.ShowAsync(dialog =>
+            {
+                shown = dialog;
+                previous = dialog.GetValue(limit);
+                dialog.SetValue(limit, value);
+                configure(dialog);
+            });
+        }
+        finally
+        {
+            shown?.SetValue(limit, previous);
+        }
     }
 
     /// <summary>
@@ -365,21 +396,17 @@ public class ServicesTestingPageViewModel : ObservableObject
     /// <summary>Runs a task behind the overlay, switching the card between indeterminate and measured progress.</summary>
     private async Task OnRunSimpleTaskAsync()
     {
-        IsBusy = true;
-        var stopwatch = Stopwatch.StartNew();
-
-        try
+        // The card is a showcase control, not a library one: IOverlayService takes any Control, so
+        // a consumer's own progress UI drops straight in.
+        var card = new ProgressOverlayCard
         {
-            // The card is a showcase control, not a library one: IOverlayService takes any Control, so
-            // a consumer's own progress UI drops straight in.
-            var card = new ProgressOverlayCard
-            {
-                Title = "Processing",
-                IsIndeterminate = true,
-                Message = "Initializing...",
-            };
+            Title = "Processing",
+            IsIndeterminate = true,
+            Message = "Initializing...",
+        };
 
-            await _overlayService.ShowAsync(card);
+        await RunBehindOverlayAsync(card, async () =>
+        {
             await Task.Delay(2000);
 
             // The card is live while the overlay holds it — mutating its properties is the whole
@@ -406,23 +433,12 @@ public class ServicesTestingPageViewModel : ObservableObject
             card.Progress = 100;
             card.Message = "Step 4 of 4...";
             await Task.Delay(500);
-
-            await _overlayService.HideAsync();
-            stopwatch.Stop();
-            LastOverlayResult = $"Task completed in {stopwatch.Elapsed.TotalSeconds:F1} seconds";
-        }
-        finally
-        {
-            IsBusy = false;
-        }
+        });
     }
 
     /// <summary>Runs a multi-step task behind the overlay, replacing the card's content as steps complete.</summary>
     private async Task OnRunComplexTaskAsync()
     {
-        IsBusy = true;
-        var stopwatch = Stopwatch.StartNew();
-
         string[] steps =
         [
             "Validating input data",
@@ -432,18 +448,16 @@ public class ServicesTestingPageViewModel : ObservableObject
             "Finalizing",
         ];
 
-        try
+        var card = new ProgressOverlayCard
         {
-            var card = new ProgressOverlayCard
-            {
-                Title = "Complex Operation",
-                IsIndeterminate = true,
-                Message = "Starting...",
-                Content = BuildStepList(steps, -1),
-            };
+            Title = "Complex Operation",
+            IsIndeterminate = true,
+            Message = "Starting...",
+            Content = BuildStepList(steps, -1),
+        };
 
-            await _overlayService.ShowAsync(card);
-
+        await RunBehindOverlayAsync(card, async () =>
+        {
             for (var i = 0; i < steps.Length; i++)
             {
                 card.IsIndeterminate = true;
@@ -459,13 +473,30 @@ public class ServicesTestingPageViewModel : ObservableObject
 
             card.Message = "Done!";
             await Task.Delay(500);
+        });
+    }
 
-            await _overlayService.HideAsync();
-            stopwatch.Stop();
+    /// <summary>Runs a task behind the overlay and records how long it took.</summary>
+    /// <remarks>
+    /// The overlay is hidden in a <c>finally</c>. The user cannot dismiss it, so a task that failed would
+    /// otherwise leave the window blocked for good.
+    /// </remarks>
+    /// <param name="card">What the overlay shows.</param>
+    /// <param name="work">The task.</param>
+    private async Task RunBehindOverlayAsync(ProgressOverlayCard card, Func<Task> work)
+    {
+        IsBusy = true;
+        var stopwatch = Stopwatch.StartNew();
+
+        try
+        {
+            await _overlayService.ShowAsync(card);
+            await work();
             LastOverlayResult = $"Task completed in {stopwatch.Elapsed.TotalSeconds:F1} seconds";
         }
         finally
         {
+            await _overlayService.HideAsync();
             IsBusy = false;
         }
     }

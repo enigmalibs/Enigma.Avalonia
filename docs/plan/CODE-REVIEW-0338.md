@@ -1,6 +1,6 @@
 # CODE-REVIEW-0338 — [Medium] The showcase's demos leave the shared hosts altered
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-0338-demo-hosts`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -24,9 +24,9 @@ After the wide or the tall dialog, every later dialog keeps its limits, since th
 
 ## 3. Acceptance criteria
 
-- [ ] The next dialog has the default limits.
-- [ ] The overlay is hidden whatever the task does.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] The next dialog has the default limits.
+- [x] The overlay is hidden whatever the task does.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
