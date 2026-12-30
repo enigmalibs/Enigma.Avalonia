@@ -13,7 +13,7 @@ outward-facing — the merge, the tag, the push, the publishing `pack` and `dotn
 run by a human. The NuGet API key is a secret: never stored in the repository, never committed,
 never echoed.
 
-Replace `X.Y.Z` with the version being released (e.g. `1.3.0`) throughout. The version lives in the
+Replace `X.Y.Z` with the version being released (e.g. `1.4.0`) throughout. The version lives in the
 two library csproj files (`<Version>`) and nowhere else — no other project in the solution carries a
 package version — and both carry the same value.
 

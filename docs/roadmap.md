@@ -94,7 +94,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-D152 | [Low] Unexplained null-forgiving                                          | DONE   | docs/plan/CODE-REVIEW-D152.md |
 | CODE-REVIEW-B4CA | [Low] Three oversized files                                               | DONE   | docs/plan/CODE-REVIEW-B4CA.md |
 | CODE-REVIEW-803B | [Low] Stale comments and leftovers                                        | DONE   | docs/plan/CODE-REVIEW-803B.md |
-| FEATURE-73B2     | Release 1.4.0 of both packages                                            | TODO   | docs/plan/FEATURE-73B2.md     |
+| FEATURE-73B2     | Release 1.4.0 of both packages                                            | DONE   | docs/plan/FEATURE-73B2.md     |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything

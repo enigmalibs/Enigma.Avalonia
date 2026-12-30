@@ -1,6 +1,6 @@
 # FEATURE-73B2 — Release 1.4.0 of both packages
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Branch:** `feature/feature-73b2-release-1-4-0`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -36,12 +36,12 @@ printed for the maintainer, never run.
 
 ## 4. Acceptance criteria
 
-- [ ] Both packages carry 1.4.0 and accurate notes.
-- [ ] The dropped `net8.0` and every behaviour change are in the release notes.
-- [ ] No relative link in a packed README.
-- [ ] The scratch pack holds two valid packages and nothing else.
-- [ ] Zero warnings and the whole suite green in Release.
-- [ ] Nothing is tagged, pushed or published.
+- [x] Both packages carry 1.4.0 and accurate notes.
+- [x] The dropped `net8.0` and every behaviour change are in the release notes.
+- [x] No relative link in a packed README.
+- [x] The scratch pack holds two valid packages and nothing else.
+- [x] Zero warnings and the whole suite green in Release.
+- [x] Nothing is tagged, pushed or published.
 
 ## 5. Out of scope
 

@@ -1,3 +1,127 @@
+# Enigma.Avalonia.Desktop and Enigma.Avalonia.Mobile v1.4.0 Release Notes
+
+A feature release for both packages. One colour now sets the accent of every control, a dialog opens with
+its main button focused, and a review of the whole desktop library fixed defects in the editors, the
+dialogs, docking, navigation, the ribbon and the collection views. **Enigma.Avalonia.Desktop no longer
+supports .NET 8**, and some controls behave differently: read *Breaking Changes & Migration* before you
+update. No public member was removed or renamed.
+
+## New Features
+
+- **Your accent colour, in every control (both packages).** Merge `AccentPalette` after the theme
+  dictionary and give it one colour. It re-colours the accent, hover and selection colours of this library
+  and the accent of Avalonia's own FluentTheme controls, in Dark and Light:
+
+  ```xml
+  <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml" />
+  <theming:AccentPalette Accent="#7A5AF8" />
+  ```
+
+  `Accent` can change while the application runs, and `null` gives the theme's own colours back. The four
+  severity colours stay as they are. Without an `AccentPalette`, nothing looks different. The namespace is
+  `Enigma.Avalonia.Desktop.Theming`, or `Enigma.Avalonia.Mobile.Theming` in the mobile package.
+- **A dialog focuses its main button.** `ContentDialog.FocusMainButton` is `true` by default, so `Enter`
+  answers a dialog as soon as it opens, and the focus goes back where it was when the dialog closes.
+  `DefaultButton` names the main button; otherwise it is the first one the user can press.
+- **Ribbon buttons, settings cards and dialog buttons follow their command.** They are disabled while it
+  cannot execute, and the ribbon controls and settings cards now have a disabled look.
+- **A custom editor needs only a parser.** `BaseEditor<T>.FormatValue` has a default implementation, which
+  uses the invariant culture and the editor's `FormatString`. Overrides you already have keep working.
+- **Fewer packages in your application.** `Base64Editor` and `HexadecimalEditor` use the .NET decoders, so
+  Enigma.Avalonia.Desktop no longer brings `Enigma.Core` and `BouncyCastle.Cryptography`.
+- Both packages have an icon.
+
+## Fixes
+
+**Editors**
+
+- `DecimalEditor` read `1,5` as 15. A comma is now accepted only where it groups three digits, and is an
+  error everywhere else.
+- The numeric editors refused text their own `FormatString` had written, such as `1,234.50` with `N2`.
+- `DoubleEditor` and `SingleEditor` accepted `NaN`, `Infinity` and numbers too large for the type.
+- `Base64Editor` and `HexadecimalEditor` replaced the bound array when the focus only passed through, and
+  did not show the validation errors of the view model.
+
+**Dialogs and info bars**
+
+- Closing a `ContentDialog` or an `InfoBar` by setting `IsOpen` to `false` left `ShowAsync` waiting forever.
+- Two dialogs shown at the same time shared one answer. `IContentDialogService` now shows them one after the
+  other, and each caller gets the answer to its own question.
+- A dialog button ran a command whose `CanExecute` was `false`.
+
+**Docking, navigation and ribbon**
+
+- A docking drag went on after another window or a dialog had taken the pointer.
+- The navigation rail could highlight one page while another was on screen, after quick selections or a page
+  that refused to close. The last selection now wins.
+- `NavigationFailed` was raised from a background thread in one case. It is always raised on the thread the
+  navigation started on, and every failure is also written to Avalonia's log.
+- `NavigationView` ignored the orientation and the selection of entries added after it was shown.
+- The menu of a `RibbonDropDownButton` stayed open after an item was chosen.
+- `SettingsCard`, `SettingsCardExpander` and the ribbon buttons reacted to the right and middle mouse
+  buttons. They act on the left one only, and a `ContextFlyout` of yours opens on right click.
+- `DockingHost`, `DockTabGroup`, `Ribbon` and `InfoBar` lost state or kept handlers when they got a new
+  template.
+
+**Collection views**
+
+- A `CollectionView` was kept in memory by its source collection, together with the page that showed it.
+- Sorting changed the order of rows with equal keys.
+- `CollectionViewSource` depended on the order its members were set in, and a `Filter` handler had no effect
+  until the next refresh.
+
+## Breaking Changes & Migration
+
+- **Enigma.Avalonia.Desktop drops `net8.0`.** The 1.3.0 notes said that target would stay for the 1.x line;
+  this release goes back on that, because .NET 8 has been out of support since 2026-11-10. An application on
+  .NET 8 or 9 stays on 1.3.0, or moves to .NET 10.
+- **`Enigma.Core` and `BouncyCastle.Cryptography` no longer come along.** If your code uses one of them, add
+  the package to your own project.
+- **Opening a dialog moves the focus.** Set `FocusMainButton="False"` on the host for the previous
+  behaviour. A control in the dialog that takes the focus itself keeps it.
+- **A dialog waits for the one before it.** Do not await a second dialog from `IContentDialogService` inside
+  the command of a button of the first: it opens only once the first has closed. Calling
+  `ContentDialog.ShowAsync` on a dialog that is open throws `InvalidOperationException`.
+- **`Closed` is raised exactly once per closing**, now also after `IsOpen = false`, and no longer when a
+  dialog or an info bar that is closed already is closed again.
+- **Buttons and cards are disabled when their command cannot execute.** A command must raise
+  `CanExecuteChanged` to enable them again, as the CommunityToolkit.Mvvm commands do with
+  `NotifyCanExecuteChanged()`.
+- **Some text is an error now:** `1,5` and `0,500` in `DecimalEditor`; `NaN`, `Infinity` and `1e999` in
+  `DoubleEditor` and `SingleEditor`.
+- **An item selected during a navigation is opened afterwards** instead of being ignored.
+  `NavigateToAsync` calls made during a navigation are still dropped.
+- **Adding or removing a `Filter` handler refreshes the view at once.**
+- **`RegisterHost(null)` and `SetStorageProvider(null)` throw `ArgumentNullException`** instead of failing at
+  the first dialog.
+
+## Dependencies
+
+- Enigma.Avalonia.Desktop: `Enigma.Core` **1.0.0 → removed**. It brings `Avalonia` and
+  `Avalonia.Themes.Fluent` **12.1.4** and `CommunityToolkit.Mvvm` **8.4.2**, unchanged.
+- Enigma.Avalonia.Mobile brings `Avalonia` and `Avalonia.Themes.Fluent` **12.1.4**, unchanged.
+- The Avalonia set is held at **12.1.4** although 12.2.2 is out. This version is the minimum your application
+  needs, and raising it would force an update on you without a benefit. An application on 12.2.2 works: the
+  test suite passes on it.
+- Repository-only, not in either package: `Enigma.Icons.Avalonia` **1.0.0 → 1.1.1**,
+  `LiveChartsCore.SkiaSharpView.Avalonia` **2.1.0-dev-365 → 2.2.0** and `Microsoft.Extensions.Hosting`
+  **10.0.14 → 10.0.16**, all in the showcase. `xunit.v3` is held at **3.2.2**: `Avalonia.Headless.XUnit` does
+  not accept 4.x yet.
+
+## Compatibility
+
+- Enigma.Avalonia.Desktop targets **.NET 10.0**; before, **.NET 8.0** and **.NET 10.0**.
+- Enigma.Avalonia.Mobile targets **.NET 10.0**, unchanged.
+- The Avalonia minimum is **12.1.4** for both, unchanged.
+- No theme key was renamed, removed or given another value.
+- In a solution that uses both packages, keep them on the same version.
+
+## Version
+
+- Released: Enigma.Avalonia.Desktop **1.4.0** and Enigma.Avalonia.Mobile **1.4.0**, the second release of the
+  mobile package. Under Semantic Versioning, dropping a target framework calls for a major version; the
+  number stays in the 1.x line because no API was removed.
+
 # Enigma.Avalonia.Desktop and Enigma.Avalonia.Mobile v1.3.0 Release Notes
 
 A feature release that moves to Avalonia 12.1.4 and adds a second package. **Enigma.Avalonia.Mobile**

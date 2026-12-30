@@ -198,7 +198,6 @@ grouped shape, where every item is a `CollectionViewGroup`.
              x:DataType="vm:PeopleViewModel">
 
   <UserControl.Resources>
-    <!-- Filter is declared before Source: the wrapper reads the event once, as Source is assigned. -->
     <data:CollectionViewSource x:Key="PeopleSource"
                                Filter="OnFilter"
                                Source="{Binding People}">
