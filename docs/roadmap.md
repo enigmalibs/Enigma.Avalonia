@@ -47,6 +47,22 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02    | Mobile guide & guides index                                               | DONE   | (in FEATURE-7555.md)      |
 | - PHASE03    | Packaging, packed README & runbook                                        | DONE   | (in FEATURE-7555.md)      |
 | FEATURE-D792 | Release 1.3.0 (Desktop + Mobile)                                          | DONE   | docs/plan/FEATURE-D792.md |
+| FEATURE-782D | .NET 10 only, fewer dependencies                                          | TODO   | docs/plan/FEATURE-782D.md |
+| - PHASE01    | Drop the net8.0 target                                                    | TODO   | (in FEATURE-782D.md)      |
+| - PHASE02    | Replace Enigma.Core in the editors                                        | TODO   | (in FEATURE-782D.md)      |
+| - PHASE03    | NuGet package refresh                                                     | TODO   | (in FEATURE-782D.md)      |
+| FEATURE-6373 | One accent colour for every control                                       | TODO   | docs/plan/FEATURE-6373.md |
+| - PHASE01    | AccentPalette in Desktop                                                  | TODO   | (in FEATURE-6373.md)      |
+| - PHASE02    | AccentPalette in Mobile                                                   | TODO   | (in FEATURE-6373.md)      |
+| - PHASE03    | Showcase picker & guides                                                  | TODO   | (in FEATURE-6373.md)      |
+| BUG-2F62     | Buttons react to the right mouse button                                   | TODO   | docs/plan/BUG-2F62.md     |
+| - PHASE01    | Settings cards                                                            | TODO   | (in BUG-2F62.md)          |
+| - PHASE02    | Ribbon buttons                                                            | TODO   | (in BUG-2F62.md)          |
+| FEATURE-31C3 | ContentDialog focuses its main button                                     | TODO   | docs/plan/FEATURE-31C3.md |
+| FEATURE-2C88 | Package icons & pack scripts                                              | TODO   | docs/plan/FEATURE-2C88.md |
+| - PHASE01    | Package icons                                                             | TODO   | (in FEATURE-2C88.md)      |
+| - PHASE02    | Pack scripts & runbook                                                    | TODO   | (in FEATURE-2C88.md)      |
+| FEATURE-DA79 | Full solution review                                                      | TODO   | docs/plan/FEATURE-DA79.md |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything
