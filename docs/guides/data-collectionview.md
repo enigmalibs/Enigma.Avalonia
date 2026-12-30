@@ -31,9 +31,9 @@ A refresh runs its three stages in a fixed order — filter, sort, group — and
 contract. Property values are read by name through reflection over the item's public instance
 properties, cached per type and name, so items need to implement nothing: a plain `record` works. A
 name matching no property resolves to `null` for every item rather than throwing, which makes that
-description inert instead of fatal. The sort runs through `List<T>.Sort`, so it is not stable, and
-comparisons go through `Comparer.Default`, which places `null` ahead of every non-null value
-ascending. Grouping applies `GroupDescriptions[0]` only — there is no nested-group model — and
+description inert instead of fatal. The sort is stable, so items with equal keys keep the order they
+have in the source, and comparisons go through `Comparer.Default`, which places `null` ahead of every
+non-null value ascending. Grouping applies `GroupDescriptions[0]` only — there is no nested-group model — and
 orders groups by first appearance in the *already sorted* list, so the sort reorders the groups too.
 
 ## Key types
@@ -353,4 +353,3 @@ public class PeopleViewModel : ObservableObject
 - Assigning `CollectionViewSource.Source` a second time builds a brand new `CollectionView` and
   detaches the old one from its source. Anything holding the previous `View` is stale, so re-read
   `View` rather than caching it. Assigning `null` leaves `View` as `null`.
-- Sorting is not stable: add a tie-breaking `SortDescription` when the order of equal keys matters.

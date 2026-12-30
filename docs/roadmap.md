@@ -72,7 +72,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-3D59 | [High] Dialogs run blocked commands                                       | DONE   | docs/plan/CODE-REVIEW-3D59.md |
 | CODE-REVIEW-96F7 | [High] CollectionView leaks its pages                                     | DONE   | docs/plan/CODE-REVIEW-96F7.md |
 | CODE-REVIEW-FCB8 | [Medium] CollectionViewSource set order                                   | DONE   | docs/plan/CODE-REVIEW-FCB8.md |
-| CODE-REVIEW-0273 | [Medium] Equal rows change order                                          | TODO   | docs/plan/CODE-REVIEW-0273.md |
+| CODE-REVIEW-0273 | [Medium] Equal rows change order                                          | DONE   | docs/plan/CODE-REVIEW-0273.md |
 | CODE-REVIEW-FDE5 | [Medium] Byte editors lack safeguards                                     | TODO   | docs/plan/CODE-REVIEW-FDE5.md |
 | CODE-REVIEW-3EF9 | [Medium] Showcase resolves pages by hand                                  | TODO   | docs/plan/CODE-REVIEW-3EF9.md |
 | CODE-REVIEW-EF72 | [Medium] Disabled controls look enabled                                   | TODO   | docs/plan/CODE-REVIEW-EF72.md |

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
+using System.Linq;
 using System.Reflection;
 using Avalonia.Collections;
 using Avalonia.Utilities;
@@ -128,26 +129,9 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
         }
 
         // 2. Sort
+        // Order is stable, List.Sort is not: rows with equal keys keep the order they have in the source.
         if (SortDescriptions.Count > 0)
-        {
-            filtered.Sort((a, b) =>
-            {
-                foreach (var desc in SortDescriptions)
-                {
-                    if (string.IsNullOrEmpty(desc.PropertyName))
-                        continue;
-
-                    var valA = GetPropertyValue(a, desc.PropertyName);
-                    var valB = GetPropertyValue(b, desc.PropertyName);
-
-                    int cmp = Comparer.Default.Compare(valA, valB);
-                    if (cmp != 0)
-                        return desc.Direction == SortDirection.Descending ? -cmp : cmp;
-                }
-
-                return 0;
-            });
-        }
+            filtered = [.. filtered.Order(Comparer<object>.Create(CompareItems))];
 
         // 3. Group
         if (GroupDescriptions.Count > 0)
@@ -252,6 +236,28 @@ public class CollectionView : IList, INotifyCollectionChanged, INotifyPropertyCh
     /// <exception cref="NotSupportedException">Always thrown. Remove from the source collection, or filter it out.</exception>
     public void RemoveAt(int index) =>
         throw new NotSupportedException("Remove from the source collection, or exclude the item with Filter.");
+
+    /// <summary>Compares two items by <see cref="SortDescriptions"/>, in order of priority.</summary>
+    /// <param name="a">The first item.</param>
+    /// <param name="b">The second item.</param>
+    /// <returns>A negative number, zero or a positive number, as for any comparison.</returns>
+    private int CompareItems(object a, object b)
+    {
+        foreach (var description in SortDescriptions)
+        {
+            if (string.IsNullOrEmpty(description.PropertyName))
+                continue;
+
+            var comparison = Comparer.Default.Compare(
+                GetPropertyValue(a, description.PropertyName),
+                GetPropertyValue(b, description.PropertyName));
+
+            if (comparison != 0)
+                return description.Direction == SortDirection.Descending ? -comparison : comparison;
+        }
+
+        return 0;
+    }
 
     private static object? GetPropertyValue(object obj, string propertyName)
     {

@@ -1,6 +1,6 @@
 # CODE-REVIEW-0273 — [Medium] Rows with equal sort keys change order when the view refreshes
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-0273-stable-sort`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -21,9 +21,9 @@ Sort with the stable LINQ ordering, keeping the source order between equal keys.
 
 ## 3. Acceptance criteria
 
-- [ ] Equal keys keep the source order, ascending and descending.
-- [ ] The guide no longer warns about it.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Equal keys keep the source order, ascending and descending.
+- [x] The guide no longer warns about it.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 
