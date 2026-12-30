@@ -21,8 +21,8 @@
   </PropertyGroup>
 
   <!-- NuGet packaging metadata — plan FEATURE-1702 §3. The twelve properties the house release
-       standard requires; GenerateDocumentationFile (the twelfth) is set above with the build
-       settings it belongs to.
+       standard requires, plus the icon; GenerateDocumentationFile (the twelfth) is set above with the
+       build settings it belongs to.
 
        GeneratePackageOnBuild is deliberately NOT set: a publishable library is packed explicitly by
        the release step, never on every local build. Neither are IncludeSymbols,
@@ -36,6 +36,7 @@
     <PackageTags>avalonia avaloniaui controls desktop navigation docking ribbon editors mvvm fluent ui dialog settings collectionview overlay infobar dotnet</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
+    <PackageIcon>enigma-avalonia-desktop-128.png</PackageIcon>
     <RepositoryUrl>https://github.com/enigmalibs/Enigma.Avalonia</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageProjectUrl>https://github.com/enigmalibs/Enigma.Avalonia</PackageProjectUrl>
@@ -44,11 +45,12 @@
     <PackageReleaseNotes>A feature release, backward compatible with 1.2.0. The library moves to Avalonia 12.1.4, so its Avalonia and Avalonia.Themes.Fluent dependencies now start at 12.1.4, and it gains a companion package released at the same version: Enigma.Avalonia.Mobile, which ships this library's palette, the same colour and brush keys with the same values in Dark and Light, for Avalonia mobile applications. No API changes, no theme key renamed, removed or re-valued, and the target frameworks stay net8.0 and net10.0. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
   </PropertyGroup>
 
-  <!-- PackageReadmeFile and PackageLicenseFile only name the files; this is what actually puts them
-       in the package. Both live at the solution root, two directories up. -->
+  <!-- PackageReadmeFile, PackageLicenseFile and PackageIcon only name the files; this is what actually
+       puts them in the package. The first two live at the solution root, two directories up. -->
   <ItemGroup>
     <None Include="..\..\README.md" Pack="true" PackagePath="\" />
     <None Include="..\..\LICENSE.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\packaging\icon\enigma-avalonia-desktop-128.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
   <!-- The theme dictionary, addressable as avares://Enigma.Avalonia.Desktop/Themes/Fluent.axaml

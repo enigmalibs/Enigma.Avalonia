@@ -1,6 +1,6 @@
 # FEATURE-2C88 — Package icons & pack scripts
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Branches:** `feature/feature-2c88-phase01-package-icons`, `feature/feature-2c88-phase02-pack-scripts`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -11,14 +11,14 @@ Both packages show their icon on nuget.org, and one command builds both artifact
 
 ## 2. PHASE01 — Package icons
 
-**Status:** TODO
+**Status:** DONE
 
 1. Copy `enigma-avalonia-desktop-128.png` and `enigma-avalonia-mobile-128.png` from the Branding
    repository to `packaging/icon/`.
 2. `<PackageIcon>` and the packed `None` item in each csproj.
 
 **Acceptance**
-- [ ] Each `.nupkg` holds its own icon and its nuspec names it.
+- [x] Each `.nupkg` holds its own icon and its nuspec names it.
 
 ## 3. PHASE02 — Pack scripts & runbook
 

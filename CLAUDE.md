@@ -74,8 +74,8 @@ startup, before the window is shown — `samples/…/App.axaml.cs` is the refere
   Avalonia set is version-coupled — bump the whole set together, never one package. There is no
   `Avalonia.Diagnostics` package for Avalonia 12; never reintroduce that id.
 - **Packaging metadata lives in each library csproj**, in its own `PropertyGroup`: the twelve
-  release properties, including `<Version>`, plus the `ItemGroup` that packs a `README.md` and the
-  root `LICENSE.md`. Desktop packs the root `README.md`; Mobile packs its own
+  release properties, including `<Version>`, plus `PackageIcon` and the `ItemGroup` that packs a
+  `README.md`, the root `LICENSE.md` and the library's icon from `packaging/icon/`. Desktop packs the root `README.md`; Mobile packs its own
   `src/Enigma.Avalonia.Mobile/README.md`. **The two libraries are versioned in lockstep** — one bare
   tag releases both, at the same `<Version>`. **A release ships exactly one file, the `.nupkg`** — never add
   `GeneratePackageOnBuild`, `IncludeSymbols`, `SymbolPackageFormat`, `PublishRepositoryUrl` or
