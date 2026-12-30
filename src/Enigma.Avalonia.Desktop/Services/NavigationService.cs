@@ -62,11 +62,7 @@ public class NavigationService : ObservableObject, INavigationService
         set
         {
             if (SetProperty(ref field, value))
-                // OnlyOnFaulted runs this continuation for a faulted task exclusively, so
-                // t.Exception is never null here — hence the two null-forgiving operators.
-                _ = TryNavigateToSelectedItemAsync().ContinueWith(
-                    t => OnNavigationFailed(t.Exception!.InnerException ?? t.Exception!, "TryNavigateToItemAsync"),
-                    TaskContinuationOptions.OnlyOnFaulted);
+                _ = TryNavigateToSelectedItemAsync(); // Reports its own failures.
         }
     }
 
@@ -145,7 +141,8 @@ public class NavigationService : ObservableObject, INavigationService
 
     /// <summary>
     /// Navigates to the selected item, unless a navigation is running: that one opens the selected item itself
-    /// before it ends.
+    /// before it ends. Nobody awaits it, so whatever goes wrong is reported here, on the thread the item was
+    /// selected on.
     /// </summary>
     private async Task TryNavigateToSelectedItemAsync()
     {
@@ -155,6 +152,10 @@ public class NavigationService : ObservableObject, INavigationService
         try
         {
             await OpenSelectedItemAsync();
+        }
+        catch (Exception ex)
+        {
+            OnNavigationFailed(ex, "TryNavigateToItemAsync");
         }
         finally
         {

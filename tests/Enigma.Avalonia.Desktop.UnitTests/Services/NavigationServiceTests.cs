@@ -104,6 +104,48 @@ public sealed class NavigationServiceTests
         Assert.Null(service.CurrentPage);
     }
 
+    /// <summary>
+    /// Whatever fails around a page, such as a binding to <see cref="NavigationService.CurrentPage"/>, is
+    /// reported where the navigation started, even after a page that answered from another thread: a handler
+    /// shows the failure on screen.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task AFailureAroundThePage_IsReportedOnTheThreadThatNavigated()
+    {
+        TaskCompletionSource<bool> leaving = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        NavigationItem first = new() { PageType = typeof(TestPageA) };
+        NavigationItem second = new() { PageType = typeof(TestPageB) };
+        NavigationService service = new()
+        {
+            PageFactory = item => item == first
+                ? new TestPageA { DataContext = new RecordingNavigationViewModel { DisappearingGate = leaving.Task } }
+                : new TestPageB(),
+        };
+        service.SelectedItem = first;
+        InvalidOperationException boom = new("binding failed");
+        service.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(NavigationService.CurrentPage) && service.CurrentPage is not TestPageA)
+                throw boom;
+        };
+        NavigationFailedEventArgs? failure = null;
+        var thread = 0;
+        service.NavigationFailed += (_, e) =>
+        {
+            thread = Environment.CurrentManagedThreadId;
+            failure = e;
+        };
+        var navigatingThread = Environment.CurrentManagedThreadId;
+
+        service.SelectedItem = second;
+        await Task.Run(() => leaving.SetResult(true), TestContext.Current.CancellationToken);
+        await TaskAssert.IsReachedAsync(() => failure is not null);
+
+        Assert.Same(boom, failure?.Exception);
+        Assert.Equal("TryNavigateToItemAsync", failure?.Phase);
+        Assert.Equal(navigatingThread, thread);
+    }
+
     /// <summary>An application that does not listen still finds the failure in Avalonia's log.</summary>
     [AvaloniaFact]
     public void AFailureNobodyListensTo_IsLogged()

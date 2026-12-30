@@ -356,9 +356,8 @@ clears the selection instead of highlighting the page it just opened. Put the en
   keeping a page the rail no longer points at. The default factory throws `ArgumentNullException`
   when an entry's `PageType` was never assigned. Setting `SelectedItem` to `null` clears `CurrentPage`
   without invoking the factory at all.
-- `NavigationFailed` for the `PageFactory`, `OnAppearingAsync` and `OnDisappearingAsync` phases is
-  raised on the UI thread. The `TryNavigateToItemAsync` phase comes from a task continuation and may
-  not be; marshal through `Dispatcher.UIThread` before touching UI from that branch.
+- `NavigationFailed` is raised on the thread the navigation started on, the UI thread in an application, so a
+  handler may touch the UI in every phase.
 - The template exposes `PART_Border`, `PART_Logo`, `PART_ItemsListBox` and `PART_FooterListBox`, and
   both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. Entries sit
   in plain `ListBox`es, so `ListBoxItem` selectors reach them; see [theming](theming.md) for the brush

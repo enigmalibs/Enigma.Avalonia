@@ -1,6 +1,6 @@
 # CODE-REVIEW-8FF6 — [Medium] `NavigationFailed` can be raised off the UI thread
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-8ff6-failed-thread`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -21,10 +21,10 @@ The last-resort branch reports from a `ContinueWith` continuation, which runs on
 
 ## 3. Acceptance criteria
 
-- [ ] Every phase is reported on the thread that navigated.
-- [ ] No `!` is needed any more.
-- [ ] The guide drops its warning.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Every phase is reported on the thread that navigated.
+- [x] No `!` is needed any more.
+- [x] The guide drops its warning.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

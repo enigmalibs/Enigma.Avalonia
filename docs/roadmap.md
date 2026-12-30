@@ -82,7 +82,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-7187 | [Medium] Repeated XAML instead of styles                                  | DONE   | docs/plan/CODE-REVIEW-7187.md |
 | CODE-REVIEW-F719 | [Medium] Failures leave no trace                                          | DONE   | docs/plan/CODE-REVIEW-F719.md |
 | CODE-REVIEW-0338 | [Medium] Demos alter the shared hosts                                     | DONE   | docs/plan/CODE-REVIEW-0338.md |
-| CODE-REVIEW-8FF6 | [Medium] NavigationFailed off UI thread                                   | TODO   | docs/plan/CODE-REVIEW-8FF6.md |
+| CODE-REVIEW-8FF6 | [Medium] NavigationFailed off UI thread                                   | DONE   | docs/plan/CODE-REVIEW-8FF6.md |
 | CODE-REVIEW-D1F1 | [Medium] Docking and rail untested                                        | TODO   | docs/plan/CODE-REVIEW-D1F1.md |
 | CODE-REVIEW-49E4 | [Medium] InfoBar tests wait on the clock                                  | TODO   | docs/plan/CODE-REVIEW-49E4.md |
 | CODE-REVIEW-56A1 | [Medium] Editors accept NaN, infinity                                     | TODO   | docs/plan/CODE-REVIEW-56A1.md |
