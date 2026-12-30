@@ -1,6 +1,6 @@
 # CODE-REVIEW-A501 — [Medium] `NavigationView` ignores entries that arrive after its template
 
-**Status:** TODO
+**Status:** DONE
 **Type:** CODE-REVIEW
 **Branch:** `review/code-review-a501-late-entries`
 **Run:** feature/2026-12-30-accent-net10-release
@@ -23,10 +23,10 @@ Entries bound or added once the rail is shown get no orientation class, so a hor
 
 ## 3. Acceptance criteria
 
-- [ ] Entries added later carry the orientation class.
-- [ ] A selection set before the entries is highlighted once they arrive.
-- [ ] No subscription to the entries' collection outlives the view.
-- [ ] Zero warnings, whole suite green; guides in step with the change.
+- [x] Entries added later carry the orientation class.
+- [x] A selection set before the entries is highlighted once they arrive.
+- [x] No subscription to the entries' collection outlives the view.
+- [x] Zero warnings, whole suite green; guides in step with the change.
 
 ## Decisions taken autonomously
 

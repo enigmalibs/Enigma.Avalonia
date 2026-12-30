@@ -360,8 +360,8 @@ clears the selection instead of highlighting the page it just opened. Put the en
 - The template exposes `PART_Border`, `PART_Logo`, `PART_ItemsListBox` and `PART_FooterListBox`, and
   both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. Entries sit
   in plain `ListBox`es, so `ListBoxItem` selectors reach them; see [theming](theming.md) for the brush
-  keys. Those pseudo-classes are stamped on when the template is applied and whenever `Orientation`
-  changes — not when the collections change, so populate `Items` and `FooterItems` before the rail is
-  shown.
+  keys.
+- `Items` and `FooterItems` may be filled or replaced once the rail is on screen, after a sign-in for
+  example. An entry selected before it was in the rail is highlighted as soon as it arrives.
 - `NavigationItem` is a control, so an instance belongs to exactly one rail: never share one between
   two `NavigationView`s, or move one between `Items` and `FooterItems` at runtime.

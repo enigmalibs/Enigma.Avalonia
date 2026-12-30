@@ -1,0 +1,156 @@
+using System;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Enigma.Avalonia.Desktop.Controls.Navigation;
+using Xunit;
+
+namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
+
+/// <summary>The rail draws two lists that behave as one, whenever their entries arrive.</summary>
+public sealed class NavigationViewTests
+{
+    /// <summary>Lets the rail react to a change, and lays it out.</summary>
+    /// <param name="window">The rail's window.</param>
+    private static void Settle(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+    }
+
+    /// <summary>Gets the entry a list of the rail highlights.</summary>
+    /// <param name="rail">The rail.</param>
+    /// <param name="footer">Whether to look at the footer.</param>
+    /// <returns>The highlighted entry, or <see langword="null"/>.</returns>
+    private static object? Highlighted(NavigationView rail, bool footer) => rail.GetVisualDescendants()
+        .OfType<ListBox>()
+        .Single(list => list.Name == (footer ? "PART_FooterListBox" : "PART_ItemsListBox"))
+        .SelectedItem;
+
+    /// <summary>An entry looks the same whether it was there from the start or not.</summary>
+    /// <param name="orientation">The rail's orientation.</param>
+    /// <param name="pseudoClass">The pseudo-class expected on every entry.</param>
+    [AvaloniaTheory]
+    [InlineData(NavigationOrientation.Horizontal, ":horizontal")]
+    [InlineData(NavigationOrientation.Vertical, ":vertical")]
+    public void ALateEntry_FollowsTheOrientation(NavigationOrientation orientation, string pseudoClass)
+    {
+        ObservableCollection<NavigationItem> items = [new() { Header = "Home" }];
+        ObservableCollection<NavigationItem> footer = [];
+        NavigationView rail = new() { Items = items, FooterItems = footer, Orientation = orientation };
+        var window = ControlCatalog.Realise(rail);
+
+        items.Add(new NavigationItem { Header = "Reports" });
+        footer.Add(new NavigationItem { Header = "Settings" });
+        Settle(window);
+
+        Assert.All(items.Concat(footer), item =>
+        {
+            Assert.Contains(pseudoClass, item.Classes);
+            Assert.Single(item.Classes, name => name is ":horizontal" or ":vertical");
+        });
+        window.Close();
+    }
+
+    /// <summary>An entry selected before it is in the rail is highlighted when it arrives.</summary>
+    /// <param name="footer">Whether it arrives in the footer.</param>
+    /// <param name="replace">Whether the whole collection is replaced, rather than added to.</param>
+    [AvaloniaTheory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void AnEntrySelectedEarly_IsHighlightedOnceItArrives(bool footer, bool replace)
+    {
+        NavigationItem reports = new() { Header = "Reports" };
+        ObservableCollection<NavigationItem> entries = [];
+        NavigationView rail = new() { SelectedItem = reports };
+        var property = footer ? NavigationView.FooterItemsProperty : NavigationView.ItemsProperty;
+        rail.SetValue(property, entries);
+        var window = ControlCatalog.Realise(rail);
+        Assert.Null(Highlighted(rail, footer));
+
+        if (replace)
+        {
+            rail.SetValue(property, new ObservableCollection<NavigationItem> { new() { Header = "Home" }, reports });
+        }
+        else
+        {
+            entries.Add(new NavigationItem { Header = "Home" });
+            entries.Add(reports);
+        }
+
+        Settle(window);
+
+        Assert.Same(reports, Highlighted(rail, footer));
+        Assert.Null(Highlighted(rail, !footer));
+        Assert.Same(reports, rail.SelectedItem);
+        window.Close();
+    }
+
+    /// <summary>Entries inserted, moved or removed around the selected one leave it highlighted.</summary>
+    [AvaloniaFact]
+    public void ChangesAroundTheSelectedEntry_LeaveItHighlighted()
+    {
+        NavigationItem reports = new() { Header = "Reports" };
+        ObservableCollection<NavigationItem> items = [reports, new() { Header = "Charts" }];
+        NavigationView rail = new() { Items = items, SelectedItem = reports };
+        var window = ControlCatalog.Realise(rail);
+
+        foreach (var change in new Action[]
+        {
+            () => items.Insert(0, new NavigationItem { Header = "Home" }),
+            () => items.Move(1, 2),
+            () => items.RemoveAt(0),
+        })
+        {
+            change();
+            Settle(window);
+            Assert.Same(reports, Highlighted(rail, footer: false));
+            Assert.Same(reports, rail.SelectedItem);
+        }
+
+        window.Close();
+    }
+
+    /// <summary>The application's collection outlives the window, and its event must not keep the rail alive.</summary>
+    /// <remarks>
+    /// The collection is empty: an entry is a control, and holds the list it was last shown in as its parent.
+    /// </remarks>
+    [AvaloniaFact]
+    public void ACollection_DoesNotKeepTheRailAlive()
+    {
+        ObservableCollection<NavigationItem> items = [];
+        var rail = ShowAndForget(items);
+
+        for (var i = 0; i < 5 && rail.IsAlive; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick(); // The renderer keeps a removed control until its next frame.
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        Assert.False(rail.IsAlive);
+        GC.KeepAlive(items);
+    }
+
+    /// <summary>Shows a rail, replaces it in its window, and keeps no reference to it.</summary>
+    /// <param name="items">The collection it shows.</param>
+    /// <returns>A weak reference to the rail.</returns>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static WeakReference ShowAndForget(ObservableCollection<NavigationItem> items)
+    {
+        NavigationView rail = new() { Items = items };
+        var window = ControlCatalog.Realise(rail);
+        window.Content = null;
+        Settle(window);
+        window.Close();
+        return new WeakReference(rail);
+    }
+}

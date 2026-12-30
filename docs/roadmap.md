@@ -77,7 +77,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-3EF9 | [Medium] Showcase resolves pages by hand                                  | DONE   | docs/plan/CODE-REVIEW-3EF9.md |
 | CODE-REVIEW-EF72 | [Medium] Disabled controls look enabled                                   | DONE   | docs/plan/CODE-REVIEW-EF72.md |
 | CODE-REVIEW-E599 | [Medium] Ribbon menu stays open                                           | DONE   | docs/plan/CODE-REVIEW-E599.md |
-| CODE-REVIEW-A501 | [Medium] Late rail entries are ignored                                    | TODO   | docs/plan/CODE-REVIEW-A501.md |
+| CODE-REVIEW-A501 | [Medium] Late rail entries are ignored                                    | DONE   | docs/plan/CODE-REVIEW-A501.md |
 | CODE-REVIEW-3DDE | [Medium] Second template mishandled                                       | TODO   | docs/plan/CODE-REVIEW-3DDE.md |
 | CODE-REVIEW-7187 | [Medium] Repeated XAML instead of styles                                  | TODO   | docs/plan/CODE-REVIEW-7187.md |
 | CODE-REVIEW-F719 | [Medium] Failures leave no trace                                          | TODO   | docs/plan/CODE-REVIEW-F719.md |
