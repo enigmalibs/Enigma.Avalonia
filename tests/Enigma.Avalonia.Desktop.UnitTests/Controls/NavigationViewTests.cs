@@ -163,6 +163,70 @@ public sealed class NavigationViewTests
         window.Close();
     }
 
+    /// <summary>
+    /// A rail that shows entries can be turned: the entries lie side by side, then one under the other again.
+    /// An entry is a control, and must never be given a second cell while the first still holds it.
+    /// </summary>
+    [AvaloniaFact]
+    public void TurningTheRail_WithEntriesOnScreen_KeepsThem()
+    {
+        NavigationItem[] items = [new() { Header = "Home" }, new() { Header = "Charts" }, new() { Header = "Files" }];
+        NavigationItem[] footer = [new() { Header = "Settings" }];
+        NavigationView rail = new() { Items = items, FooterItems = footer, SelectedItem = items[1] };
+        var window = ControlCatalog.Realise(rail);
+        Assert.True(Top(items[0]) < Top(items[1]));
+
+        rail.Orientation = NavigationOrientation.Horizontal;
+        Settle(window);
+
+        Assert.All(items.Concat(footer), item => Assert.Contains(item, rail.GetVisualDescendants()));
+        Assert.True(Left(items[0]) < Left(items[1]));
+        Assert.True(Left(items[1]) < Left(items[2]));
+        Assert.Equal(Top(items[0]), Top(items[1]));
+        Assert.Same(items[1], Highlighted(rail, footer: false));
+
+        rail.Orientation = NavigationOrientation.Vertical;
+        Settle(window);
+
+        Assert.All(items.Concat(footer), item => Assert.Contains(item, rail.GetVisualDescendants()));
+        Assert.Equal(Left(items[0]), Left(items[1]));
+        Assert.True(Top(items[0]) < Top(items[1]));
+        Assert.True(Top(items[1]) < Top(items[2]));
+        Assert.Same(items[1], Highlighted(rail, footer: false));
+        window.Close();
+
+        double Left(NavigationItem item) => item.TranslatePoint(default, rail)!.Value.X; // Shown: the point exists.
+        double Top(NavigationItem item) => item.TranslatePoint(default, rail)!.Value.Y; // Shown: the point exists.
+    }
+
+    /// <summary>
+    /// The line between the rail and the content is the rail's own <c>BorderThickness</c>: on the right of a
+    /// vertical rail and at the top of a horizontal one unless the application says otherwise.
+    /// </summary>
+    /// <param name="orientation">The rail's orientation.</param>
+    /// <param name="left">The expected thickness on the left.</param>
+    /// <param name="top">The expected thickness at the top.</param>
+    /// <param name="right">The expected thickness on the right.</param>
+    /// <param name="bottom">The expected thickness at the bottom.</param>
+    [AvaloniaTheory]
+    [InlineData(NavigationOrientation.Vertical, 0, 0, 2, 0)]
+    [InlineData(NavigationOrientation.Horizontal, 0, 2, 0, 0)]
+    public void TheSeparator_IsTheRailsBorderThickness(NavigationOrientation orientation, double left, double top, double right, double bottom)
+    {
+        NavigationView rail = new() { Orientation = orientation, Items = new[] { new NavigationItem { Header = "Home" } } };
+        var window = ControlCatalog.Realise(rail);
+        var border = rail.GetVisualDescendants().OfType<Border>().Single(child => child.Name == "PART_Border");
+
+        Assert.Equal(new Thickness(left, top, right, bottom), rail.BorderThickness);
+        Assert.Equal(rail.BorderThickness, border.BorderThickness);
+
+        rail.BorderThickness = new Thickness(1, 0, 0, 0);
+        Settle(window);
+
+        Assert.Equal(new Thickness(1, 0, 0, 0), border.BorderThickness);
+        window.Close();
+    }
+
     /// <summary>The application's collection outlives the window, and its event must not keep the rail alive.</summary>
     /// <remarks>
     /// The collection is empty: an entry is a control, and holds the list it was last shown in as its parent.

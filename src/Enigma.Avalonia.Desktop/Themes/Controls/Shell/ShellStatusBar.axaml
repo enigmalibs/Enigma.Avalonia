@@ -1,0 +1,62 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="using:Enigma.Avalonia.Desktop.Controls.Shell">
+
+  <Design.PreviewWith>
+    <Border Width="480">
+      <shell:ShellStatusBar>
+        <TextBlock Text="Ready" />
+        <shell:ShellStatusBar.RightItems>
+          <TextBlock Text="UTF-8" />
+          <TextBlock Text="Ln 12, Col 4" />
+        </shell:ShellStatusBar.RightItems>
+      </shell:ShellStatusBar>
+    </Border>
+  </Design.PreviewWith>
+
+  <!-- Foreground and FontSize are set on the bar and inherited by its items, so an item that sets its own
+       keeps it. -->
+  <ControlTheme x:Key="{x:Type shell:ShellStatusBar}" TargetType="shell:ShellStatusBar">
+    <Setter Property="Height" Value="26" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}"
+                BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}">
+          <DockPanel>
+            <ItemsControl x:Name="PART_RightItems"
+                          DockPanel.Dock="Right"
+                          VerticalAlignment="Center"
+                          ItemsSource="{Binding RightItems, RelativeSource={RelativeSource TemplatedParent}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="16" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <!-- Clipped, so a long message on the left is cut short and never runs under the right items -->
+            <ItemsControl x:Name="PART_LeftItems"
+                          VerticalAlignment="Center"
+                          Margin="0,0,16,0"
+                          ClipToBounds="True"
+                          ItemsSource="{Binding LeftItems, RelativeSource={RelativeSource TemplatedParent}}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <StackPanel Orientation="Horizontal" Spacing="16" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

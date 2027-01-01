@@ -1,11 +1,13 @@
 using Avalonia.Controls;
+using Enigma.Avalonia.Desktop.Controls.Shell;
 using Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
 namespace Enigma.Avalonia.Desktop.Showcase.Views;
 
-/// <summary>The showcase's main window: the navigation shell plus the dialog, overlay and info bar
-/// hosts the library's services drive.</summary>
-public partial class MainWindow : Window
+/// <summary>The showcase's main window: a <see cref="ShellWindow"/>, which draws the title bar and owns the
+/// dialog, overlay and info bar hosts the library's services drive. Its regions are added in
+/// <c>App.axaml.cs</c>.</summary>
+public partial class MainWindow : ShellWindow
 {
     /// <summary>Set once the user has confirmed the close, so the second Close() goes through.</summary>
     private bool _forceClose;

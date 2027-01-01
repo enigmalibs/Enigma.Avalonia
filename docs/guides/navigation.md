@@ -6,6 +6,11 @@ which one is selected, and `INavigationService`, the singleton that owns those e
 page for the selected one and publishes it as `CurrentPage`. Bind a `ContentControl` to `CurrentPage`
 and the shell is complete.
 
+A [`ShellWindow`](shell.md) does that binding for you: `AddNavigationBar` with the service places the
+rail, on the side you choose, and shows `CurrentPage` as the window's content. Everything below about
+the service, the pages and their lifecycle applies unchanged; only the markup of the first sample
+goes away.
+
 Pages are never constructed by the library itself. `INavigationService.PageFactory` is a
 `Func<NavigationItem, Control>` mapping an entry to a ready-to-display `Control` with its
 `DataContext` already set. The default factory calls `Activator.CreateInstance` on the entry's
@@ -37,12 +42,13 @@ The two controls carry presentation state only — no routing, no page construct
 | `NavigationView.SelectedItem` | `NavigationItem?` | `null` | Selection across *both* lists — picking in one clears the other. Binds two-way by default. |
 | `NavigationView.Logo` | `object?` | `null` | Free-form content before the entries; collapsed while `null`. |
 | `NavigationView.Orientation` | `NavigationOrientation` | `Vertical` | `Vertical` for a side rail, `Horizontal` for a top or bottom bar. |
-| `NavigationView.PaneSize` | `double` | `90` | Cross-axis extent: the rail's `Width` when vertical, its `MaxHeight` when horizontal. |
-| `NavigationItem.Header` | `string?` | `null` | The label under the icon. Wraps on whitespace. |
-| `NavigationItem.IconData` | `Geometry?` | `null` | Path geometry drawn at 24×24 through a `PathIcon`. |
+| `NavigationView.DisplayMode` | `NavigationDisplayMode` | `LargeIconWithTitleBelow` | How every entry is drawn: a large or a small icon, with the title below it, beside it, or as a tooltip. |
+| `NavigationView.PaneSize` | `double` | `90` | Cross-axis extent: the rail's `Width` when vertical, its `MaxHeight` when horizontal. The theme sizes the other display modes; a value you set wins. |
+| `NavigationItem.Header` | `string?` | `null` | The entry's title: a label below or beside the icon, or the tooltip, as the rail's `DisplayMode` says. |
+| `NavigationItem.IconData` | `Geometry?` | `null` | Path geometry drawn through a `PathIcon`, at 24×24 in the large modes and 18×18 in the small ones. |
 | `NavigationItem.PageType` | `Type` | `null` | The page's View type. Also what `NavigateToAsync` matches a `Control` against. |
 | `NavigationItem.PageViewModelType` | `Type` | `null` | The page's ViewModel type, for the factory to resolve. |
-| `NavigationItem.LabelMaxWidth` | `double` | `72` | Caps the label width in horizontal orientation only. |
+| `NavigationItem.LabelMaxWidth` | `double` | `72` | Caps the label width in horizontal orientation, where the title is below the icon. |
 
 ## Key types
 
@@ -51,6 +57,7 @@ The two controls carry presentation state only — no routing, no page construct
 | `NavigationView` | `Enigma.Avalonia.Desktop.Controls.Navigation` | The rail control. A `TemplatedControl`, not an `ItemsControl`. |
 | `NavigationItem` | `Enigma.Avalonia.Desktop.Controls.Navigation` | One entry. Also a `TemplatedControl` — an entry is a control, not a data object. |
 | `NavigationOrientation` | `Enigma.Avalonia.Desktop.Controls.Navigation` | `Vertical` or `Horizontal`. |
+| `NavigationDisplayMode` | `Enigma.Avalonia.Desktop.Controls.Navigation` | The four ways of drawing an entry. |
 | `INavigationService` | `Enigma.Avalonia.Desktop.Services` | The navigation surface. Registered as a singleton; inject it. |
 | `NavigationService` | `Enigma.Avalonia.Desktop.Services` | The implementation. An `ObservableObject`, so `CurrentPage` and `SelectedItem` are bindable. |
 | `INavigationViewModel` | `Enigma.Avalonia.Desktop.Services` | Optional page lifecycle: `OnAppearingAsync` and `OnDisappearingAsync`. |
@@ -144,6 +151,48 @@ public class MainWindowViewModel : ObservableObject
         };
 }
 ```
+
+### Choosing how the entries are drawn
+
+`DisplayMode` sets the size of the icon and the place of the title for the whole rail. The default is
+the first row, which is what the rail always drew.
+
+| `NavigationDisplayMode` | Icon | Title | Vertical width | Horizontal height |
+|-------------------------|------|-------|----------------|-------------------|
+| `LargeIconWithTitleBelow` | 24 | Below the icon, wrapping | 90 | up to 90 |
+| `LargeIconWithTooltip` | 24 | Tooltip | 56 | up to 56 |
+| `SmallIconWithTitleBeside` | 18 | Beside the icon, on one line | 220 | up to 44 |
+| `SmallIconWithTooltip` | 18 | Tooltip | 44 | up to 44 |
+
+```xml
+<nav:NavigationView DockPanel.Dock="Left"
+                    Items="{Binding Navigation.Items}"
+                    FooterItems="{Binding Navigation.FooterItems}"
+                    SelectedItem="{Binding Navigation.SelectedItem}"
+                    DisplayMode="SmallIconWithTitleBeside" />
+```
+
+The sizes in the table come from the theme. Set `PaneSize` yourself and it is kept in every mode, for a
+wider list of titles for instance:
+
+```xml
+<nav:NavigationView DisplayMode="SmallIconWithTitleBeside"
+                    PaneSize="260" />
+```
+
+The mode can change while the rail is on screen, and an entry added later follows it. Bind it to let the
+user choose between a compact rail and a labelled one:
+
+```xml
+<nav:NavigationView DisplayMode="{Binding RailDisplayMode}" />
+```
+
+```csharp
+public NavigationDisplayMode RailDisplayMode { get; set => SetProperty(ref field, value); }
+```
+
+In the two tooltip modes an entry shows its `Header` when the pointer rests anywhere on its cell. A
+tooltip you set on an entry yourself is never replaced.
 
 ### Resolving pages from the container
 
@@ -358,10 +407,25 @@ clears the selection instead of highlighting the page it just opened. Put the en
   without invoking the factory at all.
 - `NavigationFailed` is raised on the thread the navigation started on, the UI thread in an application, so a
   handler may touch the UI in every phase.
+- The selected entry is marked with the accent: a bar on its left edge and a faint tint behind it,
+  between two neutral rules, with the title in semi-bold. In a horizontal rail the bar lies on the bottom
+  edge. The other entries stand back until the pointer is over them.
+- The line between the rail and the content is the rail's own `BorderThickness`: `0,0,2,0` by default,
+  `0,2,0,0` when horizontal. Set it to move the line — `2,0,0,0` for a rail on the right of the content,
+  `0,0,0,2` for a bar above it — or to remove it.
+- `Orientation` and `DisplayMode` can change while the rail is on screen; the entries stay, and so
+  does the selection.
 - The template exposes `PART_Border`, `PART_Logo`, `PART_ItemsListBox` and `PART_FooterListBox`, and
-  both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. Entries sit
-  in plain `ListBox`es, so `ListBoxItem` selectors reach them; see [theming](theming.md) for the brush
-  keys.
+  both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. See
+  [theming](theming.md) for the brush keys.
+- Entries sit in plain `ListBox`es, but the `ListBoxItem` around an entry paints nothing: the entry draws
+  its own hover and its own selection. Restyle them on the entry, which carries `:selected` while it is the
+  rail's `SelectedItem`, next to the usual `:pointerover`.
+- An entry's own template exposes `PART_Root`, `PART_Icon` and `PART_Header`, and what marks the entry:
+  `PART_Indicator` (the accent bar), `PART_Tint` (the accent tint) and `PART_Band` (the hover band, and the
+  two rules). It carries one pseudo-class for the rail's display mode: `:large-below`, `:large-tooltip`,
+  `:small-beside` or `:small-tooltip`. An entry fills its cell of the rail, and the cell's padding is the
+  entry's `Padding`.
 - `Items` and `FooterItems` may be filled or replaced once the rail is on screen, after a sign-in for
   example. An entry selected before it was in the rail is highlighted as soon as it arrives.
 - `NavigationItem` is a control, so an instance belongs to exactly one rail: never share one between

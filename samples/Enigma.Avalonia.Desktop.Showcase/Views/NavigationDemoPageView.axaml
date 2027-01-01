@@ -29,7 +29,16 @@
       <TextBlock Classes="page-title"
                  Text="Navigation" />
       <TextBlock Classes="hint"
-                 Text="Changing page from code, and refusing to leave one. Both go through the same navigation service the rail uses." />
+                 Text="How the rail draws its entries, changing page from code, and refusing to leave a page. The last two go through the same navigation service the rail uses." />
+
+      <!-- The values are the enum's own member names: this is what a developer writes. -->
+      <controls:SettingsCard Header="Display mode"
+                             Description="NavigationView.DisplayMode — watch the window's rail"
+                             IconData="{ei:IconGeometry Sidebar}">
+        <ComboBox ItemsSource="{Binding DisplayModes}"
+                  SelectedItem="{Binding Shell.NavigationDisplayMode}"
+                  MinWidth="240" />
+      </controls:SettingsCard>
 
       <controls:SettingsCardExpander Header="Navigating from code"
                                      Description="NavigateToAsync takes any Control, listed on the rail or not"
@@ -37,7 +46,7 @@
                                      IsExpanded="True">
         <StackPanel Spacing="12">
           <TextBlock Classes="hint"
-                     Text="After the page changes, the service looks for a navigation item whose PageType matches the Control. Watch the rail on the left as each of these runs." />
+                     Text="After the page changes, the service looks for a navigation item whose PageType matches the Control. Watch the window's rail as each of these runs." />
 
           <controls:SettingsCard Header="Go to Settings"
                                  Description="On the rail's footer — its item becomes the selected one"

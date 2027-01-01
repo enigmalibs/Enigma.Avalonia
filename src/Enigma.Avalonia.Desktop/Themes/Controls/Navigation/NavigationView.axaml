@@ -3,32 +3,41 @@
                     xmlns:controls="using:Enigma.Avalonia.Desktop.Controls.Navigation">
 
   <ControlTheme x:Key="{x:Type controls:NavigationView}" TargetType="controls:NavigationView">
+    <!-- The separator between the rail and the content: on the right by default, for a rail on the left.
+         It is the control's own BorderThickness, so a rail placed elsewhere says where its line goes. -->
+    <Setter Property="BorderThickness" Value="0,0,2,0" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border x:Name="PART_Border"
                 Background="{DynamicResource EnigmaSurfaceBrush}"
-                BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
-                BorderThickness="0,0,1,0"
+                BorderBrush="{DynamicResource EnigmaBorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
                 Width="{TemplateBinding PaneSize}">
           <DockPanel>
-            <!-- For the two lists only: the logo is the application's own content. -->
+            <!-- For the two lists only: the logo is the application's own content.
+                 An entry fills its cell and carries the padding itself (NavigationItem.axaml). -->
             <DockPanel.Styles>
               <Style Selector="ListBox.rail > ListBoxItem">
-                <Setter Property="HorizontalContentAlignment" Value="Center" />
-                <Setter Property="VerticalContentAlignment" Value="Center" />
-                <Setter Property="Padding" Value="8" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
               </Style>
+              <!-- The list item paints nothing: the entry draws its own hover and selection. Every other
+                   state of the list item is one of these three, or a combination of them. -->
               <Style Selector="ListBox.rail > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
               </Style>
               <Style Selector="ListBox.rail > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+                <Setter Property="Background" Value="Transparent" />
               </Style>
-              <Style Selector="ListBox.rail > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-              </Style>
-              <Style Selector="ListBox.rail > ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+              <!-- Horizontal orientation: the panel the entries are in lies down. It is not replaced by
+                   another panel: an entry is a control, and a list that changes panel while it shows
+                   entries builds the new cells before the old ones have let go of them. -->
+              <Style Selector="controls|NavigationView:horizontal ListBox.rail VirtualizingStackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
               </Style>
             </DockPanel.Styles>
 
@@ -56,9 +65,29 @@
       </ControlTemplate>
     </Setter>
 
-    <!-- Horizontal orientation: border on bottom, horizontal layout -->
+    <!-- The size that fits each display mode other than the default, whose 90 is the property's own
+         default. These are the theme's values: a PaneSize set on the control wins over them. A horizontal
+         bar is as high as the entries need, and only the title below the icon needs more than 44. -->
+    <Style Selector="^[DisplayMode=LargeIconWithTooltip]">
+      <Setter Property="PaneSize" Value="56" />
+    </Style>
+    <Style Selector="^[DisplayMode=SmallIconWithTitleBeside]">
+      <Setter Property="PaneSize" Value="220" />
+    </Style>
+    <Style Selector="^[DisplayMode=SmallIconWithTooltip]">
+      <Setter Property="PaneSize" Value="44" />
+    </Style>
+    <Style Selector="^:horizontal[DisplayMode=SmallIconWithTitleBeside]">
+      <Setter Property="PaneSize" Value="44" />
+    </Style>
+
+    <!-- Horizontal orientation: the separator is at the top by default, for a bar at the bottom -->
+    <Style Selector="^:horizontal">
+      <Setter Property="BorderThickness" Value="0,2,0,0" />
+    </Style>
+
+    <!-- Horizontal orientation: horizontal layout -->
     <Style Selector="^:horizontal /template/ Border#PART_Border">
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
       <Setter Property="Width" Value="NaN" />
       <Setter Property="MaxHeight" Value="{Binding PaneSize, RelativeSource={RelativeSource TemplatedParent}}" />
     </Style>
@@ -77,11 +106,6 @@
     <Style Selector="^:horizontal /template/ ListBox">
       <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
       <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-      <Setter Property="ItemsPanel">
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" />
-        </ItemsPanelTemplate>
-      </Setter>
     </Style>
   </ControlTheme>
 

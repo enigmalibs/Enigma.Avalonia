@@ -19,7 +19,7 @@
 
     <TextBlock TextWrapping="Wrap"
                Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
-               Text="This Control has no navigation item. NavigateToAsync looked for one matching its type, found none, and cleared the rail's selection — so nothing on the left is highlighted while you are here." />
+               Text="This Control has no navigation item. NavigateToAsync looked for one matching its type, found none, and cleared the rail's selection — so nothing in the rail is highlighted while you are here." />
 
     <TextBlock TextWrapping="Wrap"
                Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"

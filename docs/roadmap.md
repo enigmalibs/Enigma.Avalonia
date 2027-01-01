@@ -95,6 +95,25 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | CODE-REVIEW-B4CA | [Low] Three oversized files                                               | DONE   | docs/plan/CODE-REVIEW-B4CA.md |
 | CODE-REVIEW-803B | [Low] Stale comments and leftovers                                        | DONE   | docs/plan/CODE-REVIEW-803B.md |
 | FEATURE-73B2     | Release 1.4.0 of both packages                                            | DONE   | docs/plan/FEATURE-73B2.md     |
+| FEATURE-7D44     | Navigation display modes                                                  | DONE   | docs/plan/FEATURE-7D44.md     |
+| - PHASE01        | Display mode enum, rail and item                                          | DONE   | (in FEATURE-7D44.md)          |
+| - PHASE02        | Showcase switch and guide                                                 | DONE   | (in FEATURE-7D44.md)          |
+| FEATURE-688D     | Shell window with custom title bar                                        | DONE   | docs/plan/FEATURE-688D.md     |
+| - PHASE01        | Window and custom title bar                                               | DONE   | (in FEATURE-688D.md)          |
+| - PHASE02        | Menu, navigation, status, right panel                                     | DONE   | (in FEATURE-688D.md)          |
+| - PHASE03        | Add… configuration API                                                    | DONE   | (in FEATURE-688D.md)          |
+| - PHASE04        | Showcase runs on the shell                                                | DONE   | (in FEATURE-688D.md)          |
+| - PHASE05        | Shell guide and READMEs                                                   | DONE   | (in FEATURE-688D.md)          |
+| FEATURE-AA4E     | Look lab: restyling suggestions                                           | DONE   | docs/plan/FEATURE-AA4E.md     |
+| - PHASE01        | Lab page, settings cards                                                  | DONE   | (in FEATURE-AA4E.md)          |
+| - PHASE02        | Dialog, overlay, info bar                                                 | DONE   | (in FEATURE-AA4E.md)          |
+| - PHASE03        | Navigation                                                                | DONE   | (in FEATURE-AA4E.md)          |
+| - PHASE04        | Editors                                                                   | DONE   | (in FEATURE-AA4E.md)          |
+| FEATURE-0F3A     | Chosen looks: navigation and editors                                      | DONE   | docs/plan/FEATURE-0F3A.md     |
+| - PHASE01        | Navigation rail look                                                      | DONE   | (in FEATURE-0F3A.md)          |
+| - PHASE02        | Editors look                                                              | DONE   | (in FEATURE-0F3A.md)          |
+| - PHASE03        | Remove the look lab                                                       | DONE   | (in FEATURE-0F3A.md)          |
+| FEATURE-24EC     | Release 1.5.0 of both packages                                            | DONE   | docs/plan/FEATURE-24EC.md     |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything
