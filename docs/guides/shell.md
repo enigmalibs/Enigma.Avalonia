@@ -502,7 +502,7 @@ working, and what has not.
 | Where | What was run | Result |
 |-------|--------------|--------|
 | Avalonia's headless platform | The library's test suite, and rendered frames of every region in the Dark and Light variants | All regions, both menu places, the four rail sides, the hosts, the title bar's press rule, maximize and restore, the two-way panel binding. |
-| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
+| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 24 px, in both variants. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
 | Linux, X11 | Dragging the title bar, double-clicking it, resizing by the border, with a real pointer | **Not exercised.** The code path is covered on the headless platform only. |
 | Windows | — | **Not run.** |
 | macOS | — | **Not run.** |
@@ -547,6 +547,14 @@ ship there.
 - The theme is looked up by `ShellWindow` for the class and for every class derived from it, so your
   `MainWindow` needs no theme of its own.
 - The title bar stays in full screen; dragging and double-clicking it do nothing there.
+- On X11 Avalonia draws the window's border and its shadow itself, and the shell themes both: the
+  border takes `EnigmaBorderBrush`, and the shadow is a soft one with 24 px of room on every side.
+  That room is part of the platform window, because Avalonia's X11 backend does not tell the window
+  manager where the shadow is. The window is resized from anywhere in those 24 px, a click there does
+  not reach a window behind, and the window manager places, snaps and tiles the window by its outer
+  edge, shadow included. A maximized window has neither border nor shadow.
+- To draw another border or another shadow, give the window a `WindowDecorationsTheme` of your own, a
+  `ControlTheme` for Avalonia's `WindowDrawnDecorations`: the shell then leaves the decorations to it.
 - The right panel has a fixed width, `RightPanelWidth`; the user cannot resize it, and it is always on
   the right.
 - `ShellStatusBar` items are controls. Items at the left end are clipped when the bar is too narrow

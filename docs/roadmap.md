@@ -116,7 +116,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | FEATURE-24EC     | Release 1.5.0 of both packages                                            | DONE        | docs/plan/FEATURE-24EC.md     |
 | FEATURE-1ED3     | Shell window corners, shadow, title bar                                   | IN PROGRESS | docs/plan/FEATURE-1ED3.md     |
 | - PHASE01        | Taller title bar                                                          | DONE        | (in FEATURE-1ED3.md)          |
-| - PHASE02        | Larger, softer window shadow                                              | TODO        | (in FEATURE-1ED3.md)          |
+| - PHASE02        | Larger, softer window shadow                                              | DONE        | (in FEATURE-1ED3.md)          |
 | - PHASE03        | Rounded window corners                                                    | TODO        | (in FEATURE-1ED3.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,

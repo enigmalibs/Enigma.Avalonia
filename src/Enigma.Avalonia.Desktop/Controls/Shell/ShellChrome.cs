@@ -3,29 +3,52 @@ using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.MarkupExtensions;
+using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 
 namespace Enigma.Avalonia.Desktop.Controls.Shell;
 
 /// <summary>
-/// What a <see cref="ShellWindow"/> has to know about the platform's window chrome: the border Avalonia
-/// draws where the platform draws none, and which presses on a title bar are the title bar's.
+/// What a <see cref="ShellWindow"/> has to know about the platform's window chrome: the border and the
+/// shadow Avalonia draws where the platform draws none, and which presses on a title bar are the title
+/// bar's.
 /// </summary>
 internal static class ShellChrome
 {
     /// <summary>
-    /// Builds the theme that gives the border Avalonia draws itself, where the platform draws none (X11), the
-    /// colour of this library's borders. The platform theme's own is a much brighter line.
+    /// The room Avalonia keeps on every side of the window for the shadow it draws itself. The platform
+    /// theme keeps 8, which its own shadow does not fit in.
     /// </summary>
     /// <remarks>
-    /// The border is not part of the window's template: it belongs to <see cref="WindowDrawnDecorations"/>,
+    /// The room is part of the platform window: the X11 backend does not tell the window manager where the
+    /// shadow is, so the window is resized from anywhere in it, and snaps by its outer edge.
+    /// </remarks>
+    public const double DrawnShadowRoom = 24;
+
+    /// <summary>
+    /// The shadow Avalonia draws itself: a faint one close to the edge, and a wide one that falls below the
+    /// window. Each ends inside <see cref="DrawnShadowRoom"/>, so neither is cut off by the edge of the
+    /// platform window, which is what makes a shadow look hard.
+    /// </summary>
+    public static readonly BoxShadows DrawnShadow = new(
+        new BoxShadow { OffsetY = 1, Blur = 6, Color = Color.FromArgb(0x1A, 0, 0, 0) },
+        [new BoxShadow { OffsetY = 4, Blur = 32, Color = Color.FromArgb(0x4D, 0, 0, 0) }]);
+
+    /// <summary>
+    /// Builds the theme of what Avalonia draws itself around the window, where the platform draws none of
+    /// it (X11): the border in the colour of this library's borders, and a shadow the size of the ones a
+    /// desktop gives its windows. The platform theme's own are a much brighter line, and a small, hard
+    /// shadow.
+    /// </summary>
+    /// <remarks>
+    /// Neither is part of the window's template: they belong to <see cref="WindowDrawnDecorations"/>,
     /// themed through <see cref="Window.WindowDecorationsTheme"/>. The theme built here derives from the
-    /// platform theme's and changes that one brush.
+    /// platform theme's, and changes the border's brush, the shadow and the room the shadow is given.
     /// </remarks>
     /// <param name="window">The window, whose resources hold the platform theme's.</param>
     /// <returns>The theme, or <see langword="null"/> when the platform theme has none to derive from.</returns>
-    public static ControlTheme? CreateDrawnBorderTheme(Window window)
+    public static ControlTheme? CreateDrawnDecorationsTheme(Window window)
     {
         if (!window.TryFindResource(typeof(WindowDrawnDecorations), window.ActualThemeVariant, out var found)) return null;
         if (found is not ControlTheme platformTheme) return null;
@@ -35,8 +58,15 @@ internal static class ShellChrome
         Style border = new(x => x.Nesting().Class(":has-border").Template().OfType<Border>().Name("PART_WindowBorder"));
         border.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("EnigmaBorderBrush")));
 
+        // The same selector as the platform theme's own shadow: of two styles that depend on the same
+        // state, the derived theme's is the one applied.
+        Style shadow = new(x => x.Nesting().Class(":has-shadow").Template().OfType<Border>().Name("PART_WindowBorder"));
+        shadow.Setters.Add(new Setter(Border.BoxShadowProperty, DrawnShadow));
+
         ControlTheme theme = new(typeof(WindowDrawnDecorations)) { BasedOn = platformTheme };
+        theme.Setters.Add(new Setter(WindowDrawnDecorations.DefaultShadowThicknessProperty, new Thickness(DrawnShadowRoom)));
         theme.Add(border);
+        theme.Add(shadow);
         return theme;
     }
 

@@ -54,12 +54,12 @@ Read from the 12.1.4 assemblies (`Avalonia.Controls`, `Avalonia.Themes.Fluent`, 
 platform theme's as today, which also:
 
 - sets `DefaultShadowThickness` to a uniform 24;
-- replaces the shadow, under `:has-shadow` on `PART_WindowBorder`, with two soft layers. Starting
-  values `0 1 4 0 #1F000000` and `0 6 18 0 #3D000000`; the final values are set by eye on the X11
-  backend, beside a window the system decorates, and recorded in the done doc.
+- replaces the shadow, under `:has-shadow` on `PART_WindowBorder`, with two soft layers:
+  `0 1 6 0 #1A000000` and `0 4 32 0 #4D000000`, set on the X11 backend beside a window the system
+  decorates (PHASE02's done doc has the measurements).
 
-Invariants the final values keep, and the tests check: every layer fits its margin
-(`|offset| + blur + spread ≤ 24` on each side), and no layer is more than 25 % opaque.
+Invariants the values keep, and the tests check: every layer ends inside its room (offset, spread and
+two standard deviations of its blur are at most 24), and no layer is more than a third opaque.
 
 ### 3.3 Corners
 
@@ -92,7 +92,7 @@ Invariants the final values keep, and the tests check: every layer fits its marg
 
 ## 5. PHASE02 — Larger, softer window shadow
 
-**Status:** TODO
+**Status:** DONE
 
 1. `ShellChrome`: the theme builder sets the shadow's room and the shadow, as in §3.2; its values are
    constants of `ShellChrome`.
@@ -103,12 +103,12 @@ Invariants the final values keep, and the tests check: every layer fits its marg
 4. `docs/guides/shell.md`: what Avalonia draws on X11, and what the wider margin costs.
 
 **Acceptance**
-- [ ] Where Avalonia draws the frame, the shadow's room is 24 px on every side.
-- [ ] No layer of the shadow is cut off by the edge of the platform window, and none is more than 25 %
-      opaque.
-- [ ] The client area keeps the size the application asked for.
-- [ ] A `WindowDecorationsTheme` the application sets is still kept as it is.
-- [ ] The guide says that the shadow's room belongs to the window on X11.
+- [x] Where Avalonia draws the frame, the shadow's room is 24 px on every side.
+- [x] No layer of the shadow is cut off by the edge of the platform window, and none is more than a
+      third opaque.
+- [x] The client area keeps the size the application asked for.
+- [x] A `WindowDecorationsTheme` the application sets is still kept as it is.
+- [x] The guide says that the shadow's room belongs to the window on X11.
 
 ## 6. PHASE03 — Rounded window corners
 

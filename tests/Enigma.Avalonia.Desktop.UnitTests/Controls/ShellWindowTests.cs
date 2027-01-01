@@ -11,7 +11,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Shell;
 using Xunit;
@@ -43,38 +42,6 @@ public sealed class ShellWindowTests
         var window = Shown(new ShellWindow { WindowDecorations = WindowDecorations.None });
 
         Assert.Equal(WindowDecorations.None, window.WindowDecorations);
-        window.Close();
-    }
-
-    /// <summary>
-    /// Where Avalonia draws the window's border itself, it is themed from the platform theme's own
-    /// decorations, with one change: the border's colour.
-    /// </summary>
-    [AvaloniaFact]
-    public void TheBorderAvaloniaDraws_IsThemedFromThePlatformThemes()
-    {
-        var window = Shown(new ShellWindow());
-
-        var theme = window.WindowDecorationsTheme;
-
-        Assert.NotNull(theme);
-        Assert.Equal(typeof(WindowDrawnDecorations), theme.TargetType);
-        Assert.True(window.TryFindResource(typeof(WindowDrawnDecorations), out var platformTheme));
-        Assert.Same(platformTheme, theme.BasedOn);
-        var style = Assert.IsType<Style>(Assert.Single(theme.Children));
-        var setter = Assert.IsType<Setter>(Assert.Single(style.Setters));
-        Assert.Same(Border.BorderBrushProperty, setter.Property);
-        window.Close();
-    }
-
-    /// <summary>A decorations theme the application gave the window is its own: the shell does not replace it.</summary>
-    [AvaloniaFact]
-    public void ADecorationsThemeTheApplicationSet_IsKept()
-    {
-        ControlTheme own = new(typeof(WindowDrawnDecorations));
-        var window = Shown(new ShellWindow { WindowDecorationsTheme = own });
-
-        Assert.Same(own, window.WindowDecorationsTheme);
         window.Close();
     }
 

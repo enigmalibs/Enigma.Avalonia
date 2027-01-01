@@ -446,7 +446,7 @@ public class ShellWindow : Window
         UpdateMenuBar();
         UpdateRightPanel();
         UpdateModal();
-        ApplyDrawnBorderTheme();
+        ApplyDrawnDecorationsTheme();
     }
 
     /// <summary>Keeps the window's pseudo-classes, and the place of its menu bar, in step with its properties.</summary>
@@ -495,14 +495,14 @@ public class ShellWindow : Window
     private void OnIsModalChanged(object? sender, EventArgs e) => UpdateModal();
 
     /// <summary>
-    /// Gives the border Avalonia draws itself, where the platform draws none, the colour of this library's
-    /// borders. The theme is set as a style would set it, so one the application gives the window wins.
+    /// Gives the border and the shadow Avalonia draws itself, where the platform draws none, the look of
+    /// this library. The theme is set as a style would set it, so one the application gives the window wins.
     /// </summary>
-    private void ApplyDrawnBorderTheme()
+    private void ApplyDrawnDecorationsTheme()
     {
         if (IsSet(WindowDecorationsThemeProperty)) return;
 
-        if (ShellChrome.CreateDrawnBorderTheme(this) is { } theme)
+        if (ShellChrome.CreateDrawnDecorationsTheme(this) is { } theme)
             SetValue(WindowDecorationsThemeProperty, theme, BindingPriority.Style);
     }
 
