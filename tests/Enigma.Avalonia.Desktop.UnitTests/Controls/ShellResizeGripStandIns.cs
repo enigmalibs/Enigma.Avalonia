@@ -10,6 +10,7 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Enigma.Avalonia.Desktop.Controls.Shell;
 
 namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 
@@ -136,6 +137,9 @@ internal sealed class ShellHostStandIn
     /// <summary>Gets the layer of grips.</summary>
     public ResizeGripLayerStandIn Grips { get; } = new();
 
+    /// <summary>Gets the thickness of the frame: none while there is no room for the shadow either.</summary>
+    public Thickness FrameThickness { get; private set; }
+
     /// <summary>Gets the room kept for the shadow.</summary>
     public Thickness Shadow { get; private set; }
 
@@ -149,11 +153,17 @@ internal sealed class ShellHostStandIn
     /// <param name="shadow">The new room.</param>
     public void SetRoom(Thickness shadow)
     {
-        var frame = shadow == default ? default : new Thickness(Frame);
-
+        FrameThickness = shadow == default ? default : new Thickness(Frame);
         Shadow = shadow;
-        Grips.GripThickness = frame + shadow;
-        Content.Margin = frame + shadow;
+        Grips.GripThickness = FrameThickness + shadow;
+        Content.Margin = FrameThickness + shadow;
+    }
+
+    /// <summary>Narrows the grips as a shell window does for the frame and the room of the moment.</summary>
+    public void Narrow()
+    {
+        ShellChrome.NarrowResizeGrips(Host, Content, FrameThickness, Shadow);
+        Settle();
     }
 
     /// <summary>Lets the layout follow a change, and the renderer with it: a hit test reads what was rendered.</summary>

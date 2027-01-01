@@ -589,7 +589,7 @@ public class ShellWindow : Window
 
     /// <summary>
     /// Follows the border Avalonia draws around the window as it comes, goes, and changes thickness, and
-    /// the room it keeps for the shadow, which is there in the normal state only.
+    /// the room it keeps for the shadow: both are there in the normal state only.
     /// </summary>
     /// <param name="sender">The decorations.</param>
     /// <param name="e">Details about the property that changed.</param>
@@ -597,7 +597,8 @@ public class ShellWindow : Window
     {
         if (e.Property == WindowDrawnDecorations.HasBorderProperty || e.Property == WindowDrawnDecorations.FrameThicknessProperty)
             UpdateCorners();
-        else if (e.Property == WindowDrawnDecorations.ShadowThicknessProperty)
+
+        if (e.Property == WindowDrawnDecorations.FrameThicknessProperty || e.Property == WindowDrawnDecorations.ShadowThicknessProperty)
             UpdateResizeGrips();
     }
 
@@ -616,14 +617,15 @@ public class ShellWindow : Window
     }
 
     /// <summary>
-    /// Keeps the band the window is resized from next to its border, where Avalonia draws the frame:
-    /// Avalonia resizes the window from the whole room it keeps for the shadow.
+    /// Keeps the band the window is resized from next to its border, where Avalonia draws the frame, and
+    /// lets its corners reach along the edges: Avalonia resizes the window from the whole room it keeps
+    /// for the shadow.
     /// </summary>
     private void UpdateResizeGrips()
     {
         if (_drawnDecorations is null || this.GetVisualParent() is not { } host) return;
 
-        ShellChrome.NarrowResizeGrips(host, this, _drawnDecorations.ShadowThickness);
+        ShellChrome.NarrowResizeGrips(host, this, _drawnDecorations.FrameThickness, _drawnDecorations.ShadowThickness);
     }
 
     /// <summary>

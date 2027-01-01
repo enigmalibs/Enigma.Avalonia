@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -39,6 +40,13 @@ internal static class ShellChrome
     /// its own windows. The border resizes it too. Avalonia resizes it from the whole room of the shadow.
     /// </summary>
     public const double DrawnResizeBand = 8;
+
+    /// <summary>
+    /// How far the grip of a corner reaches along each of the two edges that meet at it, from the corner
+    /// of the window's content: twice the band, so that a pointer coming along an edge finds the corner
+    /// before it is past it.
+    /// </summary>
+    public const double DrawnResizeCornerReach = 16;
 
     /// <summary>
     /// The shadow Avalonia draws itself: a faint one close to the edge, and a wide one that falls below the
@@ -119,47 +127,113 @@ internal static class ShellChrome
     }
 
     /// <summary>
+    /// Computes how deep the band the window is resized from is on each side, going out from the
+    /// window's content: the border, and <see cref="DrawnResizeBand"/> of the shadow's room or all of a
+    /// room that is narrower.
+    /// </summary>
+    /// <param name="frame">The thickness of the border Avalonia draws.</param>
+    /// <param name="shadow">The room Avalonia keeps for the shadow.</param>
+    /// <returns>The depth of the band on each side; zero where Avalonia draws neither.</returns>
+    public static Thickness ResizeBand(Thickness frame, Thickness shadow) => frame + shadow - IdleShadowRoom(shadow);
+
+    /// <summary>
     /// Computes the margin that keeps one of the grips Avalonia resizes the window by out of the part of
-    /// the shadow's room the window is not resized from.
+    /// the shadow's room the window is not resized from, and lets the grip of a corner reach along the
+    /// two edges that meet at it.
     /// </summary>
     /// <remarks>
     /// Avalonia lays a grip out over the border and the whole room of the shadow: an edge's grip along its
     /// side, a corner's in the corner. Each stretches in the rectangle it is given, so a margin on the
-    /// sides that touch the outer edge of the platform window leaves the part next to the border.
+    /// sides that touch the outer edge of the platform window leaves the part next to the border. On
+    /// the two other sides of a corner's grip a negative margin enlarges it by
+    /// <see cref="DrawnResizeCornerReach"/>, over the ends of the two edges' bands; the part that then
+    /// lies over the window's content is taken out by <see cref="ResizeCornerOutline"/>.
     /// </remarks>
     /// <param name="role">The grip's role, which says the edge or the corner it is at.</param>
     /// <param name="idle">The part of the shadow's room the window is not resized from, on each side.</param>
+    /// <param name="band">The depth of the band the window is resized from, on each side.</param>
     /// <returns>The grip's margin; none for a role that is not a grip's.</returns>
-    public static Thickness ResizeGripMargin(WindowDecorationsElementRole role, Thickness idle) => role switch
+    public static Thickness ResizeGripMargin(WindowDecorationsElementRole role, Thickness idle, Thickness band)
     {
-        WindowDecorationsElementRole.ResizeN => new Thickness(0, idle.Top, 0, 0),
-        WindowDecorationsElementRole.ResizeS => new Thickness(0, 0, 0, idle.Bottom),
-        WindowDecorationsElementRole.ResizeW => new Thickness(idle.Left, 0, 0, 0),
-        WindowDecorationsElementRole.ResizeE => new Thickness(0, 0, idle.Right, 0),
-        WindowDecorationsElementRole.ResizeNW => new Thickness(idle.Left, idle.Top, 0, 0),
-        WindowDecorationsElementRole.ResizeNE => new Thickness(0, idle.Top, idle.Right, 0),
-        WindowDecorationsElementRole.ResizeSW => new Thickness(idle.Left, 0, 0, idle.Bottom),
-        WindowDecorationsElementRole.ResizeSE => new Thickness(0, 0, idle.Right, idle.Bottom),
-        _ => default,
-    };
+        // A negative margin enlarges: by the reach where the corner has an outline, by nothing elsewhere.
+        var grown = ResizeCornerOutline(role, band) is null ? 0 : -DrawnResizeCornerReach;
+
+        return role switch
+        {
+            WindowDecorationsElementRole.ResizeN => new Thickness(0, idle.Top, 0, 0),
+            WindowDecorationsElementRole.ResizeS => new Thickness(0, 0, 0, idle.Bottom),
+            WindowDecorationsElementRole.ResizeW => new Thickness(idle.Left, 0, 0, 0),
+            WindowDecorationsElementRole.ResizeE => new Thickness(0, 0, idle.Right, 0),
+            WindowDecorationsElementRole.ResizeNW => new Thickness(idle.Left, idle.Top, grown, grown),
+            WindowDecorationsElementRole.ResizeNE => new Thickness(grown, idle.Top, idle.Right, grown),
+            WindowDecorationsElementRole.ResizeSW => new Thickness(idle.Left, grown, grown, idle.Bottom),
+            WindowDecorationsElementRole.ResizeSE => new Thickness(grown, grown, idle.Right, idle.Bottom),
+            _ => default,
+        };
+    }
+
+    /// <summary>
+    /// Computes the outline of the grip of a corner, in the grip's own coordinates once it has the margin
+    /// <see cref="ResizeGripMargin"/> gives it: an L, which is the band around the corner and
+    /// <see cref="DrawnResizeCornerReach"/> of the band of each of the two edges.
+    /// </summary>
+    /// <remarks>
+    /// The grip itself is a rectangle, and the rectangle around the L covers the corner of the window's
+    /// content. The grip is clipped to this outline, and a hit test honours a clip: the content's corner
+    /// stays the content's.
+    /// </remarks>
+    /// <param name="role">The grip's role.</param>
+    /// <param name="band">The depth of the band the window is resized from, on each side.</param>
+    /// <returns>
+    /// The six corners of the L, starting at the corner of the platform window's side; or
+    /// <see langword="null"/> for a role that is no corner's, and where one of the two sides has no band.
+    /// </returns>
+    public static IReadOnlyList<Point>? ResizeCornerOutline(WindowDecorationsElementRole role, Thickness band)
+    {
+        (bool Left, bool Top)? corner = role switch
+        {
+            WindowDecorationsElementRole.ResizeNW => (true, true),
+            WindowDecorationsElementRole.ResizeNE => (false, true),
+            WindowDecorationsElementRole.ResizeSW => (true, false),
+            WindowDecorationsElementRole.ResizeSE => (false, false),
+            _ => null,
+        };
+
+        if (corner is not var (left, top)) return null;
+
+        var across = left ? band.Left : band.Right;
+        var down = top ? band.Top : band.Bottom;
+        if (across <= 0 || down <= 0) return null;
+
+        var width = across + DrawnResizeCornerReach;
+        var height = down + DrawnResizeCornerReach;
+
+        // Written for the top-left corner, and mirrored for the three others.
+        return [At(0, 0), At(width, 0), At(width, down), At(across, down), At(across, height), At(0, height)];
+
+        Point At(double x, double y) => new(left ? x : width - x, top ? y : height - y);
+    }
 
     /// <summary>
     /// Narrows the band the window is resized from to the border and <see cref="DrawnResizeBand"/> next to
     /// it, where Avalonia draws the window's frame and resizes the window from the whole room of the
-    /// shadow.
+    /// shadow, and gives the corners their reach along the edges.
     /// </summary>
     /// <remarks>
     /// The grips are Avalonia's, and of a type it keeps to itself: eight elements in a layer above the
     /// window, each with the role of an edge or a corner (read from Avalonia.Controls 12.1.4 and 12.2.2).
     /// They are found by that role, among the children of the host's children. Where there is none, as
-    /// on a platform that draws the frame itself, nothing is changed.
+    /// on a platform that draws the frame itself, nothing is changed. The corners' grips come after the
+    /// edges' in their layer: where both are, the corner's is the one a press meets.
     /// </remarks>
     /// <param name="host">The window's visual parent, which holds what Avalonia draws around the window.</param>
     /// <param name="window">The window, which is one of the host's children and holds no grip.</param>
+    /// <param name="frame">The thickness of the border Avalonia draws now.</param>
     /// <param name="shadow">The room Avalonia keeps for the shadow now.</param>
-    public static void NarrowResizeGrips(Visual host, Visual? window, Thickness shadow)
+    public static void NarrowResizeGrips(Visual host, Visual? window, Thickness frame, Thickness shadow)
     {
         var idle = IdleShadowRoom(shadow);
+        var band = ResizeBand(frame, shadow);
 
         foreach (var layer in host.GetVisualChildren())
         {
@@ -170,9 +244,31 @@ internal static class ShellChrome
                 if (child is not Layoutable grip) continue;
 
                 var role = WindowDecorationProperties.GetElementRole(grip);
-                if (IsResizeGrip(role)) grip.Margin = ResizeGripMargin(role, idle);
+                if (!IsResizeGrip(role)) continue;
+
+                grip.Margin = ResizeGripMargin(role, idle, band);
+                ClipTo(grip, ResizeCornerOutline(role, band));
             }
         }
+    }
+
+    /// <summary>
+    /// Clips a grip to an outline, or to nothing. A grip that already has that outline keeps its clip:
+    /// this runs each time the window's bounds change, and a new clip is a new thing to render.
+    /// </summary>
+    /// <param name="grip">The grip.</param>
+    /// <param name="outline">The outline in the grip's own coordinates, or <see langword="null"/> for none.</param>
+    private static void ClipTo(Visual grip, IReadOnlyList<Point>? outline)
+    {
+        if (outline is null)
+        {
+            grip.Clip = null;
+            return;
+        }
+
+        if (grip.Clip is PolylineGeometry current && current.Points.SequenceEqual(outline)) return;
+
+        grip.Clip = new PolylineGeometry(outline, true);
     }
 
     /// <summary>Tells the roles of the grips a window is resized by from every other role.</summary>

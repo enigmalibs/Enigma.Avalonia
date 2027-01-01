@@ -1,6 +1,6 @@
 # FEATURE-BADB — Narrower shell resize band
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-resize-band
 
@@ -46,8 +46,8 @@ X11.
 - The headless platform draws no decorations, and a test cannot add a child to the host (internal
   type, protected children). The unit tests use a stand-in layer that arranges eight grips as
   Avalonia's does; the live grips are read on the X11 backend, in an off-screen nested KWin.
-- The test application uses the headless drawing stubs, whose geometries answer a hit test by their
-  bounds: a clipped shape is checked by its numbers in the unit tests, and hit on a real renderer.
+- The test application uses the headless drawing stubs, whose geometries answer a hit test only
+  roughly: a clipped shape is checked by its numbers in the unit tests, and hit on a real renderer.
 - No tool for synthetic pointer input is installed: the window manager's part of a resize is not
   exercised. Windows and macOS draw the frame themselves and cannot be run here.
 
@@ -117,7 +117,7 @@ small a target, and not where a pointer coming along an edge looks for it.
 
 ## 5. PHASE02 — Corner grips along the edges
 
-**Status:** TODO
+**Status:** DONE
 
 1. `ShellChrome`: `DrawnResizeCornerReach`; the corner grips' margin takes the reach; a pure function
    gives the two rectangles of a corner's L in the grip's own coordinates; the applying function sets
@@ -132,11 +132,11 @@ small a target, and not where a pointer coming along an edge looks for it.
 5. `docs/guides/shell.md`: the X11 note.
 
 **Acceptance**
-- [ ] Each corner's grip is hit up to 16 px along each of its two edges, inside the band.
-- [ ] No grip is hit over the window's content, its corners included.
-- [ ] Beyond the reach, an edge is hit with its own role.
-- [ ] Maximized, and where there is no band, no grip has a reach or a clip.
-- [ ] Zero warnings, `AVLN` included; the guide gives the reach.
+- [x] Each corner's grip is hit up to 16 px along each of its two edges, inside the band.
+- [x] No grip is hit over the window's content, its corners included.
+- [x] Beyond the reach, an edge is hit with its own role.
+- [x] Maximized, and where there is no band, no grip has a reach or a clip.
+- [x] Zero warnings, `AVLN` included; the guide gives the reach.
 
 ## 6. Out of scope
 

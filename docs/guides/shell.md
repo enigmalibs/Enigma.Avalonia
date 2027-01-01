@@ -499,7 +499,7 @@ working, and what has not.
 | Where | What was run | Result |
 |-------|--------------|--------|
 | Avalonia's headless platform | The library's test suite, and rendered frames of every region in the Dark and Light variants | All regions, both menu places, the four rail sides, the hosts, the title bar's press rule, maximize and restore, the two-way panel binding. Title bar buttons in both slots: at rest, under the pointer, pressed, and disabled by a dialog. |
-| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 40 px, in both variants. The corners of the border, of the shadow and of the content are rounded, square while the window is maximized, and rounded again once it is restored; a `CornerRadius` changed while the window is shown is followed. The grips the window is resized by, read from the live window and hit at points across the room, cover the border and the 8 px next to it on every side, and nothing further out; the same after maximize and restore. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
+| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 40 px, in both variants. The corners of the border, of the shadow and of the content are rounded, square while the window is maximized, and rounded again once it is restored; a `CornerRadius` changed while the window is shown is followed. The grips the window is resized by, read from the live window and hit at points across the room, cover the border and the 8 px next to it on every side, and nothing further out; a corner answers up to 16 px along each edge, and not over the content; the same after maximize and restore. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
 | Linux, X11 | Dragging the title bar, double-clicking it, resizing by the border, with a real pointer | **Not exercised.** The code path is covered on the headless platform only. |
 | Windows | — | **Not run.** |
 | macOS | — | **Not run.** |
@@ -559,9 +559,11 @@ ship there.
   neither border nor shadow.
 - Where Avalonia draws the frame, the window is resized from its border and from the 8 px next to
   it. Avalonia by itself resizes a window from the whole room of its shadow; the shell narrows the
-  grips Avalonia lays around the window. In the rest of the room the pointer keeps its arrow, and a
-  press does nothing. That holds with a `WindowDecorationsTheme` of your own too, whatever room it
-  gives the shadow; a room of 8 px or less is resized from as a whole.
+  grips Avalonia lays around the window. A corner resizes the window in both directions from that
+  band, up to 16 px along each of the two edges that meet at it; the content's own corner stays the
+  content's. In the rest of the room the pointer keeps its arrow, and a press does nothing. That
+  holds with a `WindowDecorationsTheme` of your own too, whatever room it gives the shadow; a room
+  of 8 px or less is resized from as a whole.
 - Where Avalonia draws the frame, the window has rounded corners: `CornerRadius`, 8 by default as
   for a dialog or a settings card, is the radius of the border, the shadow follows it, and the content
   is clipped to the inside of the border by the template's root, `PART_Frame`. Set `CornerRadius="0"`
