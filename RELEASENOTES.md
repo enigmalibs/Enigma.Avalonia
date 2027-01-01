@@ -1,3 +1,85 @@
+# Enigma.Avalonia.Desktop and Enigma.Avalonia.Mobile v1.5.0 Release Notes
+
+A feature release of the desktop package. It adds a shell window that draws its own title bar and holds the
+menu, the navigation, the status bar and a side panel of an application, and it gives the navigation rail four
+display modes. The rail and the editors also have a new look: if you restyle them, read *Changed Looks &
+Migration* before you update. No public member was removed or renamed.
+
+**Enigma.Avalonia.Mobile does not change.** It is released at 1.5.0 so that both packages keep the same version.
+
+## New Features
+
+- **A shell window.** Derive your main window from `ShellWindow`, in `Enigma.Avalonia.Desktop.Controls.Shell`.
+  It draws its own title bar, with places for an icon and for your own items, and has four optional regions
+  around your content. Each is one line at startup, or plain XAML:
+
+  ```csharp
+  mainWindow
+      .AddTopMenuBar(menu => menu.Items.Add(new MenuItem { Header = "_File" }))
+      .AddNavigationBar(navigation => navigation.Service = navigationService)
+      .AddStatusBar(status => status.AddText("Ready"))
+      .AddRightPanel(panel => panel.Content = detailsView);
+  ```
+
+  - The menu goes below the title bar or in it, and the navigation bar on any side of the content.
+  - With an `INavigationService`, the rail shows the service's entries and the window shows its current page.
+  - The user opens and closes the right panel; `IsRightPanelOpen` binds two-way.
+  - The hosts of the dialog, overlay and info bar services are built in: register `DialogHost`, `OverlayHost`
+    and `InfoBarHost`, and place nothing in your markup.
+  - `ShellStatusBar`, the bar with items at its two ends, can also be used on its own.
+
+  **The window has been run on Linux with X11. It has not been run on Windows or macOS yet:** try your
+  application there before you ship it. A plain `Window` works as before.
+- **Four display modes for the navigation rail.** `NavigationView.DisplayMode` draws the entries with a large or
+  a small icon, and the title below it, beside it, or as a tooltip. The default is the layout the rail always
+  had. The mode can change while the application runs.
+- **The line beside the rail can be moved.** It is now the rail's own `BorderThickness`, for a rail on the right
+  of the content or a bar above it.
+- **New guide:** `docs/guides/shell.md`.
+
+## Fixes
+
+- Changing the `Orientation` of a `NavigationView` that already showed entries threw an exception.
+
+## Changed Looks & Migration
+
+Nothing to do if you use the theme as it is. These are the differences you will see, and what to change in
+styles of your own.
+
+- **Navigation rail.** The selected entry has a bar and a faint tint in the accent colour, and a semi-bold
+  title. The other entries are dimmed until the pointer is over them, and the line beside the rail is 2 px
+  instead of 1.
+  - Restyle `NavigationItem:selected` and `NavigationItem:pointerover`. The `ListBoxItem` around an entry no
+    longer paints anything.
+  - The selection follows `EnigmaAccentColor`, so an `AccentPalette` too, and no longer `EnigmaSelectionColor`.
+- **Editors.** The field has the tone of the window behind it, 4 px corners instead of 6, and a semi-bold title,
+  and the unit of a single-line editor sits on a band of its own. The frame is 1 px, and 2 px while the editor
+  has the focus. The fill no longer changes under the pointer or with the focus.
+  - The thicker frame grows into a 1 px margin, so the text does not move. A style that sets the
+    `BorderThickness` of `PART_Border` for one state has to set its `Margin` too: both add up to 2.
+  - The height of a single-line editor is unchanged. A `MultiLineTextEditor` with a unit or action content is
+    2 px taller.
+
+## Dependencies
+
+- No dependency changes. Enigma.Avalonia.Desktop brings `Avalonia` and `Avalonia.Themes.Fluent` **12.1.4** and
+  `CommunityToolkit.Mvvm` **8.4.2**; Enigma.Avalonia.Mobile brings the first two.
+- The Avalonia set is still held at **12.1.4** although 12.2.2 is out: this version is the minimum your
+  application needs, and the library needs nothing newer.
+- Repository-only, not in either package, and also held: `Microsoft.Extensions.Hosting` at **10.0.16** (11.x is
+  not an LTS release) and `xunit.v3` at **3.2.2** (`Avalonia.Headless.XUnit` does not accept 4.x yet).
+
+## Compatibility
+
+- Both packages target **.NET 10.0**, and the Avalonia minimum is **12.1.4**: unchanged.
+- No theme key was added, renamed, removed or given another value.
+- In a solution that uses both packages, keep them on the same version.
+
+## Version
+
+- Released: Enigma.Avalonia.Desktop **1.5.0** and Enigma.Avalonia.Mobile **1.5.0**. A minor release under
+  Semantic Versioning: new features, and no API removed or changed.
+
 # Enigma.Avalonia.Desktop and Enigma.Avalonia.Mobile v1.4.0 Release Notes
 
 A feature release for both packages. One colour now sets the accent of every control, a dialog opens with

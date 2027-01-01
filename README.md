@@ -13,9 +13,9 @@ of the services drive a host control you hand over at startup — the shell wind
 and two need the window's storage provider; past that, nothing in the library asks a ViewModel to
 know about a `Window`.
 
-> **What's new in 1.4** — one accent colour for every control with `AccentPalette`, dialogs that focus
-> their main button, and fixes from a review of the whole library. .NET 10 only. See RELEASENOTES.md in
-> the repository.
+> **What's new in 1.5** — a shell window with its own title bar, menu, navigation, status bar and right
+> panel; four display modes for the navigation rail; a new look for the rail and the editors. See
+> RELEASENOTES.md in the repository.
 
 ## Features
 

@@ -30,10 +30,10 @@
        one file, the .nupkg, and there is no symbol package, not even as an option. -->
   <PropertyGroup>
     <PackageId>Enigma.Avalonia.Desktop</PackageId>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <Title>Enigma.Avalonia.Desktop — Avalonia desktop controls</Title>
-    <Description>Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications. It ships a navigation shell, a docking host, a ribbon, thirteen typed editors covering text, nine numeric types and byte arrays as Base64 or hexadecimal text, a content dialog, an overlay and an info bar each driven by its own service, settings cards, file and folder picker services, the CollectionView data subsystem for sorting, filtering and grouping, and one Fluent theme dictionary with Dark and Light variants that styles the whole set, with an accent colour of your choice.</Description>
-    <PackageTags>avalonia avaloniaui controls desktop navigation docking ribbon editors mvvm fluent ui dialog settings collectionview overlay infobar dotnet</PackageTags>
+    <Description>Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications. It ships a shell window with its own title bar, a navigation rail, a docking host, a ribbon, thirteen typed editors covering text, nine numeric types and byte arrays as Base64 or hexadecimal text, a content dialog, an overlay and an info bar each driven by its own service, settings cards, file and folder picker services, the CollectionView data subsystem for sorting, filtering and grouping, and one Fluent theme dictionary with Dark and Light variants that styles the whole set, with an accent colour of your choice.</Description>
+    <PackageTags>avalonia avaloniaui controls desktop shell window titlebar navigation docking ribbon editors mvvm fluent ui dialog settings collectionview overlay infobar dotnet</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseFile>LICENSE.md</PackageLicenseFile>
     <PackageIcon>enigma-avalonia-desktop-128.png</PackageIcon>
@@ -42,7 +42,7 @@
     <PackageProjectUrl>https://github.com/enigmalibs/Enigma.Avalonia</PackageProjectUrl>
     <!-- Mirrors the top of RELEASENOTES.md; the closing sentence is fixed by the house standard and
          must stay exactly "See RELEASENOTES.md for the full details." -->
-    <PackageReleaseNotes>A feature release. AccentPalette sets the accent of every control from one colour, a content dialog opens with its main button focused, and ribbon buttons, settings cards and dialog buttons follow their command. A review of the whole library fixed defects in the editors, the dialogs, docking, navigation, the ribbon and the collection views; among them, DecimalEditor read 1,5 as 15. Breaking: the net8.0 target is gone, .NET 10 only, and some controls behave differently, as listed under Breaking Changes and Migration. Enigma.Core and BouncyCastle.Cryptography are no longer dependencies. No public member was removed or renamed, and the Avalonia minimum stays 12.1.4. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
+    <PackageReleaseNotes>A feature release. ShellWindow is a window with its own title bar and four optional regions: a menu bar, a navigation bar, a status bar and a right panel, each added with one line at startup, with the dialog, overlay and info bar hosts built in. It has been run on Linux with X11, not on Windows or macOS yet. NavigationView has four display modes: a large or a small icon, with the title below it, beside it or as a tooltip. The navigation rail and the editors have a new look: if you restyle them, read Changed Looks and Migration. Turning a rail that shows entries no longer throws. No public member was removed or renamed, and the dependencies are unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
   </PropertyGroup>
 
   <!-- PackageReadmeFile, PackageLicenseFile and PackageIcon only name the files; this is what actually
