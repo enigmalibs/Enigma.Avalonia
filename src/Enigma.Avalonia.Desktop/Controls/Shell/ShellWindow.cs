@@ -8,6 +8,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 // Inside Enigma.Avalonia.Desktop.Controls.*, the names ContentDialog and InfoBar are the namespaces of
 // those controls before they are the controls: the aliases are how this file reaches the types.
@@ -569,7 +570,8 @@ public class ShellWindow : Window
 
     /// <summary>
     /// Follows the decorations Avalonia draws around the window, so that the window's corners are rounded
-    /// while they have a border and square when they have none, as when the window is maximized.
+    /// while they have a border and square when they have none, as when the window is maximized, and so
+    /// that the window is resized from next to its border and not from the whole room of its shadow.
     /// </summary>
     /// <param name="decorations">The decorations, or <see langword="null"/> when Avalonia draws none.</param>
     internal void FollowDrawnDecorations(WindowDrawnDecorations? decorations)
@@ -582,15 +584,21 @@ public class ShellWindow : Window
         }
 
         UpdateCorners();
+        UpdateResizeGrips();
     }
 
-    /// <summary>Follows the border Avalonia draws around the window as it comes, goes, and changes thickness.</summary>
+    /// <summary>
+    /// Follows the border Avalonia draws around the window as it comes, goes, and changes thickness, and
+    /// the room it keeps for the shadow, which is there in the normal state only.
+    /// </summary>
     /// <param name="sender">The decorations.</param>
     /// <param name="e">Details about the property that changed.</param>
     private void OnDrawnDecorationsPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
         if (e.Property == WindowDrawnDecorations.HasBorderProperty || e.Property == WindowDrawnDecorations.FrameThicknessProperty)
             UpdateCorners();
+        else if (e.Property == WindowDrawnDecorations.ShadowThicknessProperty)
+            UpdateResizeGrips();
     }
 
     /// <summary>
@@ -605,6 +613,17 @@ public class ShellWindow : Window
             CornerRadius,
             _drawnDecorations is { HasBorder: true },
             _drawnDecorations?.FrameThickness ?? default);
+    }
+
+    /// <summary>
+    /// Keeps the band the window is resized from next to its border, where Avalonia draws the frame:
+    /// Avalonia resizes the window from the whole room it keeps for the shadow.
+    /// </summary>
+    private void UpdateResizeGrips()
+    {
+        if (_drawnDecorations is null || this.GetVisualParent() is not { } host) return;
+
+        ShellChrome.NarrowResizeGrips(host, this, _drawnDecorations.ShadowThickness);
     }
 
     /// <summary>

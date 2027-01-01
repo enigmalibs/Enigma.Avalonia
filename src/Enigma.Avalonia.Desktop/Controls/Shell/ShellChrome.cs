@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
@@ -27,10 +28,17 @@ internal static class ShellChrome
     /// </summary>
     /// <remarks>
     /// The room is part of the platform window: the X11 backend does not tell the window manager where the
-    /// shadow is, so the window is resized from anywhere in it, and snaps by its outer edge. A wider
-    /// shadow needs a wider room, at that price.
+    /// shadow is, so a press in it does not reach a window behind, and the window snaps by its outer edge.
+    /// A wider shadow needs a wider room, at that price. Only <see cref="DrawnResizeBand"/> of it resizes
+    /// the window.
     /// </remarks>
     public const double DrawnShadowRoom = 40;
+
+    /// <summary>
+    /// How far outside the border Avalonia draws the window is resized from: about what a desktop gives
+    /// its own windows. The border resizes it too. Avalonia resizes it from the whole room of the shadow.
+    /// </summary>
+    public const double DrawnResizeBand = 8;
 
     /// <summary>
     /// The shadow Avalonia draws itself: a faint one close to the edge, and a wide one that falls below the
@@ -96,6 +104,85 @@ internal static class ShellChrome
         window.GetVisualParent() is ILogical host
             ? host.LogicalChildren.OfType<WindowDrawnDecorations>().FirstOrDefault()
             : null;
+
+    /// <summary>
+    /// Computes the part of the shadow's room the window is not resized from: on each side, what is
+    /// further from the border than <see cref="DrawnResizeBand"/>.
+    /// </summary>
+    /// <param name="shadow">The room Avalonia keeps for the shadow.</param>
+    /// <returns>The depth of that part on each side, zero where the room is no wider than the band.</returns>
+    public static Thickness IdleShadowRoom(Thickness shadow)
+    {
+        return new Thickness(Idle(shadow.Left), Idle(shadow.Top), Idle(shadow.Right), Idle(shadow.Bottom));
+
+        static double Idle(double room) => Math.Max(0, room - DrawnResizeBand);
+    }
+
+    /// <summary>
+    /// Computes the margin that keeps one of the grips Avalonia resizes the window by out of the part of
+    /// the shadow's room the window is not resized from.
+    /// </summary>
+    /// <remarks>
+    /// Avalonia lays a grip out over the border and the whole room of the shadow: an edge's grip along its
+    /// side, a corner's in the corner. Each stretches in the rectangle it is given, so a margin on the
+    /// sides that touch the outer edge of the platform window leaves the part next to the border.
+    /// </remarks>
+    /// <param name="role">The grip's role, which says the edge or the corner it is at.</param>
+    /// <param name="idle">The part of the shadow's room the window is not resized from, on each side.</param>
+    /// <returns>The grip's margin; none for a role that is not a grip's.</returns>
+    public static Thickness ResizeGripMargin(WindowDecorationsElementRole role, Thickness idle) => role switch
+    {
+        WindowDecorationsElementRole.ResizeN => new Thickness(0, idle.Top, 0, 0),
+        WindowDecorationsElementRole.ResizeS => new Thickness(0, 0, 0, idle.Bottom),
+        WindowDecorationsElementRole.ResizeW => new Thickness(idle.Left, 0, 0, 0),
+        WindowDecorationsElementRole.ResizeE => new Thickness(0, 0, idle.Right, 0),
+        WindowDecorationsElementRole.ResizeNW => new Thickness(idle.Left, idle.Top, 0, 0),
+        WindowDecorationsElementRole.ResizeNE => new Thickness(0, idle.Top, idle.Right, 0),
+        WindowDecorationsElementRole.ResizeSW => new Thickness(idle.Left, 0, 0, idle.Bottom),
+        WindowDecorationsElementRole.ResizeSE => new Thickness(0, 0, idle.Right, idle.Bottom),
+        _ => default,
+    };
+
+    /// <summary>
+    /// Narrows the band the window is resized from to the border and <see cref="DrawnResizeBand"/> next to
+    /// it, where Avalonia draws the window's frame and resizes the window from the whole room of the
+    /// shadow.
+    /// </summary>
+    /// <remarks>
+    /// The grips are Avalonia's, and of a type it keeps to itself: eight elements in a layer above the
+    /// window, each with the role of an edge or a corner (read from Avalonia.Controls 12.1.4 and 12.2.2).
+    /// They are found by that role, among the children of the host's children. Where there is none, as
+    /// on a platform that draws the frame itself, nothing is changed.
+    /// </remarks>
+    /// <param name="host">The window's visual parent, which holds what Avalonia draws around the window.</param>
+    /// <param name="window">The window, which is one of the host's children and holds no grip.</param>
+    /// <param name="shadow">The room Avalonia keeps for the shadow now.</param>
+    public static void NarrowResizeGrips(Visual host, Visual? window, Thickness shadow)
+    {
+        var idle = IdleShadowRoom(shadow);
+
+        foreach (var layer in host.GetVisualChildren())
+        {
+            if (ReferenceEquals(layer, window)) continue;
+
+            foreach (var child in layer.GetVisualChildren())
+            {
+                if (child is not Layoutable grip) continue;
+
+                var role = WindowDecorationProperties.GetElementRole(grip);
+                if (IsResizeGrip(role)) grip.Margin = ResizeGripMargin(role, idle);
+            }
+        }
+    }
+
+    /// <summary>Tells the roles of the grips a window is resized by from every other role.</summary>
+    /// <param name="role">The role of an element of the window's decorations.</param>
+    /// <returns><see langword="true"/> for the role of an edge's or a corner's grip.</returns>
+    private static bool IsResizeGrip(WindowDecorationsElementRole role) => role is
+        WindowDecorationsElementRole.ResizeN or WindowDecorationsElementRole.ResizeS or
+        WindowDecorationsElementRole.ResizeW or WindowDecorationsElementRole.ResizeE or
+        WindowDecorationsElementRole.ResizeNW or WindowDecorationsElementRole.ResizeNE or
+        WindowDecorationsElementRole.ResizeSW or WindowDecorationsElementRole.ResizeSE;
 
     /// <summary>
     /// Computes the radius the window's content is clipped to, so that it fits inside the border Avalonia

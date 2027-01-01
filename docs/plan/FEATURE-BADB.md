@@ -1,6 +1,6 @@
 # FEATURE-BADB — Narrower shell resize band
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-resize-band
 
@@ -88,7 +88,7 @@ small a target, and not where a pointer coming along an edge looks for it.
 
 ## 4. PHASE01 — Resize band of 8 px
 
-**Status:** TODO
+**Status:** DONE
 
 1. `ShellChrome`: `DrawnResizeBand`; the pure function for a grip's margin; the function that finds
    the grips under a host and applies it. The remarks of `DrawnShadowRoom` no longer say the window is
@@ -107,13 +107,13 @@ small a target, and not where a pointer coming along an edge looks for it.
 5. `docs/guides/shell.md`: the X11 note and the verification row.
 
 **Acceptance**
-- [ ] Where Avalonia draws the frame, no grip reaches more than 8 px outside the border, on any side.
-- [ ] The border and the 8 px next to it still resize the window, by its four edges and four corners.
-- [ ] After maximize and restore, the band is the same.
-- [ ] A room narrower than the band is left as Avalonia lays it out.
-- [ ] The shadow, its room and the size of the client area are unchanged.
-- [ ] Where Avalonia draws no frame, or no grip is found, nothing changes and nothing is thrown.
-- [ ] Zero warnings, `AVLN` included; the guide gives the band.
+- [x] Where Avalonia draws the frame, no grip reaches more than 8 px outside the border, on any side.
+- [x] The border and the 8 px next to it still resize the window, by its four edges and four corners.
+- [x] After maximize and restore, the band is the same.
+- [x] A room narrower than the band is left as Avalonia lays it out.
+- [x] The shadow, its room and the size of the client area are unchanged.
+- [x] Where Avalonia draws no frame, or no grip is found, nothing changes and nothing is thrown.
+- [x] Zero warnings, `AVLN` included; the guide gives the band.
 
 ## 5. PHASE02 — Corner grips along the edges
 
