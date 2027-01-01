@@ -1,6 +1,6 @@
 # FEATURE-AA4E — Look lab: restyling suggestions
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-nav-look
 
@@ -93,14 +93,14 @@ look, not per family, so that a chosen look is one file to move into the library
 
 ## 7. PHASE04 — Editors
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Ink`, `Pebble`, `Underline` for the single-line editors and `MultiLineTextEditor`: empty with
    watermark, filled with unit, with leading and action content, in error, disabled.
 
 **Acceptance**
-- [ ] Focus, error and disabled states are visible for each suggestion.
-- [ ] No suggestion moves the text when the editor takes the focus.
+- [x] Focus, error and disabled states are visible for each suggestion.
+- [x] No suggestion moves the text when the editor takes the focus.
 
 ## 8. Out of scope
 

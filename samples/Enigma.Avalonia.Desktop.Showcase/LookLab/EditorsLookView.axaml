@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             xmlns:editors="using:Enigma.Avalonia.Desktop.Controls.Editors"
+             xmlns:lab="using:Enigma.Avalonia.Desktop.Showcase.LookLab"
+             x:Class="Enigma.Avalonia.Desktop.Showcase.LookLab.EditorsLookView"
+             x:DataType="lab:LookLabPageViewModel">
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/Looks/EditorInk.axaml" />
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/Looks/EditorPebble.axaml" />
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/Looks/EditorUnderline.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- The same six editors for every look: empty with its watermark, filled with a unit, disabled,
+           with leading and action content, in error, and the multi-line editor with a unit and an
+           action. They are live: click one for its focus. The error is set on the editor, so it stays
+           while you type. -->
+      <DataTemplate x:Key="Samples" x:DataType="lab:LookLabPageViewModel">
+        <StackPanel Spacing="14">
+          <editors:TextEditor Title="Project name"
+                              PlaceholderText="Name your project" />
+
+          <Grid ColumnDefinitions="*,14,*">
+            <editors:IntEditor Grid.Column="0"
+                               Title="Width"
+                               Text="1280"
+                               Unit="px" />
+            <editors:TextEditor Grid.Column="2"
+                                Title="Identifier (disabled)"
+                                Text="PRJ-0042"
+                                IsEnabled="False" />
+          </Grid>
+
+          <editors:TextEditor Title="Search"
+                              PlaceholderText="Search the projects">
+            <editors:TextEditor.LeadingContent>
+              <ei:Icon Kind="MagnifyingGlass"
+                       Size="16"
+                       Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+            </editors:TextEditor.LeadingContent>
+            <editors:TextEditor.ActionContent>
+              <Button Content="Go" Padding="8,2" FontSize="12" />
+            </editors:TextEditor.ActionContent>
+          </editors:TextEditor>
+
+          <editors:TextEditor Title="Folder"
+                              Text="Atlas"
+                              HasValidationError="True"
+                              ValidationErrorMessage="A folder with this name already exists." />
+
+          <editors:MultiLineTextEditor Title="Notes"
+                                       Text="Ships with the spring release.&#x0a;Review the export paths first."
+                                       Unit="md">
+            <editors:MultiLineTextEditor.ActionContent>
+              <Button Content="Format" Padding="8,2" FontSize="12" />
+            </editors:MultiLineTextEditor.ActionContent>
+          </editors:MultiLineTextEditor>
+        </StackPanel>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- A preview's class chooses the look of the editors inside it. Every single-line editor takes
+         the first theme; the multi-line editor, which is one of them too, then takes its own. -->
+    <Style Selector="lab|LookPreview.ink :is(editors|BaseEditor)">
+      <Setter Property="Theme" Value="{StaticResource LookEditorInk}" />
+    </Style>
+    <Style Selector="lab|LookPreview.ink editors|MultiLineTextEditor">
+      <Setter Property="Theme" Value="{StaticResource LookMultiLineTextEditorInk}" />
+    </Style>
+    <Style Selector="lab|LookPreview.pebble :is(editors|BaseEditor)">
+      <Setter Property="Theme" Value="{StaticResource LookEditorPebble}" />
+    </Style>
+    <Style Selector="lab|LookPreview.pebble editors|MultiLineTextEditor">
+      <Setter Property="Theme" Value="{StaticResource LookMultiLineTextEditorPebble}" />
+    </Style>
+    <Style Selector="lab|LookPreview.underline :is(editors|BaseEditor)">
+      <Setter Property="Theme" Value="{StaticResource LookEditorUnderline}" />
+    </Style>
+    <Style Selector="lab|LookPreview.underline editors|MultiLineTextEditor">
+      <Setter Property="Theme" Value="{StaticResource LookMultiLineTextEditorUnderline}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <!-- The right margin keeps the previews clear of the scroll bar. -->
+    <StackPanel Spacing="12"
+                Margin="0,0,16,24">
+
+      <TextBlock Classes="hint"
+                 Text="Six editors in every look: empty, with a unit, disabled, with an icon and a button, in error, and multi-line. Click one to see its focus, and watch the text: in none of the suggestions does it move." />
+
+      <Grid ColumnDefinitions="*,16,*"
+            RowDefinitions="Auto,16,Auto">
+
+        <lab:LookPreview Grid.Row="0" Grid.Column="0"
+                         LookName="Current"
+                         Summary="Today's look: a 1 px border that becomes a 2 px accent border with the focus, 6 px corners, the unit after a hairline."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+
+        <lab:LookPreview Grid.Row="0" Grid.Column="2"
+                         Classes="ink"
+                         LookName="Ink"
+                         Direction="Crisp"
+                         Summary="A 2 px frame in every state and 4 px corners, on the window's own tone; a bolder title; the unit on a band cut off by a rule. The focus changes the frame's colour, nothing else."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+
+        <lab:LookPreview Grid.Row="2" Grid.Column="0"
+                         Classes="pebble"
+                         LookName="Pebble"
+                         Direction="Soft"
+                         Summary="No border, 10 px corners, a filled field with more room; the unit as plain text. The focus draws an accent ring with a halo around it."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+
+        <lab:LookPreview Grid.Row="2" Grid.Column="2"
+                         Classes="underline"
+                         LookName="Underline"
+                         Direction="Accent"
+                         Summary="A filled field with no frame, standing on a line; the unit as plain text. The focus grows an accent line from the middle and gives the title the accent."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+      </Grid>
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

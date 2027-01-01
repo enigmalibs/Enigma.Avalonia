@@ -79,6 +79,9 @@
       <TabItem Header="Navigation">
         <lab:NavigationLookView />
       </TabItem>
+      <TabItem Header="Editors">
+        <lab:EditorsLookView />
+      </TabItem>
     </TabControl>
 
   </DockPanel>
