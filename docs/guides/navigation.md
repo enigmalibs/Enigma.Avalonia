@@ -6,6 +6,11 @@ which one is selected, and `INavigationService`, the singleton that owns those e
 page for the selected one and publishes it as `CurrentPage`. Bind a `ContentControl` to `CurrentPage`
 and the shell is complete.
 
+A [`ShellWindow`](shell.md) does that binding for you: `AddNavigationBar` with the service places the
+rail, on the side you choose, and shows `CurrentPage` as the window's content. Everything below about
+the service, the pages and their lifecycle applies unchanged; only the markup of the first sample
+goes away.
+
 Pages are never constructed by the library itself. `INavigationService.PageFactory` is a
 `Func<NavigationItem, Control>` mapping an entry to a ready-to-display `Control` with its
 `DataContext` already set. The default factory calls `Activator.CreateInstance` on the entry's
@@ -402,6 +407,11 @@ clears the selection instead of highlighting the page it just opened. Put the en
   without invoking the factory at all.
 - `NavigationFailed` is raised on the thread the navigation started on, the UI thread in an application, so a
   handler may touch the UI in every phase.
+- The line between the rail and the content is the rail's own `BorderThickness`: `0,0,1,0` by default,
+  `0,1,0,0` when horizontal. Set it to move the line — `1,0,0,0` for a rail on the right of the content,
+  `0,0,0,1` for a bar above it — or to remove it.
+- `Orientation` and `DisplayMode` can change while the rail is on screen; the entries stay, and so
+  does the selection.
 - The template exposes `PART_Border`, `PART_Logo`, `PART_ItemsListBox` and `PART_FooterListBox`, and
   both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. Entries sit
   in plain `ListBox`es, so `ListBoxItem` selectors reach them; see [theming](theming.md) for the brush

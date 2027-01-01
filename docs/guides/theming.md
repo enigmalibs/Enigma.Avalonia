@@ -63,7 +63,9 @@ dictionary that defines it wins, so a dictionary of yours that overrides an `Eni
 **after** `Fluent.axaml`. Merged before, it is silently ignored.
 
 **The window background is yours.** The theme paints controls, not the window — set
-`Background="{DynamicResource EnigmaBackgroundBrush}"` on it or it keeps Avalonia's default.
+`Background="{DynamicResource EnigmaBackgroundBrush}"` on it or it keeps Avalonia's default. The one
+exception is a [`ShellWindow`](shell.md), which is a control of this library and is painted by the
+theme.
 
 That is the whole theming bootstrap. Registering the library's services and placing the dialog, overlay
 and info-bar host controls are separate steps — see the [quick start](../../README.md) and

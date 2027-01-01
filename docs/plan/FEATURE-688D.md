@@ -1,6 +1,6 @@
 # FEATURE-688D — Shell window with custom title bar
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-nav-look
 
@@ -170,15 +170,15 @@ it for the placement.
 
 ## 8. PHASE05 — Shell guide and READMEs
 
-**Status:** TODO
+**Status:** DONE
 
 1. `docs/guides/shell.md` in the guides' shape; `docs/guides/README.md`; `README.md` features and quick
    start; `CLAUDE.md` architecture block; the navigation and dialogs guides where they describe host
    placement.
 
 **Acceptance**
-- [ ] Every snippet compiles against the public API.
-- [ ] The guide says what was verified on which platform.
+- [x] Every snippet compiles against the public API.
+- [x] The guide says what was verified on which platform.
 
 ## 9. Out of scope
 

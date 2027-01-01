@@ -30,7 +30,7 @@ Five projects, one direction of dependency:
 
 ```
 src/Enigma.Avalonia.Desktop/            packable control library   (net10.0)
-  Controls/    ContentDialog · Docking · Editors · InfoBar · Navigation · Ribbon
+  Controls/    ContentDialog · Docking · Editors · InfoBar · Navigation · Ribbon · Shell
                + Overlay, SettingsCard, SettingsCardExpander
   Services/    the six interfaces + implementations, and their extension methods
   Data/        CollectionView, CollectionViewSource, sorting/filtering/grouping types
@@ -60,6 +60,12 @@ The library ships two kinds of thing, and the distinction runs through everythin
 `IInfoBarService`) require a `RegisterHost` call against a host control placed in the window; two
 (`IFileDialogService`, `IFolderDialogService`) require `SetStorageProvider`. All five calls happen at
 startup, before the window is shown — `samples/…/App.axaml.cs` is the reference wiring.
+
+`Controls/Shell` is the one control that is a window: `ShellWindow` draws its own title bar, owns the
+three host controls (`DialogHost`, `OverlayHost`, `InfoBarHost`) and has four optional regions, filled
+through properties or through the `Add…` extension members of `ShellWindowExtensions`. The showcase's
+main window is one. Its chrome has only been run on the headless platform and on X11 — never on
+Windows or macOS; `docs/guides/shell.md` keeps the list.
 
 ## Solution rules
 
