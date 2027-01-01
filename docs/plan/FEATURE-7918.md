@@ -1,6 +1,6 @@
 # FEATURE-7918 — Shell frame and title bar buttons
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-corners-shadow-buttons
 
@@ -85,7 +85,7 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 
 ## 4. PHASE01 — Window corners of radius 8
 
-**Status:** TODO
+**Status:** DONE
 
 1. Theme: `CornerRadius` 8, and the comment above the theme.
 2. Tests: the default radius, and that it is no longer tied to the editors'; the content's 7.5; the
@@ -95,11 +95,11 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 4. `docs/guides/shell.md`: the property table, the X11 note, the verification row.
 
 **Acceptance**
-- [ ] A `ShellWindow` that sets nothing has a `CornerRadius` of 8.
-- [ ] Where Avalonia draws the frame, the border has a radius of 8 and the content is clipped to 7.5.
-- [ ] Maximized, and where the system draws the frame, the corners are still square.
-- [ ] A radius the application sets is still the one used.
-- [ ] The guide gives 8 as the default.
+- [x] A `ShellWindow` that sets nothing has a `CornerRadius` of 8.
+- [x] Where Avalonia draws the frame, the border has a radius of 8 and the content is clipped to 7.5.
+- [x] Maximized, and where the system draws the frame, the corners are still square.
+- [x] A radius the application sets is still the one used.
+- [x] The guide gives 8 as the default.
 
 ## 5. PHASE02 — Wider, darker window shadow
 

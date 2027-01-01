@@ -18,9 +18,10 @@
        a control has one parent.
 
        CornerRadius is the radius of the window's corners where Avalonia draws the frame itself, which
-       it does where the platform draws none: the same as an editor's. ShellWindow gives it to that
-       frame, and gives PART_Frame the radius that fits inside it; PART_Frame keeps square corners
-       wherever the system draws the frame, and while the window is maximized. -->
+       it does where the platform draws none: the radius of this library's surfaces, a dialog's card or
+       a settings card, twice an editor's. ShellWindow gives it to that frame, and gives PART_Frame the
+       radius that fits inside it; PART_Frame keeps square corners wherever the system draws the frame,
+       and while the window is maximized. -->
   <ControlTheme x:Key="{x:Type shell:ShellWindow}"
                 TargetType="shell:ShellWindow"
                 BasedOn="{StaticResource {x:Type Window}}">
@@ -29,7 +30,7 @@
     <Setter Property="Background" Value="{DynamicResource EnigmaBackgroundBrush}" />
     <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource EnigmaBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
-    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="CornerRadius" Value="8" />
     <Setter Property="Template">
       <ControlTemplate>
         <!-- A Border, because it is the element that clips to its rounded corners -->

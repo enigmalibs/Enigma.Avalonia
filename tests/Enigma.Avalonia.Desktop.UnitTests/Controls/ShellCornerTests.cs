@@ -7,6 +7,7 @@ using Avalonia.Data;
 using Avalonia.Headless.XUnit;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
+using Enigma.Avalonia.Desktop.Controls;
 using Enigma.Avalonia.Desktop.Controls.Editors;
 using Enigma.Avalonia.Desktop.Controls.Shell;
 using Xunit;
@@ -15,7 +16,7 @@ using static Enigma.Avalonia.Desktop.UnitTests.Controls.ShellProbe;
 namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 
 /// <summary>
-/// The corners of a shell window: rounded like an editor's where Avalonia draws the window's frame itself,
+/// The corners of a shell window: rounded like a card's where Avalonia draws the window's frame itself,
 /// square where the system draws it, and square while the window is maximized.
 /// </summary>
 /// <remarks>
@@ -24,15 +25,22 @@ namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 /// </remarks>
 public sealed class ShellCornerTests
 {
-    /// <summary>The window's radius is the editors': a shell and the editors in it turn the same way.</summary>
+    /// <summary>
+    /// The window's radius is 8, the radius of the library's surfaces: a shell and the cards in it turn the
+    /// same way, and wider than the editors in them.
+    /// </summary>
     [AvaloniaFact]
-    public void TheWindow_HasTheCornerRadiusOfAnEditor()
+    public void TheWindow_HasTheCornerRadiusOfACard()
     {
+        SettingsCard card = new() { Header = "Card" };
         TextEditor editor = new();
-        var window = Shown(new ShellWindow { Content = editor });
+        var window = Shown(new ShellWindow { Content = new StackPanel { Children = { card, editor } } });
 
-        Assert.Equal(new CornerRadius(4), window.CornerRadius);
-        Assert.Equal(editor.CornerRadius, window.CornerRadius);
+        var cardRoot = card.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Root");
+
+        Assert.Equal(new CornerRadius(8), window.CornerRadius);
+        Assert.Equal(cardRoot.CornerRadius, window.CornerRadius);
+        Assert.True(window.CornerRadius.TopLeft > editor.CornerRadius.TopLeft);
         window.Close();
     }
 
@@ -79,13 +87,13 @@ public sealed class ShellCornerTests
 
         DrawBorder(decorations, true);
         Assert.Equal(new Thickness(1), decorations.FrameThickness);
-        Assert.Equal(new CornerRadius(3.5), frame.CornerRadius);
+        Assert.Equal(new CornerRadius(7.5), frame.CornerRadius);
 
         DrawBorder(decorations, false);
         Assert.Equal(default, frame.CornerRadius);
 
         DrawBorder(decorations, true);
-        Assert.Equal(new CornerRadius(3.5), frame.CornerRadius);
+        Assert.Equal(new CornerRadius(7.5), frame.CornerRadius);
         window.Close();
     }
 
@@ -99,8 +107,8 @@ public sealed class ShellCornerTests
         window.FollowDrawnDecorations(decorations);
         DrawBorder(decorations, true);
 
-        window.CornerRadius = new CornerRadius(8);
-        Assert.Equal(new CornerRadius(7.5), frame.CornerRadius);
+        window.CornerRadius = new CornerRadius(12);
+        Assert.Equal(new CornerRadius(11.5), frame.CornerRadius);
 
         window.CornerRadius = default;
         Assert.Equal(default, frame.CornerRadius);
@@ -128,7 +136,7 @@ public sealed class ShellCornerTests
     {
         var window = Shown(new ShellWindow());
 
-        Assert.Equal(new CornerRadius(4), DrawnBorderRadius(window));
+        Assert.Equal(new CornerRadius(8), DrawnBorderRadius(window));
         window.Close();
     }
 
@@ -142,10 +150,10 @@ public sealed class ShellCornerTests
         var window = Shown(new ShellWindow());
         var theme = window.WindowDecorationsTheme;
 
-        window.CornerRadius = new CornerRadius(8);
+        window.CornerRadius = new CornerRadius(12);
 
         Assert.Same(theme, window.WindowDecorationsTheme);
-        Assert.Equal(new CornerRadius(8), DrawnBorderRadius(window));
+        Assert.Equal(new CornerRadius(12), DrawnBorderRadius(window));
         window.Close();
     }
 
@@ -166,7 +174,7 @@ public sealed class ShellCornerTests
         ControlTheme own = new(typeof(WindowDrawnDecorations));
         var window = Shown(new ShellWindow { WindowDecorationsTheme = own });
 
-        window.CornerRadius = new CornerRadius(8);
+        window.CornerRadius = new CornerRadius(12);
 
         Assert.Same(own, window.WindowDecorationsTheme);
         window.Close();
@@ -184,7 +192,7 @@ public sealed class ShellCornerTests
         var shells = window.WindowDecorationsTheme;
 
         window.WindowDecorationsTheme = own;
-        window.CornerRadius = new CornerRadius(8);
+        window.CornerRadius = new CornerRadius(12);
         Assert.Same(own, window.WindowDecorationsTheme);
 
         window.ClearValue(Window.WindowDecorationsThemeProperty);

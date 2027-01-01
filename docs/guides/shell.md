@@ -34,7 +34,7 @@ The window's own properties, beyond those of `Window`:
 | `TitleBarLeadingContent` | `object?` | `null` | Your items after the title: a search box, a few buttons. Takes the room left before the trailing content. |
 | `TitleBarTrailingContent` | `object?` | `null` | Your items before the window buttons: an account button, a help button. |
 | `TitleBarHeight` | `double` | `44` | Height of the title bar. |
-| `CornerRadius` | `CornerRadius` | `4` | Inherited from `Window`; the shell's theme sets it to the editors' radius. The radius of the window's corners where Avalonia draws the frame itself; see the notes. |
+| `CornerRadius` | `CornerRadius` | `8` | Inherited from `Window`; the shell's theme sets it to the radius of the library's cards and dialogs. The radius of the window's corners where Avalonia draws the frame itself; see the notes. |
 | `MenuBar` | `object?` | `null` | The menu bar, usually a `Menu`. |
 | `MenuBarPlacement` | `ShellMenuBarPlacement` | `BelowTitleBar` | `BelowTitleBar` or `InTitleBar`. |
 | `NavigationBar` | `object?` | `null` | The navigation bar, usually a `NavigationView`. |
@@ -554,12 +554,12 @@ ship there.
   manager where the shadow is. The window is resized from anywhere in those 24 px, a click there does
   not reach a window behind, and the window manager places, snaps and tiles the window by its outer
   edge, shadow included. A maximized window has neither border nor shadow.
-- Where Avalonia draws the frame, the window has rounded corners: `CornerRadius`, 4 by default as
-  for an editor, is the radius of the border, the shadow follows it, and the content is clipped to
-  the inside of the border by the template's root, `PART_Frame`. Set `CornerRadius="0"` on the window
-  for square corners. Maximized or in full screen the corners are square, whatever the radius. Where
-  the system draws the frame, on Windows and macOS, the corners are the system's: `CornerRadius`
-  changes nothing there, and the content is not clipped.
+- Where Avalonia draws the frame, the window has rounded corners: `CornerRadius`, 8 by default as
+  for a dialog or a settings card, is the radius of the border, the shadow follows it, and the content
+  is clipped to the inside of the border by the template's root, `PART_Frame`. Set `CornerRadius="0"`
+  on the window for square corners. Maximized or in full screen the corners are square, whatever the
+  radius. Where the system draws the frame, on Windows and macOS, the corners are the system's:
+  `CornerRadius` changes nothing there, and the content is not clipped.
 - To draw another border or another shadow, give the window a `WindowDecorationsTheme` of your own, a
   `ControlTheme` for Avalonia's `WindowDrawnDecorations`: the shell then leaves the decorations to it.
 - The right panel has a fixed width, `RightPanelWidth`; the user cannot resize it, and it is always on
