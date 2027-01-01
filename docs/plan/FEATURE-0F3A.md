@@ -1,6 +1,6 @@
 # FEATURE-0F3A — Chosen looks: navigation and editors
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-chosen-looks
 
@@ -80,13 +80,13 @@ every state, for the same reason.
 
 ## 6. PHASE03 — Remove the look lab
 
-**Status:** TODO
+**Status:** DONE
 
 1. Delete `samples/…/LookLab/`, its rail entry and its two registrations.
 
 **Acceptance**
-- [ ] No reference to the lab is left outside `docs/plan/`, `docs/done/` and the roadmap.
-- [ ] The showcase starts, and every page on its rail opens without a reported failure.
+- [x] No reference to the lab is left outside `docs/plan/`, `docs/done/` and the roadmap.
+- [x] The showcase starts, and every page on its rail opens without a reported failure.
 
 ## 7. Out of scope
 

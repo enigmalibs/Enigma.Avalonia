@@ -1,5 +1,4 @@
 using Enigma.Avalonia.Desktop.Services;
-using Enigma.Avalonia.Desktop.Showcase.LookLab;
 using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.ViewModels;
 using Enigma.Avalonia.Desktop.Showcase.Views;
@@ -59,10 +58,6 @@ public static class ServiceCollectionExtensions
             // Reachable only from the Navigation page, so it has no rail item — but it is resolved the
             // same way, which is what makes NavigateToAsync work for a page the rail never lists.
             services.AddTransient<DummyPageView>();
-
-            // Temporary (FEATURE-AA4E): the look lab. Goes with the LookLab folder.
-            services.AddTransient<LookLabPageView>();
-            services.AddSingleton<LookLabPageViewModel>();
 
             // The content of the window's right panel: not a page, and created the same way.
             services.AddTransient<PageInfoPanelView>();
