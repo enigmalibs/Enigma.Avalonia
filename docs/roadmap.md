@@ -118,6 +118,11 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE01        | Taller title bar                                                          | DONE   | (in FEATURE-1ED3.md)          |
 | - PHASE02        | Larger, softer window shadow                                              | DONE   | (in FEATURE-1ED3.md)          |
 | - PHASE03        | Rounded window corners                                                    | DONE   | (in FEATURE-1ED3.md)          |
+| FEATURE-7918     | Shell frame and title bar buttons                                         | TODO   | docs/plan/FEATURE-7918.md     |
+| - PHASE01        | Window corners of radius 8                                                | TODO   | (in FEATURE-7918.md)          |
+| - PHASE02        | Wider, darker window shadow                                               | TODO   | (in FEATURE-7918.md)          |
+| - PHASE03        | Title bar button control                                                  | TODO   | (in FEATURE-7918.md)          |
+| - PHASE04        | Showcase uses the title bar button                                        | TODO   | (in FEATURE-7918.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything
