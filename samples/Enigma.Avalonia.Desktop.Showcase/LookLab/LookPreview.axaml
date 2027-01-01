@@ -1,0 +1,49 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:lab="using:Enigma.Avalonia.Desktop.Showcase.LookLab">
+
+  <!-- The frame of one look. Merged by the lab's page, so it goes away with the lab. -->
+  <ControlTheme x:Key="{x:Type lab:LookPreview}" TargetType="lab:LookPreview">
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border BorderBrush="{DynamicResource EnigmaBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="16">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top"
+                        Spacing="4"
+                        Margin="0,0,0,14">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{TemplateBinding LookName}"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Foreground="{DynamicResource EnigmaForegroundBrush}" />
+                <Border CornerRadius="9"
+                        Padding="8,2"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource EnigmaSurfaceHighBrush}"
+                        IsVisible="{TemplateBinding Direction, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Text="{TemplateBinding Direction}"
+                             FontSize="11"
+                             Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+                </Border>
+              </StackPanel>
+              <TextBlock Text="{TemplateBinding Summary}"
+                         FontSize="12"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+            </StackPanel>
+
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

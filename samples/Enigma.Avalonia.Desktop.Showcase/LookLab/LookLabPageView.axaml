@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:lab="using:Enigma.Avalonia.Desktop.Showcase.LookLab"
+             x:Class="Enigma.Avalonia.Desktop.Showcase.LookLab.LookLabPageView"
+             x:DataType="lab:LookLabPageViewModel">
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <!-- The frame every tab draws its looks in. -->
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/LookPreview.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- Fluent's tab headers are title-sized; here they are a selector above the previews. -->
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="MinHeight" Value="36" />
+      <Setter Property="Padding" Value="0,0,20,0" />
+    </Style>
+    <!-- One of the three directions, in the page's legend. -->
+    <Style Selector="Border.direction">
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceHighBrush}" />
+    </Style>
+    <Style Selector="Border.direction > TextBlock">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.legend">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Margin" Value="6,0,18,0" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <DockPanel Margin="24,24,24,0">
+
+    <StackPanel DockPanel.Dock="Top"
+                Spacing="10"
+                Margin="0,0,0,8">
+      <TextBlock Classes="page-title"
+                 Text="Look lab" />
+      <TextBlock Classes="hint"
+                 Text="Suggestions for a new look, next to today's. Each one has a name of its own: say which names you want and they become the library's theme. The colours are the palette's; what changes is border weight, radius, spacing, elevation and where the accent shows. This page is temporary and goes away once the choice is made." />
+
+      <!-- The three directions run through every family: a whole direction can be chosen too. -->
+      <WrapPanel>
+        <Border Classes="direction"><TextBlock Text="Crisp" /></Border>
+        <TextBlock Classes="legend" Text="heavier, calmer borders, tighter corners, clear bands" />
+        <Border Classes="direction"><TextBlock Text="Soft" /></Border>
+        <TextBlock Classes="legend" Text="no border, larger corners, a shadow, more air" />
+        <Border Classes="direction"><TextBlock Text="Accent" /></Border>
+        <TextBlock Classes="legend" Text="the accent as a marker: a stripe, a tinted icon" />
+      </WrapPanel>
+    </StackPanel>
+
+    <!-- One tab per control family. -->
+    <TabControl Padding="0,12,0,0">
+      <TabItem Header="Settings cards">
+        <lab:SettingsCardsLookView />
+      </TabItem>
+    </TabControl>
+
+  </DockPanel>
+
+</UserControl>

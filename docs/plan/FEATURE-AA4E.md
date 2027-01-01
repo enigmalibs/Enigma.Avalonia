@@ -1,6 +1,6 @@
 # FEATURE-AA4E — Look lab: restyling suggestions
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-nav-look
 
@@ -47,21 +47,23 @@ variants:
 | Navigation | `Rail` | `Pill` | `Glow` |
 | Editors | `Ink` | `Pebble` | `Underline` |
 
-Files: `samples/…/LookLab/` holds the page, its ViewModel, one view per tab and one resource
-dictionary per family with that family's themes, keyed `Look<Family><Name>`. Existing brushes only.
+Files: `samples/…/LookLab/` holds the page, its ViewModel, the frame control and one view per tab;
+`LookLab/Looks/` holds one resource dictionary per look of a family (`SettingsCardSlate.axaml`…), its
+themes keyed `Look<Control><Name>`. Existing brushes only. (Amended in PHASE01: one dictionary per
+look, not per family, so that a chosen look is one file to move into the library.)
 
 ## 4. PHASE01 — Lab page, settings cards
 
-**Status:** TODO
+**Status:** DONE
 
 1. The lab page, its tabs and the preview frame style; the rail entry; DI registration.
 2. `Slate`, `Cloud`, `Beacon` for `SettingsCard` and `SettingsCardExpander`: a clickable card, a card
    with content, a disabled card, an expander open and closed, for each.
 
 **Acceptance**
-- [ ] The current look and the three suggestions are on screen together, named.
-- [ ] Each suggestion keeps every state the library theme has: hover, pressed, expanded, disabled.
-- [ ] Both variants render, checked on frames.
+- [x] The current look and the three suggestions are on screen together, named.
+- [x] Each suggestion keeps every state the library theme has: hover, pressed, expanded, disabled.
+- [x] Both variants render, checked on frames.
 
 ## 5. PHASE02 — Dialog, overlay, info bar
 

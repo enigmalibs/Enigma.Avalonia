@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
+using Enigma.Avalonia.Desktop.Showcase.LookLab;
 using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.Views;
 using Enigma.Icons.Avalonia;
@@ -77,6 +78,9 @@ public class MainWindowViewModel : ObservableObject
         // fourteen-character single word breaks mid-word. The page's own heading names the type.
         AddPage("collection-view", "Collections", PhosphorIcon.Funnel, typeof(CollectionViewPageView), typeof(CollectionViewPageViewModel));
         AddPage("charts", "Charts", PhosphorIcon.ChartLine, typeof(ChartsPageView), typeof(ChartsPageViewModel));
+
+        // Temporary (FEATURE-AA4E): restyling suggestions to choose from. Goes with the LookLab folder.
+        AddPage("look-lab", "Look lab", PhosphorIcon.Swatches, typeof(LookLabPageView), typeof(LookLabPageViewModel));
 
         // The footer item, and the last one registered: the rail draws FooterItems pinned to the
         // bottom, so its position here only decides the key map's order, not where it appears.
