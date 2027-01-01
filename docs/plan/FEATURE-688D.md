@@ -123,7 +123,7 @@ it for the placement.
 
 ## 5. PHASE02 — Menu, navigation, status, right panel
 
-**Status:** TODO
+**Status:** DONE
 
 1. `ShellWindow`: the region properties, the three hosts, the right panel's toggle and close button.
 2. `Controls/Shell/ShellStatusBar.cs`, `ShellMenuBarPlacement.cs`; `Themes/Controls/Shell/ShellStatusBar.axaml`.
@@ -132,10 +132,10 @@ it for the placement.
    services showing through the shell's hosts; status bar items at both ends.
 
 **Acceptance**
-- [ ] Every region is optional and independent of the others.
-- [ ] A dialog shown through `IContentDialogService` appears inside the shell without any host in the
+- [x] Every region is optional and independent of the others.
+- [x] A dialog shown through `IContentDialogService` appears inside the shell without any host in the
   application's own markup.
-- [ ] Region content inherits the window's `DataContext` and resources.
+- [x] Region content inherits the window's `DataContext` and resources.
 
 ## 6. PHASE03 — Add… configuration API
 

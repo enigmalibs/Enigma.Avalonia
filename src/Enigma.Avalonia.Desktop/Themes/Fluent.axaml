@@ -61,9 +61,10 @@
     <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Controls/Docking/DockSplitContainer.axaml" />
     <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Controls/Docking/DockingHost.axaml" />
 
-    <!-- Shell. The window that draws its own title bar; it hosts the application's content and refers
-         to no other theme of this library. -->
+    <!-- Shell. The window that draws its own title bar and hosts the application's regions, and the
+         status bar made for its bottom edge. The two themes do not refer to each other. -->
     <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Controls/Shell/ShellWindow.axaml" />
+    <ResourceInclude Source="avares://Enigma.Avalonia.Desktop/Themes/Controls/Shell/ShellStatusBar.axaml" />
   </ResourceDictionary.MergedDictionaries>
 
 </ResourceDictionary>

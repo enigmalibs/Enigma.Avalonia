@@ -100,7 +100,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02        | Showcase switch and guide                                                 | DONE        | (in FEATURE-7D44.md)          |
 | FEATURE-688D     | Shell window with custom title bar                                        | IN PROGRESS | docs/plan/FEATURE-688D.md     |
 | - PHASE01        | Window and custom title bar                                               | DONE        | (in FEATURE-688D.md)          |
-| - PHASE02        | Menu, navigation, status, right panel                                     | TODO        | (in FEATURE-688D.md)          |
+| - PHASE02        | Menu, navigation, status, right panel                                     | DONE        | (in FEATURE-688D.md)          |
 | - PHASE03        | Add… configuration API                                                    | TODO        | (in FEATURE-688D.md)          |
 | - PHASE04        | Showcase runs on the shell                                                | TODO        | (in FEATURE-688D.md)          |
 | - PHASE05        | Shell guide and READMEs                                                   | TODO        | (in FEATURE-688D.md)          |

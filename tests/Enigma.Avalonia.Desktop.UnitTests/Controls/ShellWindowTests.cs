@@ -6,16 +6,16 @@ using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Shapes;
 using Avalonia.Controls.Templates;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
+using Avalonia.Media;
 using Avalonia.Styling;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Shell;
 using Xunit;
+using static Enigma.Avalonia.Desktop.UnitTests.Controls.ShellProbe;
 
 namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 
@@ -25,62 +25,6 @@ namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 /// </summary>
 public sealed class ShellWindowTests
 {
-    /// <summary>Shows a shell window at a fixed size and lays it out.</summary>
-    /// <param name="window">The window to show.</param>
-    /// <returns>The same window.</returns>
-    private static ShellWindow Shown(ShellWindow window)
-    {
-        window.Width = 900;
-        window.Height = 600;
-        window.Show();
-        Settle(window);
-        return window;
-    }
-
-    /// <summary>Lets the window react to a change, and lays it out.</summary>
-    /// <param name="window">The window.</param>
-    private static void Settle(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
-    }
-
-    /// <summary>Gets a named element of the window's own template.</summary>
-    /// <typeparam name="T">The element's type.</typeparam>
-    /// <param name="window">The window.</param>
-    /// <param name="name">The part's name.</param>
-    /// <returns>The element.</returns>
-    private static T Part<T>(ShellWindow window, string name) where T : Control => window.GetVisualDescendants()
-        .OfType<T>()
-        .Single(child => ReferenceEquals(child.TemplatedParent, window) && child.Name == name);
-
-    /// <summary>Raises a click on one of the window buttons.</summary>
-    /// <param name="window">The window.</param>
-    /// <param name="part">The button's part name.</param>
-    private static void ClickButton(ShellWindow window, string part)
-    {
-        Part<Button>(window, part).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-        Settle(window);
-    }
-
-    /// <summary>Presses and releases the left button at the centre of an element, once or twice.</summary>
-    /// <param name="window">The window.</param>
-    /// <param name="target">The element to press on.</param>
-    /// <param name="times">How many times: 2 is a double-click.</param>
-    private static void Press(ShellWindow window, Control target, int times = 1)
-    {
-        var point = target.TranslatePoint(new Point(target.Bounds.Width / 2, target.Bounds.Height / 2), window);
-        Assert.NotNull(point);
-
-        for (var i = 0; i < times; i++)
-        {
-            window.MouseDown(point.Value, MouseButton.Left);
-            window.MouseUp(point.Value, MouseButton.Left);
-        }
-
-        Settle(window);
-    }
-
     /// <summary>The theme asks for a border and no system title bar, whatever the platform.</summary>
     [AvaloniaFact]
     public void TheWindow_AsksThePlatformForABorderAndNoTitleBar()
@@ -480,4 +424,47 @@ public sealed class ShellWindowTests
 
     /// <summary>A window an application derives from the shell, as it would for its main window.</summary>
     private sealed class DerivedShellWindow : ShellWindow;
+    /// <summary>Text or a picture in a slot is part of the title bar: a double-click on it maximizes the window.</summary>
+    [AvaloniaFact]
+    public void APressOnPlainContentInASlot_IsTheTitleBars()
+    {
+        TextBlock text = new() { Text = "Project — main" };
+        var window = Shown(new ShellWindow { TitleBarLeadingContent = text });
+
+        Press(window, text, times: 2);
+
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        window.Close();
+    }
+
+    /// <summary>
+    /// A control that can take the keyboard focus keeps its presses, even one that leaves them unhandled and
+    /// acts on the release, as a combo box does.
+    /// </summary>
+    [AvaloniaFact]
+    public void APressOnAFocusableControlInTheTitleBar_IsNotTheTitleBars()
+    {
+        ComboBox choice = new() { ItemsSource = new[] { "Debug", "Release" }, SelectedIndex = 0 };
+        var window = Shown(new ShellWindow { TitleBarLeadingContent = choice });
+
+        Press(window, choice, times: 2);
+
+        Assert.Equal(WindowState.Normal, window.WindowState);
+        window.Close();
+    }
+
+    /// <summary>An element that cannot take the focus keeps its presses once it carries the platform's user role.</summary>
+    [AvaloniaFact]
+    public void APressOnAnElementWithTheUserRole_IsNotTheTitleBars()
+    {
+        Border badge = new() { Width = 40, Height = 20, Background = Brushes.Transparent };
+        WindowDecorationProperties.SetElementRole(badge, WindowDecorationsElementRole.User);
+        var window = Shown(new ShellWindow { TitleBarTrailingContent = badge });
+
+        Press(window, badge, times: 2);
+
+        Assert.Equal(WindowState.Normal, window.WindowState);
+        window.Close();
+    }
+
 }

@@ -3,35 +3,60 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Styling;
+using Avalonia.VisualTree;
+
+// Inside Enigma.Avalonia.Desktop.Controls.*, the names ContentDialog and InfoBar are the namespaces of
+// those controls before they are the controls: the aliases are how this file reaches the types.
+using ContentDialogControl = Enigma.Avalonia.Desktop.Controls.ContentDialog.ContentDialog;
+using InfoBarControl = Enigma.Avalonia.Desktop.Controls.InfoBar.InfoBar;
 
 namespace Enigma.Avalonia.Desktop.Controls.Shell;
 
 /// <summary>
-/// A window that draws its own title bar: an icon, the title, two slots for the application's own items,
-/// and the minimize, maximize or restore, and close buttons.
+/// A window that draws its own title bar and offers the regions an application is usually built from: a
+/// menu bar, a navigation bar, a status bar and a right panel, all optional, around the window's content.
 /// </summary>
 /// <remarks>
 /// <para>
-/// The title bar is the only fixed part: everything below it is the window's <see cref="ContentControl.Content"/>.
-/// The theme asks the platform for a border without a title bar
-/// (<see cref="WindowDecorations.BorderOnly"/>, client area extended), so the system draws none of its own.
+/// The title bar is the only fixed part: an icon, the title, two slots for the application's own items,
+/// and the minimize, maximize or restore, and close buttons. The theme asks the platform for a border
+/// without a title bar (<see cref="WindowDecorations.BorderOnly"/>, client area extended), so the system
+/// draws none of its own. A region that is not set takes no room, and a window that sets none is a title
+/// bar above its <see cref="ContentControl.Content"/>.
 /// </para>
 /// <para>
 /// The window moves when its title bar is dragged and maximizes, or restores, when it is double-clicked.
-/// A control in one of the two slots that handles the press itself, such as a button, keeps it.
+/// A press on something in the title bar that can take the keyboard focus — a button, a menu item, a text
+/// box, a combo box — is that control's own, and so is a press in a popup opened from the title bar. An
+/// element that cannot take the focus and still has to keep its presses is marked with the platform's
+/// <c>WindowDecorationProperties.ElementRole="User"</c>.
+/// </para>
+/// <para>
+/// The window owns the three host controls the dialog, overlay and info bar services need
+/// (<see cref="DialogHost"/>, <see cref="OverlayHost"/>, <see cref="InfoBarHost"/>) and shows them over
+/// everything below the title bar. While a dialog or an overlay is open, the application's items in the
+/// title bar are disabled; the window can still be moved, minimized, maximized and closed.
 /// </para>
 /// </remarks>
 [TemplatePart(TitleBarPartName, typeof(Control))]
 [TemplatePart(MinimizeButtonPartName, typeof(Button))]
 [TemplatePart(MaximizeButtonPartName, typeof(Button))]
 [TemplatePart(CloseButtonPartName, typeof(Button))]
-[PseudoClasses(MaximizedPseudoClass)]
+[TemplatePart(TitleBarMenuPartName, typeof(ContentPresenter))]
+[TemplatePart(MenuBarPartName, typeof(ContentPresenter))]
+[TemplatePart(RightPanelToggleButtonPartName, typeof(Button))]
+[TemplatePart(RightPanelCloseButtonPartName, typeof(Button))]
+[TemplatePart(DialogHostPartName, typeof(ContentPresenter))]
+[TemplatePart(OverlayHostPartName, typeof(ContentPresenter))]
+[TemplatePart(InfoBarHostPartName, typeof(ContentPresenter))]
+[PseudoClasses(MaximizedPseudoClass, ModalPseudoClass, MenuBelowPseudoClass, MenuInTitleBarPseudoClass, RightPanelPseudoClass, RightPanelOpenPseudoClass)]
 public class ShellWindow : Window
 {
     /// <summary>The name of the template part that is dragged to move the window.</summary>
@@ -46,8 +71,44 @@ public class ShellWindow : Window
     /// <summary>The name of the template part that closes the window.</summary>
     private const string CloseButtonPartName = "PART_CloseButton";
 
+    /// <summary>The name of the template part that shows the menu bar in the title bar.</summary>
+    private const string TitleBarMenuPartName = "PART_TitleBarMenu";
+
+    /// <summary>The name of the template part that shows the menu bar below the title bar.</summary>
+    private const string MenuBarPartName = "PART_MenuBar";
+
+    /// <summary>The name of the template part, in the title bar, that opens and closes the right panel.</summary>
+    private const string RightPanelToggleButtonPartName = "PART_RightPanelToggleButton";
+
+    /// <summary>The name of the template part, in the right panel, that closes it.</summary>
+    private const string RightPanelCloseButtonPartName = "PART_RightPanelCloseButton";
+
+    /// <summary>The name of the template part that shows <see cref="DialogHost"/>.</summary>
+    private const string DialogHostPartName = "PART_DialogHost";
+
+    /// <summary>The name of the template part that shows <see cref="OverlayHost"/>.</summary>
+    private const string OverlayHostPartName = "PART_OverlayHost";
+
+    /// <summary>The name of the template part that shows <see cref="InfoBarHost"/>.</summary>
+    private const string InfoBarHostPartName = "PART_InfoBarHost";
+
     /// <summary>The pseudo-class the window carries while it is maximized.</summary>
     private const string MaximizedPseudoClass = ":maximized";
+
+    /// <summary>The pseudo-class the window carries while a dialog or an overlay is open.</summary>
+    private const string ModalPseudoClass = ":modal";
+
+    /// <summary>The pseudo-class the window carries while it has a menu bar below its title bar.</summary>
+    private const string MenuBelowPseudoClass = ":menu-below";
+
+    /// <summary>The pseudo-class the window carries while it has a menu bar in its title bar.</summary>
+    private const string MenuInTitleBarPseudoClass = ":menu-in-title-bar";
+
+    /// <summary>The pseudo-class the window carries while it has a right panel, open or not.</summary>
+    private const string RightPanelPseudoClass = ":right-panel";
+
+    /// <summary>The pseudo-class the window carries while its right panel is open.</summary>
+    private const string RightPanelOpenPseudoClass = ":right-panel-open";
 
     /// <summary>
     /// Defines the <see cref="TitleBarIcon"/> property.
@@ -79,6 +140,66 @@ public class ShellWindow : Window
     public static readonly StyledProperty<double> TitleBarHeightProperty =
         AvaloniaProperty.Register<ShellWindow, double>(nameof(TitleBarHeight), 40d);
 
+    /// <summary>
+    /// Defines the <see cref="MenuBar"/> property.
+    /// </summary>
+    public static readonly StyledProperty<object?> MenuBarProperty =
+        AvaloniaProperty.Register<ShellWindow, object?>(nameof(MenuBar));
+
+    /// <summary>
+    /// Defines the <see cref="MenuBarPlacement"/> property.
+    /// </summary>
+    public static readonly StyledProperty<ShellMenuBarPlacement> MenuBarPlacementProperty =
+        AvaloniaProperty.Register<ShellWindow, ShellMenuBarPlacement>(nameof(MenuBarPlacement), ShellMenuBarPlacement.BelowTitleBar);
+
+    /// <summary>
+    /// Defines the <see cref="NavigationBar"/> property.
+    /// </summary>
+    public static readonly StyledProperty<object?> NavigationBarProperty =
+        AvaloniaProperty.Register<ShellWindow, object?>(nameof(NavigationBar));
+
+    /// <summary>
+    /// Defines the <see cref="NavigationBarPlacement"/> property.
+    /// </summary>
+    public static readonly StyledProperty<Dock> NavigationBarPlacementProperty =
+        AvaloniaProperty.Register<ShellWindow, Dock>(nameof(NavigationBarPlacement), Dock.Left);
+
+    /// <summary>
+    /// Defines the <see cref="StatusBar"/> property.
+    /// </summary>
+    public static readonly StyledProperty<object?> StatusBarProperty =
+        AvaloniaProperty.Register<ShellWindow, object?>(nameof(StatusBar));
+
+    /// <summary>
+    /// Defines the <see cref="RightPanel"/> property.
+    /// </summary>
+    public static readonly StyledProperty<object?> RightPanelProperty =
+        AvaloniaProperty.Register<ShellWindow, object?>(nameof(RightPanel));
+
+    /// <summary>
+    /// Defines the <see cref="RightPanelTitle"/> property.
+    /// </summary>
+    public static readonly StyledProperty<string?> RightPanelTitleProperty =
+        AvaloniaProperty.Register<ShellWindow, string?>(nameof(RightPanelTitle));
+
+    /// <summary>
+    /// Defines the <see cref="RightPanelWidth"/> property.
+    /// </summary>
+    public static readonly StyledProperty<double> RightPanelWidthProperty =
+        AvaloniaProperty.Register<ShellWindow, double>(nameof(RightPanelWidth), 320d);
+
+    /// <summary>
+    /// Defines the <see cref="IsRightPanelOpen"/> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsRightPanelOpenProperty =
+        AvaloniaProperty.Register<ShellWindow, bool>(nameof(IsRightPanelOpen), defaultBindingMode: BindingMode.TwoWay);
+
+    /// <summary>
+    /// Defines the <see cref="IsRightPanelToggleVisible"/> property.
+    /// </summary>
+    public static readonly StyledProperty<bool> IsRightPanelToggleVisibleProperty =
+        AvaloniaProperty.Register<ShellWindow, bool>(nameof(IsRightPanelToggleVisible), true);
+
     /// <summary>The part that is dragged to move the window.</summary>
     private Control? _titleBar;
 
@@ -90,6 +211,36 @@ public class ShellWindow : Window
 
     /// <summary>The button that closes the window.</summary>
     private Button? _closeButton;
+
+    /// <summary>The button, in the title bar, that opens and closes the right panel.</summary>
+    private Button? _rightPanelToggleButton;
+
+    /// <summary>The button, in the right panel, that closes it.</summary>
+    private Button? _rightPanelCloseButton;
+
+    /// <summary>The place of the menu bar in the title bar.</summary>
+    private ContentPresenter? _titleBarMenuPresenter;
+
+    /// <summary>The place of the menu bar below the title bar.</summary>
+    private ContentPresenter? _menuBarPresenter;
+
+    /// <summary>The place of <see cref="DialogHost"/>.</summary>
+    private ContentPresenter? _dialogHostPresenter;
+
+    /// <summary>The place of <see cref="OverlayHost"/>.</summary>
+    private ContentPresenter? _overlayHostPresenter;
+
+    /// <summary>The place of <see cref="InfoBarHost"/>.</summary>
+    private ContentPresenter? _infoBarHostPresenter;
+
+    /// <summary>
+    /// Initializes a new instance of <see cref="ShellWindow"/>, with its three host controls.
+    /// </summary>
+    public ShellWindow()
+    {
+        DialogHost.PropertyChanged += OnHostPropertyChanged;
+        OverlayHost.PropertyChanged += OnHostPropertyChanged;
+    }
 
     /// <summary>
     /// Gets or sets what is drawn before the title: an <see cref="Image"/>, a <see cref="PathIcon"/>, or any
@@ -144,13 +295,135 @@ public class ShellWindow : Window
     }
 
     /// <summary>
+    /// Gets or sets the menu bar, usually a <see cref="Menu"/>. There is none, and no room is taken, when it
+    /// is <see langword="null"/>.
+    /// </summary>
+    public object? MenuBar
+    {
+        get => GetValue(MenuBarProperty);
+        set => SetValue(MenuBarProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets where the menu bar is shown: in a row of its own below the title bar, or in the title
+    /// bar after the title. Defaults to <see cref="ShellMenuBarPlacement.BelowTitleBar"/>.
+    /// </summary>
+    public ShellMenuBarPlacement MenuBarPlacement
+    {
+        get => GetValue(MenuBarPlacementProperty);
+        set => SetValue(MenuBarPlacementProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the navigation bar, usually a
+    /// <see cref="Enigma.Avalonia.Desktop.Controls.Navigation.NavigationView"/>. There is none, and no room is
+    /// taken, when it is <see langword="null"/>.
+    /// </summary>
+    public object? NavigationBar
+    {
+        get => GetValue(NavigationBarProperty);
+        set => SetValue(NavigationBarProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the side of the content the navigation bar sits on. Defaults to <see cref="Dock.Left"/>.
+    /// </summary>
+    /// <remarks>
+    /// The window places the bar and leaves its shape to it: a navigation rail put at the top or at the bottom
+    /// also needs its own orientation set to horizontal.
+    /// </remarks>
+    public Dock NavigationBarPlacement
+    {
+        get => GetValue(NavigationBarPlacementProperty);
+        set => SetValue(NavigationBarPlacementProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the status bar, usually a <see cref="ShellStatusBar"/>. There is none, and no room is
+    /// taken, when it is <see langword="null"/>.
+    /// </summary>
+    public object? StatusBar
+    {
+        get => GetValue(StatusBarProperty);
+        set => SetValue(StatusBarProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the content of the panel on the right of the window's content. There is no panel, and no
+    /// button for it in the title bar, when it is <see langword="null"/>.
+    /// </summary>
+    public object? RightPanel
+    {
+        get => GetValue(RightPanelProperty);
+        set => SetValue(RightPanelProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the title written at the top of the right panel, beside its close button.
+    /// </summary>
+    public string? RightPanelTitle
+    {
+        get => GetValue(RightPanelTitleProperty);
+        set => SetValue(RightPanelTitleProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets the width of the right panel. Defaults to 320.
+    /// </summary>
+    public double RightPanelWidth
+    {
+        get => GetValue(RightPanelWidthProperty);
+        set => SetValue(RightPanelWidthProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the right panel is shown. Defaults to <see langword="false"/>;
+    /// binds two-way by default, since the panel's own close button and the title bar's toggle change it.
+    /// </summary>
+    public bool IsRightPanelOpen
+    {
+        get => GetValue(IsRightPanelOpenProperty);
+        set => SetValue(IsRightPanelOpenProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the title bar has a button that opens and closes the right
+    /// panel. Defaults to <see langword="true"/>; the button is there only while <see cref="RightPanel"/> is
+    /// set.
+    /// </summary>
+    public bool IsRightPanelToggleVisible
+    {
+        get => GetValue(IsRightPanelToggleVisibleProperty);
+        set => SetValue(IsRightPanelToggleVisibleProperty, value);
+    }
+
+    /// <summary>
+    /// Gets the dialog the window shows over everything below its title bar. Hand it to
+    /// <c>IContentDialogService.RegisterHost</c> at startup.
+    /// </summary>
+    public ContentDialogControl DialogHost { get; } = new();
+
+    /// <summary>
+    /// Gets the overlay the window shows over everything below its title bar. Hand it to
+    /// <c>IOverlayService.RegisterHost</c> at startup.
+    /// </summary>
+    public Overlay OverlayHost { get; } = new();
+
+    /// <summary>
+    /// Gets the info bar the window shows over everything below its title bar. Hand it to
+    /// <c>IInfoBarService.RegisterHost</c> at startup.
+    /// </summary>
+    public InfoBarControl InfoBarHost { get; } = new();
+
+    /// <summary>
     /// Gets the key the theme is looked up with: <see cref="ShellWindow"/>, for this class and for every
     /// window an application derives from it.
     /// </summary>
     protected override Type StyleKeyOverride => typeof(ShellWindow);
 
     /// <summary>
-    /// Finds the title bar and the three window buttons in the template and listens to them.
+    /// Finds the parts of the template the window acts on, listens to its buttons, and puts the menu bar
+    /// and the three hosts in their places.
     /// </summary>
     /// <param name="e">The event data, which gives access to the template's named parts.</param>
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -162,22 +435,42 @@ public class ShellWindow : Window
         if (_minimizeButton is not null) _minimizeButton.Click -= OnMinimizeClick;
         if (_maximizeButton is not null) _maximizeButton.Click -= OnMaximizeClick;
         if (_closeButton is not null) _closeButton.Click -= OnCloseClick;
+        if (_rightPanelToggleButton is not null) _rightPanelToggleButton.Click -= OnRightPanelToggleClick;
+        if (_rightPanelCloseButton is not null) _rightPanelCloseButton.Click -= OnRightPanelCloseClick;
 
         _titleBar = e.NameScope.Find<Control>(TitleBarPartName);
         _minimizeButton = e.NameScope.Find<Button>(MinimizeButtonPartName);
         _maximizeButton = e.NameScope.Find<Button>(MaximizeButtonPartName);
         _closeButton = e.NameScope.Find<Button>(CloseButtonPartName);
+        _rightPanelToggleButton = e.NameScope.Find<Button>(RightPanelToggleButtonPartName);
+        _rightPanelCloseButton = e.NameScope.Find<Button>(RightPanelCloseButtonPartName);
 
         if (_titleBar is not null) _titleBar.PointerPressed += OnTitleBarPointerPressed;
         if (_minimizeButton is not null) _minimizeButton.Click += OnMinimizeClick;
         if (_maximizeButton is not null) _maximizeButton.Click += OnMaximizeClick;
         if (_closeButton is not null) _closeButton.Click += OnCloseClick;
+        if (_rightPanelToggleButton is not null) _rightPanelToggleButton.Click += OnRightPanelToggleClick;
+        if (_rightPanelCloseButton is not null) _rightPanelCloseButton.Click += OnRightPanelCloseClick;
+
+        // The menu bar and the hosts are controls, and a control has one parent: each leaves its place in the
+        // previous template before it takes its place in this one.
+        if (_titleBarMenuPresenter is not null) _titleBarMenuPresenter.Content = null;
+        if (_menuBarPresenter is not null) _menuBarPresenter.Content = null;
+        _titleBarMenuPresenter = e.NameScope.Find<ContentPresenter>(TitleBarMenuPartName);
+        _menuBarPresenter = e.NameScope.Find<ContentPresenter>(MenuBarPartName);
+
+        _dialogHostPresenter = Place(_dialogHostPresenter, e.NameScope, DialogHostPartName, DialogHost);
+        _overlayHostPresenter = Place(_overlayHostPresenter, e.NameScope, OverlayHostPartName, OverlayHost);
+        _infoBarHostPresenter = Place(_infoBarHostPresenter, e.NameScope, InfoBarHostPartName, InfoBarHost);
 
         PseudoClasses.Set(MaximizedPseudoClass, WindowState == WindowState.Maximized);
+        UpdateMenuBar();
+        UpdateRightPanel();
+        UpdateModal();
         ApplyDrawnBorderTheme();
     }
 
-    /// <summary>Keeps the <c>:maximized</c> pseudo-class in step with <see cref="Window.WindowState"/>.</summary>
+    /// <summary>Keeps the window's pseudo-classes, and the place of its menu bar, in step with its properties.</summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -185,6 +478,60 @@ public class ShellWindow : Window
 
         if (change.Property == WindowStateProperty)
             PseudoClasses.Set(MaximizedPseudoClass, WindowState == WindowState.Maximized);
+        else if (change.Property == MenuBarProperty || change.Property == MenuBarPlacementProperty)
+            UpdateMenuBar();
+        else if (change.Property == RightPanelProperty || change.Property == IsRightPanelOpenProperty)
+            UpdateRightPanel();
+    }
+
+    /// <summary>Moves a host control from its place in the previous template to its place in the new one.</summary>
+    /// <param name="previous">The host's place in the previous template, if any.</param>
+    /// <param name="scope">The names of the new template.</param>
+    /// <param name="partName">The name of the host's place.</param>
+    /// <param name="host">The host control.</param>
+    /// <returns>The host's place in the new template, or <see langword="null"/> when the template has none.</returns>
+    private static ContentPresenter? Place(ContentPresenter? previous, INameScope scope, string partName, Control host)
+    {
+        if (previous is not null) previous.Content = null;
+
+        var presenter = scope.Find<ContentPresenter>(partName);
+        if (presenter is not null) presenter.Content = host;
+        return presenter;
+    }
+
+    /// <summary>
+    /// Shows the menu bar where <see cref="MenuBarPlacement"/> says, after taking it out of the other place.
+    /// </summary>
+    private void UpdateMenuBar()
+    {
+        var inTitleBar = MenuBarPlacement == ShellMenuBarPlacement.InTitleBar;
+        var place = inTitleBar ? _titleBarMenuPresenter : _menuBarPresenter;
+        var other = inTitleBar ? _menuBarPresenter : _titleBarMenuPresenter;
+
+        if (other is not null) other.Content = null;
+        if (place is not null) place.Content = MenuBar;
+
+        PseudoClasses.Set(MenuBelowPseudoClass, MenuBar is not null && !inTitleBar);
+        PseudoClasses.Set(MenuInTitleBarPseudoClass, MenuBar is not null && inTitleBar);
+    }
+
+    /// <summary>Tells the theme whether there is a right panel, and whether it is open.</summary>
+    private void UpdateRightPanel()
+    {
+        PseudoClasses.Set(RightPanelPseudoClass, RightPanel is not null);
+        PseudoClasses.Set(RightPanelOpenPseudoClass, RightPanel is not null && IsRightPanelOpen);
+    }
+
+    /// <summary>Tells the theme whether a dialog or an overlay is open.</summary>
+    private void UpdateModal() => PseudoClasses.Set(ModalPseudoClass, DialogHost.IsOpen || OverlayHost.IsOpen);
+
+    /// <summary>Follows the dialog and the overlay as they open and close.</summary>
+    /// <param name="sender">The dialog host or the overlay host.</param>
+    /// <param name="e">Details about the property that changed.</param>
+    private void OnHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ContentDialogControl.IsOpenProperty || e.Property == Overlay.IsOpenProperty)
+            UpdateModal();
     }
 
     /// <summary>
@@ -244,6 +591,7 @@ public class ShellWindow : Window
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         if (WindowState == WindowState.FullScreen) return;
+        if (!IsOnTheTitleBarItself(e.Source)) return;
 
         if (e.ClickCount % 2 == 0)
             ToggleMaximized();
@@ -251,6 +599,39 @@ public class ShellWindow : Window
             BeginMoveDrag(e);
 
         e.Handled = true;
+    }
+
+    /// <summary>
+    /// Tells a press on the title bar itself, or on something in it that is only drawn, from a press that
+    /// belongs to a control in the title bar.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A press that a control marks as handled never reaches the title bar. Several controls act on the
+    /// release and leave the press unhandled, though: a combo box, a menu item without a sub-menu. Starting a
+    /// move on such a press would hand the pointer to the system, and the control would never see the release.
+    /// So a press is left alone when anything between its source and the title bar can take the keyboard
+    /// focus, or carries the platform's role for an interactive element.
+    /// </para>
+    /// <para>
+    /// A press in a popup opened from the title bar is routed to the title bar too, through the control that
+    /// opened the popup; its source is not drawn in the title bar, which is how it is told apart.
+    /// </para>
+    /// </remarks>
+    /// <param name="source">The element the press was made on.</param>
+    /// <returns><see langword="true"/> when the press is one the title bar may act on.</returns>
+    private bool IsOnTheTitleBarItself(object? source)
+    {
+        for (var visual = source as Visual; visual is not null; visual = visual.GetVisualParent())
+        {
+            if (ReferenceEquals(visual, _titleBar)) return true;
+            if (visual is InputElement { Focusable: true }) return false;
+
+            var role = WindowDecorationProperties.GetElementRole(visual);
+            if (role is WindowDecorationsElementRole.User or WindowDecorationsElementRole.DecorationsElement) return false;
+        }
+
+        return false;
     }
 
     /// <summary>Minimizes the window.</summary>
@@ -267,4 +648,14 @@ public class ShellWindow : Window
     /// <param name="sender">The close button.</param>
     /// <param name="e">The event data.</param>
     private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
+
+    /// <summary>Opens the right panel, or closes it when it is open. A binding on the property is kept.</summary>
+    /// <param name="sender">The toggle button in the title bar.</param>
+    /// <param name="e">The event data.</param>
+    private void OnRightPanelToggleClick(object? sender, RoutedEventArgs e) => SetCurrentValue(IsRightPanelOpenProperty, !IsRightPanelOpen);
+
+    /// <summary>Closes the right panel. A binding on the property is kept.</summary>
+    /// <param name="sender">The close button of the panel.</param>
+    /// <param name="e">The event data.</param>
+    private void OnRightPanelCloseClick(object? sender, RoutedEventArgs e) => SetCurrentValue(IsRightPanelOpenProperty, false);
 }
