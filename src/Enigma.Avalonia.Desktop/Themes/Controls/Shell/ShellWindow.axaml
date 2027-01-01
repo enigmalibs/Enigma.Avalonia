@@ -15,7 +15,12 @@
        Layout, top to bottom: the title bar; then, under the three host controls, the menu bar, the
        body (navigation bar, content, right panel) and the status bar. ShellWindow puts the menu bar
        and the three hosts in their presenters itself: they are controls the window owns or moves, and
-       a control has one parent. -->
+       a control has one parent.
+
+       CornerRadius is the radius of the window's corners where Avalonia draws the frame itself, which
+       it does where the platform draws none: the same as an editor's. ShellWindow gives it to that
+       frame, and gives PART_Frame the radius that fits inside it; PART_Frame keeps square corners
+       wherever the system draws the frame, and while the window is maximized. -->
   <ControlTheme x:Key="{x:Type shell:ShellWindow}"
                 TargetType="shell:ShellWindow"
                 BasedOn="{StaticResource {x:Type Window}}">
@@ -24,231 +29,236 @@
     <Setter Property="Background" Value="{DynamicResource EnigmaBackgroundBrush}" />
     <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource EnigmaBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Panel>
-          <Border x:Name="PART_TransparencyFallback"
-                  IsHitTestVisible="False" />
-          <Border Background="{TemplateBinding Background}"
-                  IsHitTestVisible="False" />
-          <VisualLayerManager x:Name="PART_VisualLayerManager">
-            <!-- A maximized window can be larger than the screen: the margin keeps everything on it. -->
-            <DockPanel Margin="{TemplateBinding OffScreenMargin}">
-              <DockPanel.Styles>
-                <!-- The buttons the shell draws itself: flat, square, as high as their bar -->
-                <Style Selector="Button.chrome">
-                  <Setter Property="VerticalAlignment" Value="Stretch" />
-                  <Setter Property="HorizontalContentAlignment" Value="Center" />
-                  <Setter Property="VerticalContentAlignment" Value="Center" />
-                  <Setter Property="Padding" Value="0" />
-                  <Setter Property="Background" Value="Transparent" />
-                  <Setter Property="BorderThickness" Value="0" />
-                  <Setter Property="CornerRadius" Value="0" />
-                  <Setter Property="Focusable" Value="False" />
-                </Style>
-                <Style Selector="Button.chrome Path">
-                  <Setter Property="Stroke" Value="{DynamicResource EnigmaForegroundBrush}" />
-                  <Setter Property="StrokeThickness" Value="1" />
-                </Style>
-                <Style Selector="Button.chrome /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="Transparent" />
-                </Style>
-                <Style Selector="Button.chrome:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
-                </Style>
-                <Style Selector="Button.chrome:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
-                </Style>
-                <Style Selector="Button.chrome:pressed">
-                  <Setter Property="RenderTransform" Value="none" />
-                </Style>
-                <Style Selector="Button.chrome:disabled /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="Transparent" />
-                </Style>
-                <Style Selector="Button.chrome:disabled Path">
-                  <Setter Property="Stroke" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
-                </Style>
-                <Style Selector="Button.chrome.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                  <Setter Property="Background" Value="{DynamicResource EnigmaErrorBrush}" />
-                </Style>
-                <Style Selector="Button.chrome.close:pointerover Path">
-                  <Setter Property="Stroke" Value="White" />
-                </Style>
-                <!-- Here, after the rule it has to win over, and not with the theme's own styles below:
-                     a class selector counts as a state too, and between two such styles the one in this
-                     collection takes precedence over one of the theme. -->
-                <Style Selector="shell|ShellWindow:right-panel-open Button#PART_RightPanelToggleButton:not(:disabled) Path">
-                  <Setter Property="Stroke" Value="{DynamicResource EnigmaAccentBrush}" />
-                </Style>
-              </DockPanel.Styles>
+        <!-- A Border, because it is the element that clips to its rounded corners -->
+        <Border x:Name="PART_Frame"
+                ClipToBounds="True">
+          <Panel>
+            <Border x:Name="PART_TransparencyFallback"
+                    IsHitTestVisible="False" />
+            <Border Background="{TemplateBinding Background}"
+                    IsHitTestVisible="False" />
+            <VisualLayerManager x:Name="PART_VisualLayerManager">
+              <!-- A maximized window can be larger than the screen: the margin keeps everything on it. -->
+              <DockPanel Margin="{TemplateBinding OffScreenMargin}">
+                <DockPanel.Styles>
+                  <!-- The buttons the shell draws itself: flat, square, as high as their bar -->
+                  <Style Selector="Button.chrome">
+                    <Setter Property="VerticalAlignment" Value="Stretch" />
+                    <Setter Property="HorizontalContentAlignment" Value="Center" />
+                    <Setter Property="VerticalContentAlignment" Value="Center" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Background" Value="Transparent" />
+                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="CornerRadius" Value="0" />
+                    <Setter Property="Focusable" Value="False" />
+                  </Style>
+                  <Style Selector="Button.chrome Path">
+                    <Setter Property="Stroke" Value="{DynamicResource EnigmaForegroundBrush}" />
+                    <Setter Property="StrokeThickness" Value="1" />
+                  </Style>
+                  <Style Selector="Button.chrome /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                  </Style>
+                  <Style Selector="Button.chrome:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+                  </Style>
+                  <Style Selector="Button.chrome:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
+                  </Style>
+                  <Style Selector="Button.chrome:pressed">
+                    <Setter Property="RenderTransform" Value="none" />
+                  </Style>
+                  <Style Selector="Button.chrome:disabled /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="Transparent" />
+                  </Style>
+                  <Style Selector="Button.chrome:disabled Path">
+                    <Setter Property="Stroke" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
+                  </Style>
+                  <Style Selector="Button.chrome.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                    <Setter Property="Background" Value="{DynamicResource EnigmaErrorBrush}" />
+                  </Style>
+                  <Style Selector="Button.chrome.close:pointerover Path">
+                    <Setter Property="Stroke" Value="White" />
+                  </Style>
+                  <!-- Here, after the rule it has to win over, and not with the theme's own styles below:
+                       a class selector counts as a state too, and between two such styles the one in this
+                       collection takes precedence over one of the theme. -->
+                  <Style Selector="shell|ShellWindow:right-panel-open Button#PART_RightPanelToggleButton:not(:disabled) Path">
+                    <Setter Property="Stroke" Value="{DynamicResource EnigmaAccentBrush}" />
+                  </Style>
+                </DockPanel.Styles>
 
-              <Border x:Name="PART_TitleBar"
-                      DockPanel.Dock="Top"
-                      Height="{TemplateBinding TitleBarHeight}"
-                      Background="{DynamicResource EnigmaSurfaceBrush}"
-                      BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
-                      BorderThickness="0,0,0,1">
-                <DockPanel>
-                  <!-- The three window buttons carry the platform's roles, which is what lets Windows 11
-                       offer its snap layouts over the maximize button. None of the buttons is a tab
-                       stop, as the system's are not. -->
-                  <StackPanel DockPanel.Dock="Right"
-                              Orientation="Horizontal">
-                    <Button x:Name="PART_RightPanelToggleButton"
-                            Classes="chrome"
-                            Width="46"
-                            AutomationProperties.Name="Toggle side panel"
-                            IsVisible="False">
-                      <Path Width="12"
-                            Height="10"
-                            Data="M0.5,0.5 H11.5 V9.5 H0.5 Z M8.5,0.5 V9.5" />
-                    </Button>
-                    <Button x:Name="PART_MinimizeButton"
-                            Classes="chrome"
-                            Width="46"
-                            chrome:WindowDecorationProperties.ElementRole="MinimizeButton"
-                            AutomationProperties.Name="Minimize"
-                            IsVisible="{TemplateBinding CanMinimize}">
-                      <Path Width="10"
-                            Height="10"
-                            Data="M0.5,5.5 H9.5" />
-                    </Button>
-                    <Button x:Name="PART_MaximizeButton"
-                            Classes="chrome"
-                            Width="46"
-                            chrome:WindowDecorationProperties.ElementRole="MaximizeButton"
-                            AutomationProperties.Name="Maximize"
-                            IsVisible="{TemplateBinding CanMaximize}">
-                      <Panel>
-                        <Path Classes="maximize"
-                              Width="10"
+                <Border x:Name="PART_TitleBar"
+                        DockPanel.Dock="Top"
+                        Height="{TemplateBinding TitleBarHeight}"
+                        Background="{DynamicResource EnigmaSurfaceBrush}"
+                        BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                        BorderThickness="0,0,0,1">
+                  <DockPanel>
+                    <!-- The three window buttons carry the platform's roles, which is what lets Windows 11
+                         offer its snap layouts over the maximize button. None of the buttons is a tab
+                         stop, as the system's are not. -->
+                    <StackPanel DockPanel.Dock="Right"
+                                Orientation="Horizontal">
+                      <Button x:Name="PART_RightPanelToggleButton"
+                              Classes="chrome"
+                              Width="46"
+                              AutomationProperties.Name="Toggle side panel"
+                              IsVisible="False">
+                        <Path Width="12"
                               Height="10"
-                              Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" />
-                        <Path Classes="restore"
-                              Width="10"
+                              Data="M0.5,0.5 H11.5 V9.5 H0.5 Z M8.5,0.5 V9.5" />
+                      </Button>
+                      <Button x:Name="PART_MinimizeButton"
+                              Classes="chrome"
+                              Width="46"
+                              chrome:WindowDecorationProperties.ElementRole="MinimizeButton"
+                              AutomationProperties.Name="Minimize"
+                              IsVisible="{TemplateBinding CanMinimize}">
+                        <Path Width="10"
                               Height="10"
-                              IsVisible="False"
-                              Data="M0.5,2.5 H7.5 V9.5 H0.5 Z M2.5,2.5 V0.5 H9.5 V7.5 H7.5" />
-                      </Panel>
-                    </Button>
-                    <Button x:Name="PART_CloseButton"
-                            Classes="chrome close"
-                            Width="46"
-                            chrome:WindowDecorationProperties.ElementRole="CloseButton"
-                            AutomationProperties.Name="Close">
-                      <Path Width="10"
-                            Height="10"
-                            Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" />
-                    </Button>
-                  </StackPanel>
-
-                  <ContentPresenter x:Name="PART_TitleBarTrailingContent"
-                                    DockPanel.Dock="Right"
-                                    Margin="8,0"
-                                    VerticalContentAlignment="Center"
-                                    Content="{TemplateBinding TitleBarTrailingContent}"
-                                    IsVisible="{TemplateBinding TitleBarTrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-                  <ContentPresenter x:Name="PART_TitleBarIcon"
-                                    DockPanel.Dock="Left"
-                                    Margin="12,0,0,0"
-                                    VerticalContentAlignment="Center"
-                                    Content="{TemplateBinding TitleBarIcon}"
-                                    IsVisible="{TemplateBinding TitleBarIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-                  <TextBlock x:Name="PART_Title"
-                             DockPanel.Dock="Left"
-                             Margin="12,0,0,0"
-                             VerticalAlignment="Center"
-                             FontSize="12"
-                             Text="{TemplateBinding Title}"
-                             TextTrimming="CharacterEllipsis"
-                             Foreground="{DynamicResource EnigmaForegroundBrush}"
-                             IsVisible="{TemplateBinding IsTitleVisible}" />
-
-                  <ContentPresenter x:Name="PART_TitleBarMenu"
-                                    DockPanel.Dock="Left"
-                                    Margin="8,0,0,0"
-                                    VerticalContentAlignment="Center"
-                                    IsVisible="False" />
-
-                  <ContentPresenter x:Name="PART_TitleBarLeadingContent"
-                                    Margin="12,0,0,0"
-                                    VerticalContentAlignment="Center"
-                                    Content="{TemplateBinding TitleBarLeadingContent}"
-                                    IsVisible="{TemplateBinding TitleBarLeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                </DockPanel>
-              </Border>
-
-              <!-- Everything below the title bar, and over it the three hosts: a dialog covers the menu
-                   and the status bar too, and leaves the window's own buttons free. -->
-              <Panel>
-                <DockPanel>
-                  <ContentPresenter x:Name="PART_MenuBar"
-                                    DockPanel.Dock="Top"
-                                    Padding="4,0"
-                                    Background="{DynamicResource EnigmaSurfaceBrush}"
-                                    BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
-                                    BorderThickness="0,0,0,1"
-                                    IsVisible="False" />
-
-                  <ContentPresenter x:Name="PART_StatusBar"
-                                    DockPanel.Dock="Bottom"
-                                    Content="{TemplateBinding StatusBar}"
-                                    IsVisible="{TemplateBinding StatusBar, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-                  <Border x:Name="PART_RightPanel"
-                          DockPanel.Dock="Right"
-                          Width="{TemplateBinding RightPanelWidth}"
-                          Background="{DynamicResource EnigmaSurfaceBrush}"
-                          BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
-                          BorderThickness="1,0,0,0"
-                          IsVisible="False">
-                    <DockPanel>
-                      <DockPanel DockPanel.Dock="Top"
-                                 Height="40">
-                        <Button x:Name="PART_RightPanelCloseButton"
-                                DockPanel.Dock="Right"
-                                Classes="chrome"
-                                Width="40"
-                                AutomationProperties.Name="Close side panel">
-                          <Path Width="10"
+                              Data="M0.5,5.5 H9.5" />
+                      </Button>
+                      <Button x:Name="PART_MaximizeButton"
+                              Classes="chrome"
+                              Width="46"
+                              chrome:WindowDecorationProperties.ElementRole="MaximizeButton"
+                              AutomationProperties.Name="Maximize"
+                              IsVisible="{TemplateBinding CanMaximize}">
+                        <Panel>
+                          <Path Classes="maximize"
+                                Width="10"
                                 Height="10"
-                                Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" />
-                        </Button>
-                        <TextBlock x:Name="PART_RightPanelTitle"
-                                   Margin="16,0,8,0"
-                                   VerticalAlignment="Center"
-                                   FontWeight="SemiBold"
-                                   Text="{TemplateBinding RightPanelTitle}"
-                                   TextTrimming="CharacterEllipsis"
-                                   Foreground="{DynamicResource EnigmaForegroundBrush}" />
+                                Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" />
+                          <Path Classes="restore"
+                                Width="10"
+                                Height="10"
+                                IsVisible="False"
+                                Data="M0.5,2.5 H7.5 V9.5 H0.5 Z M2.5,2.5 V0.5 H9.5 V7.5 H7.5" />
+                        </Panel>
+                      </Button>
+                      <Button x:Name="PART_CloseButton"
+                              Classes="chrome close"
+                              Width="46"
+                              chrome:WindowDecorationProperties.ElementRole="CloseButton"
+                              AutomationProperties.Name="Close">
+                        <Path Width="10"
+                              Height="10"
+                              Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" />
+                      </Button>
+                    </StackPanel>
+
+                    <ContentPresenter x:Name="PART_TitleBarTrailingContent"
+                                      DockPanel.Dock="Right"
+                                      Margin="8,0"
+                                      VerticalContentAlignment="Center"
+                                      Content="{TemplateBinding TitleBarTrailingContent}"
+                                      IsVisible="{TemplateBinding TitleBarTrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <ContentPresenter x:Name="PART_TitleBarIcon"
+                                      DockPanel.Dock="Left"
+                                      Margin="12,0,0,0"
+                                      VerticalContentAlignment="Center"
+                                      Content="{TemplateBinding TitleBarIcon}"
+                                      IsVisible="{TemplateBinding TitleBarIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <TextBlock x:Name="PART_Title"
+                               DockPanel.Dock="Left"
+                               Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="12"
+                               Text="{TemplateBinding Title}"
+                               TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource EnigmaForegroundBrush}"
+                               IsVisible="{TemplateBinding IsTitleVisible}" />
+
+                    <ContentPresenter x:Name="PART_TitleBarMenu"
+                                      DockPanel.Dock="Left"
+                                      Margin="8,0,0,0"
+                                      VerticalContentAlignment="Center"
+                                      IsVisible="False" />
+
+                    <ContentPresenter x:Name="PART_TitleBarLeadingContent"
+                                      Margin="12,0,0,0"
+                                      VerticalContentAlignment="Center"
+                                      Content="{TemplateBinding TitleBarLeadingContent}"
+                                      IsVisible="{TemplateBinding TitleBarLeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </DockPanel>
+                </Border>
+
+                <!-- Everything below the title bar, and over it the three hosts: a dialog covers the menu
+                     and the status bar too, and leaves the window's own buttons free. -->
+                <Panel>
+                  <DockPanel>
+                    <ContentPresenter x:Name="PART_MenuBar"
+                                      DockPanel.Dock="Top"
+                                      Padding="4,0"
+                                      Background="{DynamicResource EnigmaSurfaceBrush}"
+                                      BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                                      BorderThickness="0,0,0,1"
+                                      IsVisible="False" />
+
+                    <ContentPresenter x:Name="PART_StatusBar"
+                                      DockPanel.Dock="Bottom"
+                                      Content="{TemplateBinding StatusBar}"
+                                      IsVisible="{TemplateBinding StatusBar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                    <Border x:Name="PART_RightPanel"
+                            DockPanel.Dock="Right"
+                            Width="{TemplateBinding RightPanelWidth}"
+                            Background="{DynamicResource EnigmaSurfaceBrush}"
+                            BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                            BorderThickness="1,0,0,0"
+                            IsVisible="False">
+                      <DockPanel>
+                        <DockPanel DockPanel.Dock="Top"
+                                   Height="40">
+                          <Button x:Name="PART_RightPanelCloseButton"
+                                  DockPanel.Dock="Right"
+                                  Classes="chrome"
+                                  Width="40"
+                                  AutomationProperties.Name="Close side panel">
+                            <Path Width="10"
+                                  Height="10"
+                                  Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" />
+                          </Button>
+                          <TextBlock x:Name="PART_RightPanelTitle"
+                                     Margin="16,0,8,0"
+                                     VerticalAlignment="Center"
+                                     FontWeight="SemiBold"
+                                     Text="{TemplateBinding RightPanelTitle}"
+                                     TextTrimming="CharacterEllipsis"
+                                     Foreground="{DynamicResource EnigmaForegroundBrush}" />
+                        </DockPanel>
+                        <ContentPresenter x:Name="PART_RightPanelContent"
+                                          Content="{TemplateBinding RightPanel}" />
                       </DockPanel>
-                      <ContentPresenter x:Name="PART_RightPanelContent"
-                                        Content="{TemplateBinding RightPanel}" />
-                    </DockPanel>
-                  </Border>
+                    </Border>
 
-                  <ContentPresenter x:Name="PART_NavigationBar"
-                                    DockPanel.Dock="{TemplateBinding NavigationBarPlacement}"
-                                    Content="{TemplateBinding NavigationBar}"
-                                    IsVisible="{TemplateBinding NavigationBar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ContentPresenter x:Name="PART_NavigationBar"
+                                      DockPanel.Dock="{TemplateBinding NavigationBarPlacement}"
+                                      Content="{TemplateBinding NavigationBar}"
+                                      IsVisible="{TemplateBinding NavigationBar, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-                  <ContentPresenter x:Name="PART_ContentPresenter"
-                                    ContentTemplate="{TemplateBinding ContentTemplate}"
-                                    Content="{TemplateBinding Content}"
-                                    Margin="{TemplateBinding Padding}"
-                                    HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                    VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-                </DockPanel>
+                    <ContentPresenter x:Name="PART_ContentPresenter"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Content="{TemplateBinding Content}"
+                                      Margin="{TemplateBinding Padding}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                  </DockPanel>
 
-                <ContentPresenter x:Name="PART_DialogHost" />
-                <ContentPresenter x:Name="PART_OverlayHost" />
-                <ContentPresenter x:Name="PART_InfoBarHost" />
-              </Panel>
-            </DockPanel>
-          </VisualLayerManager>
-        </Panel>
+                  <ContentPresenter x:Name="PART_DialogHost" />
+                  <ContentPresenter x:Name="PART_OverlayHost" />
+                  <ContentPresenter x:Name="PART_InfoBarHost" />
+                </Panel>
+              </DockPanel>
+            </VisualLayerManager>
+          </Panel>
+        </Border>
       </ControlTemplate>
     </Setter>
 

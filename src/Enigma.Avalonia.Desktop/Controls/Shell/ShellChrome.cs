@@ -1,7 +1,11 @@
+using System;
+using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Chrome;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.LogicalTree;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
@@ -11,8 +15,8 @@ namespace Enigma.Avalonia.Desktop.Controls.Shell;
 
 /// <summary>
 /// What a <see cref="ShellWindow"/> has to know about the platform's window chrome: the border and the
-/// shadow Avalonia draws where the platform draws none, and which presses on a title bar are the title
-/// bar's.
+/// shadow Avalonia draws where the platform draws none, the corners that go with them, and which presses
+/// on a title bar are the title bar's.
 /// </summary>
 internal static class ShellChrome
 {
@@ -37,16 +41,21 @@ internal static class ShellChrome
 
     /// <summary>
     /// Builds the theme of what Avalonia draws itself around the window, where the platform draws none of
-    /// it (X11): the border in the colour of this library's borders, and a shadow the size of the ones a
-    /// desktop gives its windows. The platform theme's own are a much brighter line, and a small, hard
-    /// shadow.
+    /// it (X11): the border in the colour of this library's borders and with the window's corners, and a
+    /// shadow the size of the ones a desktop gives its windows. The platform theme's own are a much
+    /// brighter, square line, and a small, hard shadow.
     /// </summary>
     /// <remarks>
     /// Neither is part of the window's template: they belong to <see cref="WindowDrawnDecorations"/>,
     /// themed through <see cref="Window.WindowDecorationsTheme"/>. The theme built here derives from the
-    /// platform theme's, and changes the border's brush, the shadow and the room the shadow is given.
+    /// platform theme's, and changes the border's brush and radius, the shadow and the room the shadow is
+    /// given. The radius is bound to the window's: a window is given one theme, once, because Avalonia
+    /// does not lay its decorations out again when their theme is replaced after the window is shown, and
+    /// then draws neither border nor shadow.
     /// </remarks>
-    /// <param name="window">The window, whose resources hold the platform theme's.</param>
+    /// <param name="window">
+    /// The window, whose resources hold the platform theme's and whose corner radius the border takes.
+    /// </param>
     /// <returns>The theme, or <see langword="null"/> when the platform theme has none to derive from.</returns>
     public static ControlTheme? CreateDrawnDecorationsTheme(Window window)
     {
@@ -57,6 +66,7 @@ internal static class ShellChrome
         // depends on a state of the control takes precedence over a template's own value.
         Style border = new(x => x.Nesting().Class(":has-border").Template().OfType<Border>().Name("PART_WindowBorder"));
         border.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("EnigmaBorderBrush")));
+        border.Setters.Add(new Setter(Border.CornerRadiusProperty, window.GetObservable(TemplatedControl.CornerRadiusProperty).ToBinding()));
 
         // The same selector as the platform theme's own shadow: of two styles that depend on the same
         // state, the derived theme's is the one applied.
@@ -68,6 +78,47 @@ internal static class ShellChrome
         theme.Add(border);
         theme.Add(shadow);
         return theme;
+    }
+
+    /// <summary>
+    /// Finds what Avalonia draws itself around a window, when it draws anything: the decorations are a
+    /// logical child of the window's host, which is the window's visual parent.
+    /// </summary>
+    /// <param name="window">The window.</param>
+    /// <returns>
+    /// The decorations, or <see langword="null"/> where the platform draws the window's frame itself, and
+    /// on a window that is not shown.
+    /// </returns>
+    public static WindowDrawnDecorations? FindDrawnDecorations(Window window) =>
+        window.GetVisualParent() is ILogical host
+            ? host.LogicalChildren.OfType<WindowDrawnDecorations>().FirstOrDefault()
+            : null;
+
+    /// <summary>
+    /// Computes the radius the window's content is clipped to, so that it fits inside the border Avalonia
+    /// draws around it. Where Avalonia draws no border, the content keeps its square corners: the frame is
+    /// the system's, or there is none.
+    /// </summary>
+    /// <remarks>
+    /// Avalonia strokes a border along its centre line, which is where the border's radius applies: its
+    /// inner edge, where the content starts, turns with half the border's thickness less.
+    /// </remarks>
+    /// <param name="radius">The window's corner radius, which the drawn border has.</param>
+    /// <param name="hasDrawnBorder">Whether Avalonia draws a border around the window.</param>
+    /// <param name="frame">The thickness of that border.</param>
+    /// <returns>The radius of the content's corners, never negative.</returns>
+    public static CornerRadius ContentCornerRadius(CornerRadius radius, bool hasDrawnBorder, Thickness frame)
+    {
+        if (!hasDrawnBorder) return default;
+
+        return new CornerRadius(
+            Inner(radius.TopLeft, frame.Left, frame.Top),
+            Inner(radius.TopRight, frame.Right, frame.Top),
+            Inner(radius.BottomRight, frame.Right, frame.Bottom),
+            Inner(radius.BottomLeft, frame.Left, frame.Bottom));
+
+        static double Inner(double corner, double side, double otherSide) =>
+            Math.Max(0, corner - Math.Max(side, otherSide) / 2);
     }
 
     /// <summary>

@@ -34,7 +34,7 @@ public sealed class ShellDecorationsTests
         Assert.Equal(typeof(WindowDrawnDecorations), theme.TargetType);
         Assert.True(window.TryFindResource(typeof(WindowDrawnDecorations), out var platformTheme));
         Assert.Same(platformTheme, theme.BasedOn);
-        Assert.All(theme.Children.OfType<Style>(), style => Assert.Contains("Border#PART_WindowBorder", Selector(style)));
+        Assert.All(theme.Children.OfType<Style>(), style => Assert.Contains("Border#PART_WindowBorder", SelectorOf(style)));
         window.Close();
     }
 
@@ -122,29 +122,5 @@ public sealed class ShellDecorationsTests
 
         Assert.Same(own, window.WindowDecorationsTheme);
         window.Close();
-    }
-
-    /// <summary>Writes a style's selector as text.</summary>
-    /// <param name="style">The style.</param>
-    /// <returns>The selector, or an empty string when the style has none.</returns>
-    private static string Selector(Style style) => style.Selector?.ToString() ?? string.Empty;
-
-    /// <summary>
-    /// Gets the one setter the window's decorations theme has for a property of the window border, in
-    /// the style that applies in a given state of the decorations.
-    /// </summary>
-    /// <param name="window">The window.</param>
-    /// <param name="state">The pseudo-class of the state.</param>
-    /// <param name="property">The property that is set.</param>
-    /// <returns>The setter.</returns>
-    private static Setter DecorationSetter(ShellWindow window, string state, AvaloniaProperty property)
-    {
-        var theme = window.WindowDecorationsTheme;
-        Assert.NotNull(theme);
-
-        var style = Assert.Single(theme.Children.OfType<Style>(), candidate => Selector(candidate).Contains(state, StringComparison.Ordinal));
-        var setter = Assert.IsType<Setter>(Assert.Single(style.Setters));
-        Assert.Same(property, setter.Property);
-        return setter;
     }
 }

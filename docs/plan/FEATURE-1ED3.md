@@ -1,6 +1,6 @@
 # FEATURE-1ED3 — Shell window corners, shadow, title bar
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-frame-polish
 
@@ -66,15 +66,15 @@ two standard deviations of its blur are at most 24), and no layer is more than a
 - The shell's theme sets `CornerRadius` to 4. It is the radius of the frame's outer edge, as an
   editor's is.
 - The decorations theme gives `PART_WindowBorder` that radius, under `:has-border`; the shadow follows
-  the border's shape by itself. The theme is built again when the window's `CornerRadius` changes, as
-  long as the theme in place is still the shell's own.
+  the border's shape by itself. The radius is bound to the window's `CornerRadius`: the theme is
+  given once and never replaced (PHASE03's done doc says why).
 - The window's template gets a root `Border`, `PART_Frame`, with `ClipToBounds`. `ShellWindow` sets
-  its radius: the window's radius less the frame's thickness while Avalonia draws the border, zero
-  otherwise. So the content is square when maximized, in full screen, and wherever the system draws
-  the frame.
-- `ShellWindow` finds the `WindowDrawnDecorations` on its host when it opens and when
-  `WindowDecorations` or `WindowState` changes, and follows its `HasBorder` and `FrameThickness`. It
-  lets go of it when it closes.
+  its radius: the window's radius less half the frame's thickness while Avalonia draws the border,
+  zero otherwise. So the content is square when maximized, in full screen, and wherever the system
+  draws the frame.
+- `ShellWindow` finds the `WindowDrawnDecorations` on its host when its template is applied, when it
+  opens, and when its bounds or its `WindowState` change, and follows its `HasBorder` and
+  `FrameThickness`. It lets go of it when it closes.
 - The arithmetic is a pure function in `ShellChrome`, tested without a platform.
 
 ## 4. PHASE01 — Taller title bar
@@ -112,7 +112,7 @@ two standard deviations of its blur are at most 24), and no layer is more than a
 
 ## 6. PHASE03 — Rounded window corners
 
-**Status:** TODO
+**Status:** DONE
 
 1. Theme: `CornerRadius` 4; `PART_Frame` around the template's root.
 2. `ShellChrome`: the border's radius in the decorations theme; finding the decorations; the radius of
@@ -120,19 +120,19 @@ two standard deviations of its blur are at most 24), and no layer is more than a
 3. `ShellWindow`: follows the decorations, sets `PART_Frame`'s radius, builds the theme again when
    `CornerRadius` changes.
 4. Tests: the theme's default radius; `PART_Frame` clips; square corners on the headless platform,
-   which draws no frame; the pure function (border drawn or not, thick frame, radius 0); the theme
-   follows a changed radius; an application's own decorations theme is not replaced.
+   which draws no frame; the pure function (border drawn or not, thick frame, radius 0); the drawn
+   border follows a changed radius; an application's own decorations theme is not replaced.
 5. Run on X11 in an off-screen KWin: corners rounded in the normal state, square when maximized and
    after restoring rounded again; enlarged screenshots of a corner, both variants.
 6. `docs/guides/shell.md`: `CornerRadius`, `PART_Frame`, where the corners are rounded.
 
 **Acceptance**
-- [ ] Where Avalonia draws the frame, a shell window in its normal state has corners of radius 4: the
+- [x] Where Avalonia draws the frame, a shell window in its normal state has corners of radius 4: the
       border, the shadow and the content.
-- [ ] Maximized or in full screen, the corners are square.
-- [ ] Where the system draws the frame, the content is not clipped.
-- [ ] `CornerRadius` on the window changes the radius; 0 gives square corners.
-- [ ] The guide documents the property, the part, and where the rounding applies.
+- [x] Maximized or in full screen, the corners are square.
+- [x] Where the system draws the frame, the content is not clipped.
+- [x] `CornerRadius` on the window changes the radius; 0 gives square corners.
+- [x] The guide documents the property, the part, and where the rounding applies.
 
 ## 7. Out of scope
 

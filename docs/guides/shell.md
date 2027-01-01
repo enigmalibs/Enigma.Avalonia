@@ -34,6 +34,7 @@ The window's own properties, beyond those of `Window`:
 | `TitleBarLeadingContent` | `object?` | `null` | Your items after the title: a search box, a few buttons. Takes the room left before the trailing content. |
 | `TitleBarTrailingContent` | `object?` | `null` | Your items before the window buttons: an account button, a help button. |
 | `TitleBarHeight` | `double` | `44` | Height of the title bar. |
+| `CornerRadius` | `CornerRadius` | `4` | Inherited from `Window`; the shell's theme sets it to the editors' radius. The radius of the window's corners where Avalonia draws the frame itself; see the notes. |
 | `MenuBar` | `object?` | `null` | The menu bar, usually a `Menu`. |
 | `MenuBarPlacement` | `ShellMenuBarPlacement` | `BelowTitleBar` | `BelowTitleBar` or `InTitleBar`. |
 | `NavigationBar` | `object?` | `null` | The navigation bar, usually a `NavigationView`. |
@@ -502,7 +503,7 @@ working, and what has not.
 | Where | What was run | Result |
 |-------|--------------|--------|
 | Avalonia's headless platform | The library's test suite, and rendered frames of every region in the Dark and Light variants | All regions, both menu places, the four rail sides, the hosts, the title bar's press rule, maximize and restore, the two-way panel binding. |
-| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 24 px, in both variants. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
+| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 24 px, in both variants. The corners of the border, of the shadow and of the content are rounded, square while the window is maximized, and rounded again once it is restored; a `CornerRadius` changed while the window is shown is followed. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
 | Linux, X11 | Dragging the title bar, double-clicking it, resizing by the border, with a real pointer | **Not exercised.** The code path is covered on the headless platform only. |
 | Windows | — | **Not run.** |
 | macOS | — | **Not run.** |
@@ -553,6 +554,12 @@ ship there.
   manager where the shadow is. The window is resized from anywhere in those 24 px, a click there does
   not reach a window behind, and the window manager places, snaps and tiles the window by its outer
   edge, shadow included. A maximized window has neither border nor shadow.
+- Where Avalonia draws the frame, the window has rounded corners: `CornerRadius`, 4 by default as
+  for an editor, is the radius of the border, the shadow follows it, and the content is clipped to
+  the inside of the border by the template's root, `PART_Frame`. Set `CornerRadius="0"` on the window
+  for square corners. Maximized or in full screen the corners are square, whatever the radius. Where
+  the system draws the frame, on Windows and macOS, the corners are the system's: `CornerRadius`
+  changes nothing there, and the content is not clipped.
 - To draw another border or another shadow, give the window a `WindowDecorationsTheme` of your own, a
   `ControlTheme` for Avalonia's `WindowDrawnDecorations`: the shell then leaves the decorations to it.
 - The right panel has a fixed width, `RightPanelWidth`; the user cannot resize it, and it is always on
@@ -560,7 +567,7 @@ ship there.
 - `ShellStatusBar` items are controls. Items at the left end are clipped when the bar is too narrow
   for both ends; those at the right end keep their room.
 - The popups of a `Menu` keep Avalonia's own look; the shell styles the bar, not Avalonia's menus.
-- The template exposes `PART_TitleBar`, `PART_TitleBarIcon`, `PART_Title`, `PART_TitleBarMenu`,
+- The template exposes `PART_Frame`, `PART_TitleBar`, `PART_TitleBarIcon`, `PART_Title`, `PART_TitleBarMenu`,
   `PART_TitleBarLeadingContent`, `PART_TitleBarTrailingContent`, `PART_RightPanelToggleButton`,
   `PART_MinimizeButton`, `PART_MaximizeButton`, `PART_CloseButton`, `PART_MenuBar`,
   `PART_NavigationBar`, `PART_ContentPresenter`, `PART_StatusBar`, `PART_RightPanel`,

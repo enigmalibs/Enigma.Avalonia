@@ -1,6 +1,7 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
@@ -35,12 +36,19 @@ namespace Enigma.Avalonia.Desktop.Controls.Shell;
 /// <c>WindowDecorationProperties.ElementRole="User"</c>.
 /// </para>
 /// <para>
+/// Where Avalonia draws the window's frame itself, because the platform draws none (X11), the frame and
+/// the window's content have rounded corners, of <see cref="TemplatedControl.CornerRadius"/>, as long as
+/// the window is neither maximized nor in full screen. Where the system draws the frame, the corners are
+/// the system's.
+/// </para>
+/// <para>
 /// The window owns the three host controls the dialog, overlay and info bar services need
 /// (<see cref="DialogHost"/>, <see cref="OverlayHost"/>, <see cref="InfoBarHost"/>) and shows them over
 /// everything below the title bar. While a dialog or an overlay is open, the application's items in the
 /// title bar are disabled; the window can still be moved, minimized, maximized and closed.
 /// </para>
 /// </remarks>
+[TemplatePart(FramePartName, typeof(Border))]
 [TemplatePart(TitleBarPartName, typeof(Control))]
 [TemplatePart(MinimizeButtonPartName, typeof(Button))]
 [TemplatePart(MaximizeButtonPartName, typeof(Button))]
@@ -55,6 +63,9 @@ namespace Enigma.Avalonia.Desktop.Controls.Shell;
 [PseudoClasses(MaximizedPseudoClass, ModalPseudoClass, MenuBelowPseudoClass, MenuInTitleBarPseudoClass, RightPanelPseudoClass, RightPanelOpenPseudoClass)]
 public class ShellWindow : Window
 {
+    /// <summary>The name of the template part that holds everything, and clips it to the window's corners.</summary>
+    private const string FramePartName = "PART_Frame";
+
     /// <summary>The name of the template part that is dragged to move the window.</summary>
     private const string TitleBarPartName = "PART_TitleBar";
 
@@ -186,6 +197,12 @@ public class ShellWindow : Window
     /// </summary>
     public static readonly StyledProperty<bool> IsRightPanelToggleVisibleProperty =
         AvaloniaProperty.Register<ShellWindow, bool>(nameof(IsRightPanelToggleVisible), true);
+
+    /// <summary>The part that holds everything, and clips it to the window's corners.</summary>
+    private Border? _frame;
+
+    /// <summary>What Avalonia draws itself around the window, where the platform draws none of it.</summary>
+    private WindowDrawnDecorations? _drawnDecorations;
 
     /// <summary>The part that is dragged to move the window.</summary>
     private Control? _titleBar;
@@ -419,6 +436,7 @@ public class ShellWindow : Window
         if (_rightPanelToggleButton is not null) _rightPanelToggleButton.Click -= OnRightPanelToggleClick;
         if (_rightPanelCloseButton is not null) _rightPanelCloseButton.Click -= OnRightPanelCloseClick;
 
+        _frame = e.NameScope.Find<Border>(FramePartName);
         _titleBar = e.NameScope.Find<Control>(TitleBarPartName);
         _minimizeButton = e.NameScope.Find<Button>(MinimizeButtonPartName);
         _maximizeButton = e.NameScope.Find<Button>(MaximizeButtonPartName);
@@ -447,20 +465,57 @@ public class ShellWindow : Window
         UpdateRightPanel();
         UpdateModal();
         ApplyDrawnDecorationsTheme();
+        FollowDrawnDecorations();
     }
 
-    /// <summary>Keeps the window's pseudo-classes, and the place of its menu bar, in step with its properties.</summary>
+    /// <summary>
+    /// Keeps the window's pseudo-classes, the place of its menu bar and its corners in step with its
+    /// properties.
+    /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
         if (change.Property == WindowStateProperty)
+        {
             PseudoClasses.Set(MaximizedPseudoClass, WindowState == WindowState.Maximized);
+            FollowDrawnDecorations();
+        }
+        else if (change.Property == BoundsProperty)
+        {
+            // The window is laid out inside what Avalonia draws around it: a change of its bounds is the
+            // one sign it gets that those decorations came, or went.
+            FollowDrawnDecorations();
+        }
+        else if (change.Property == CornerRadiusProperty)
+        {
+            UpdateCorners();
+        }
         else if (change.Property == MenuBarProperty || change.Property == MenuBarPlacementProperty)
+        {
             UpdateMenuBar();
+        }
         else if (change.Property == RightPanelProperty || change.Property == IsRightPanelOpenProperty)
+        {
             UpdateRightPanel();
+        }
+    }
+
+    /// <summary>Looks for what Avalonia draws around the window, which is there once the window is shown.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        FollowDrawnDecorations();
+    }
+
+    /// <summary>Lets go of what Avalonia drew around the window.</summary>
+    /// <param name="e">The event data.</param>
+    protected override void OnClosed(EventArgs e)
+    {
+        FollowDrawnDecorations(null);
+        base.OnClosed(e);
     }
 
     /// <summary>
@@ -496,7 +551,8 @@ public class ShellWindow : Window
 
     /// <summary>
     /// Gives the border and the shadow Avalonia draws itself, where the platform draws none, the look of
-    /// this library. The theme is set as a style would set it, so one the application gives the window wins.
+    /// this library and the corners of this window. The theme is set as a style would set it, so one the
+    /// application gives the window wins.
     /// </summary>
     private void ApplyDrawnDecorationsTheme()
     {
@@ -504,6 +560,49 @@ public class ShellWindow : Window
 
         if (ShellChrome.CreateDrawnDecorationsTheme(this) is { } theme)
             SetValue(WindowDecorationsThemeProperty, theme, BindingPriority.Style);
+    }
+
+    /// <summary>Follows what Avalonia draws around the window now, which may be nothing.</summary>
+    private void FollowDrawnDecorations() => FollowDrawnDecorations(ShellChrome.FindDrawnDecorations(this));
+
+    /// <summary>
+    /// Follows the decorations Avalonia draws around the window, so that the window's corners are rounded
+    /// while they have a border and square when they have none, as when the window is maximized.
+    /// </summary>
+    /// <param name="decorations">The decorations, or <see langword="null"/> when Avalonia draws none.</param>
+    internal void FollowDrawnDecorations(WindowDrawnDecorations? decorations)
+    {
+        if (!ReferenceEquals(decorations, _drawnDecorations))
+        {
+            if (_drawnDecorations is not null) _drawnDecorations.PropertyChanged -= OnDrawnDecorationsPropertyChanged;
+            _drawnDecorations = decorations;
+            if (_drawnDecorations is not null) _drawnDecorations.PropertyChanged += OnDrawnDecorationsPropertyChanged;
+        }
+
+        UpdateCorners();
+    }
+
+    /// <summary>Follows the border Avalonia draws around the window as it comes, goes, and changes thickness.</summary>
+    /// <param name="sender">The decorations.</param>
+    /// <param name="e">Details about the property that changed.</param>
+    private void OnDrawnDecorationsPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == WindowDrawnDecorations.HasBorderProperty || e.Property == WindowDrawnDecorations.FrameThicknessProperty)
+            UpdateCorners();
+    }
+
+    /// <summary>
+    /// Clips the window's content to the inside of the border Avalonia draws around it, and to its plain
+    /// rectangle where Avalonia draws none.
+    /// </summary>
+    private void UpdateCorners()
+    {
+        if (_frame is null) return;
+
+        _frame.CornerRadius = ShellChrome.ContentCornerRadius(
+            CornerRadius,
+            _drawnDecorations is { HasBorder: true },
+            _drawnDecorations?.FrameThickness ?? default);
     }
 
     /// <summary>

@@ -108,7 +108,8 @@ internal static class ControlCatalog
                 Content = new TextBlock { Text = "Content" },
             },
             [
-                "PART_TransparencyFallback", "PART_VisualLayerManager", "PART_TitleBar", "PART_TitleBarIcon", "PART_Title",
+                "PART_Frame", "PART_TransparencyFallback", "PART_VisualLayerManager", "PART_TitleBar", "PART_TitleBarIcon",
+                "PART_Title",
                 "PART_TitleBarMenu", "PART_TitleBarLeadingContent", "PART_TitleBarTrailingContent",
                 "PART_RightPanelToggleButton", "PART_MinimizeButton", "PART_MaximizeButton", "PART_CloseButton",
                 "PART_MenuBar", "PART_NavigationBar", "PART_ContentPresenter", "PART_StatusBar",
