@@ -1,16 +1,12 @@
 using System;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Chrome;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
 using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Markup.Xaml.MarkupExtensions;
-using Avalonia.Styling;
-using Avalonia.VisualTree;
 
 // Inside Enigma.Avalonia.Desktop.Controls.*, the names ContentDialog and InfoBar are the namespaces of
 // those controls before they are the controls: the aliases are how this file reaches the types.
@@ -53,9 +49,9 @@ namespace Enigma.Avalonia.Desktop.Controls.Shell;
 [TemplatePart(MenuBarPartName, typeof(ContentPresenter))]
 [TemplatePart(RightPanelToggleButtonPartName, typeof(Button))]
 [TemplatePart(RightPanelCloseButtonPartName, typeof(Button))]
-[TemplatePart(DialogHostPartName, typeof(ContentPresenter))]
-[TemplatePart(OverlayHostPartName, typeof(ContentPresenter))]
-[TemplatePart(InfoBarHostPartName, typeof(ContentPresenter))]
+[TemplatePart(ShellHostLayer.DialogPartName, typeof(ContentPresenter))]
+[TemplatePart(ShellHostLayer.OverlayPartName, typeof(ContentPresenter))]
+[TemplatePart(ShellHostLayer.InfoBarPartName, typeof(ContentPresenter))]
 [PseudoClasses(MaximizedPseudoClass, ModalPseudoClass, MenuBelowPseudoClass, MenuInTitleBarPseudoClass, RightPanelPseudoClass, RightPanelOpenPseudoClass)]
 public class ShellWindow : Window
 {
@@ -82,15 +78,6 @@ public class ShellWindow : Window
 
     /// <summary>The name of the template part, in the right panel, that closes it.</summary>
     private const string RightPanelCloseButtonPartName = "PART_RightPanelCloseButton";
-
-    /// <summary>The name of the template part that shows <see cref="DialogHost"/>.</summary>
-    private const string DialogHostPartName = "PART_DialogHost";
-
-    /// <summary>The name of the template part that shows <see cref="OverlayHost"/>.</summary>
-    private const string OverlayHostPartName = "PART_OverlayHost";
-
-    /// <summary>The name of the template part that shows <see cref="InfoBarHost"/>.</summary>
-    private const string InfoBarHostPartName = "PART_InfoBarHost";
 
     /// <summary>The pseudo-class the window carries while it is maximized.</summary>
     private const string MaximizedPseudoClass = ":maximized";
@@ -224,22 +211,15 @@ public class ShellWindow : Window
     /// <summary>The place of the menu bar below the title bar.</summary>
     private ContentPresenter? _menuBarPresenter;
 
-    /// <summary>The place of <see cref="DialogHost"/>.</summary>
-    private ContentPresenter? _dialogHostPresenter;
-
-    /// <summary>The place of <see cref="OverlayHost"/>.</summary>
-    private ContentPresenter? _overlayHostPresenter;
-
-    /// <summary>The place of <see cref="InfoBarHost"/>.</summary>
-    private ContentPresenter? _infoBarHostPresenter;
+    /// <summary>The three host controls, and their places in the template.</summary>
+    private readonly ShellHostLayer _hosts = new();
 
     /// <summary>
     /// Initializes a new instance of <see cref="ShellWindow"/>, with its three host controls.
     /// </summary>
     public ShellWindow()
     {
-        DialogHost.PropertyChanged += OnHostPropertyChanged;
-        OverlayHost.PropertyChanged += OnHostPropertyChanged;
+        _hosts.IsModalChanged += OnIsModalChanged;
     }
 
     /// <summary>
@@ -329,8 +309,9 @@ public class ShellWindow : Window
     /// Gets or sets the side of the content the navigation bar sits on. Defaults to <see cref="Dock.Left"/>.
     /// </summary>
     /// <remarks>
-    /// The window places the bar and leaves its shape to it: a navigation rail put at the top or at the bottom
-    /// also needs its own orientation set to horizontal.
+    /// A rail added with <c>AddNavigationBar</c> follows the side: it lies down at the top and at the bottom,
+    /// and draws its separator towards the content. A bar set through <see cref="NavigationBar"/> is placed
+    /// and otherwise left as it is.
     /// </remarks>
     public Dock NavigationBarPlacement
     {
@@ -401,19 +382,19 @@ public class ShellWindow : Window
     /// Gets the dialog the window shows over everything below its title bar. Hand it to
     /// <c>IContentDialogService.RegisterHost</c> at startup.
     /// </summary>
-    public ContentDialogControl DialogHost { get; } = new();
+    public ContentDialogControl DialogHost => _hosts.Dialog;
 
     /// <summary>
     /// Gets the overlay the window shows over everything below its title bar. Hand it to
     /// <c>IOverlayService.RegisterHost</c> at startup.
     /// </summary>
-    public Overlay OverlayHost { get; } = new();
+    public Overlay OverlayHost => _hosts.Overlay;
 
     /// <summary>
     /// Gets the info bar the window shows over everything below its title bar. Hand it to
     /// <c>IInfoBarService.RegisterHost</c> at startup.
     /// </summary>
-    public InfoBarControl InfoBarHost { get; } = new();
+    public InfoBarControl InfoBarHost => _hosts.InfoBar;
 
     /// <summary>
     /// Gets the key the theme is looked up with: <see cref="ShellWindow"/>, for this class and for every
@@ -452,16 +433,14 @@ public class ShellWindow : Window
         if (_rightPanelToggleButton is not null) _rightPanelToggleButton.Click += OnRightPanelToggleClick;
         if (_rightPanelCloseButton is not null) _rightPanelCloseButton.Click += OnRightPanelCloseClick;
 
-        // The menu bar and the hosts are controls, and a control has one parent: each leaves its place in the
-        // previous template before it takes its place in this one.
+        // The menu bar is a control, and a control has one parent: it leaves its place in the previous
+        // template before it takes its place in this one. The hosts do the same.
         if (_titleBarMenuPresenter is not null) _titleBarMenuPresenter.Content = null;
         if (_menuBarPresenter is not null) _menuBarPresenter.Content = null;
         _titleBarMenuPresenter = e.NameScope.Find<ContentPresenter>(TitleBarMenuPartName);
         _menuBarPresenter = e.NameScope.Find<ContentPresenter>(MenuBarPartName);
 
-        _dialogHostPresenter = Place(_dialogHostPresenter, e.NameScope, DialogHostPartName, DialogHost);
-        _overlayHostPresenter = Place(_overlayHostPresenter, e.NameScope, OverlayHostPartName, OverlayHost);
-        _infoBarHostPresenter = Place(_infoBarHostPresenter, e.NameScope, InfoBarHostPartName, InfoBarHost);
+        _hosts.MoveTo(e.NameScope);
 
         PseudoClasses.Set(MaximizedPseudoClass, WindowState == WindowState.Maximized);
         UpdateMenuBar();
@@ -482,21 +461,6 @@ public class ShellWindow : Window
             UpdateMenuBar();
         else if (change.Property == RightPanelProperty || change.Property == IsRightPanelOpenProperty)
             UpdateRightPanel();
-    }
-
-    /// <summary>Moves a host control from its place in the previous template to its place in the new one.</summary>
-    /// <param name="previous">The host's place in the previous template, if any.</param>
-    /// <param name="scope">The names of the new template.</param>
-    /// <param name="partName">The name of the host's place.</param>
-    /// <param name="host">The host control.</param>
-    /// <returns>The host's place in the new template, or <see langword="null"/> when the template has none.</returns>
-    private static ContentPresenter? Place(ContentPresenter? previous, INameScope scope, string partName, Control host)
-    {
-        if (previous is not null) previous.Content = null;
-
-        var presenter = scope.Find<ContentPresenter>(partName);
-        if (presenter is not null) presenter.Content = host;
-        return presenter;
     }
 
     /// <summary>
@@ -523,41 +487,23 @@ public class ShellWindow : Window
     }
 
     /// <summary>Tells the theme whether a dialog or an overlay is open.</summary>
-    private void UpdateModal() => PseudoClasses.Set(ModalPseudoClass, DialogHost.IsOpen || OverlayHost.IsOpen);
+    private void UpdateModal() => PseudoClasses.Set(ModalPseudoClass, _hosts.IsModal);
 
     /// <summary>Follows the dialog and the overlay as they open and close.</summary>
-    /// <param name="sender">The dialog host or the overlay host.</param>
-    /// <param name="e">Details about the property that changed.</param>
-    private void OnHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
-    {
-        if (e.Property == ContentDialogControl.IsOpenProperty || e.Property == Overlay.IsOpenProperty)
-            UpdateModal();
-    }
+    /// <param name="sender">The host layer.</param>
+    /// <param name="e">The event data.</param>
+    private void OnIsModalChanged(object? sender, EventArgs e) => UpdateModal();
 
     /// <summary>
-    /// Gives the border Avalonia draws itself, where the platform draws none (X11), the colour of this
-    /// library's borders. The platform theme's own is a much brighter line.
+    /// Gives the border Avalonia draws itself, where the platform draws none, the colour of this library's
+    /// borders. The theme is set as a style would set it, so one the application gives the window wins.
     /// </summary>
-    /// <remarks>
-    /// The border is not part of the window's template: it belongs to <see cref="WindowDrawnDecorations"/>,
-    /// themed through <see cref="Window.WindowDecorationsTheme"/>. The theme set here derives from the
-    /// platform theme's and changes that one brush. It is set as a style would set it, so a theme the
-    /// application gives the window wins; and nothing is set when the platform theme has none to derive from.
-    /// </remarks>
     private void ApplyDrawnBorderTheme()
     {
         if (IsSet(WindowDecorationsThemeProperty)) return;
-        if (!this.TryFindResource(typeof(WindowDrawnDecorations), ActualThemeVariant, out var found)) return;
-        if (found is not ControlTheme platformTheme) return;
 
-        // The selector needs its pseudo-class: the template sets the brush itself, and only a style that
-        // depends on a state of the control takes precedence over a template's own value.
-        Style border = new(x => x.Nesting().Class(":has-border").Template().OfType<Border>().Name("PART_WindowBorder"));
-        border.Setters.Add(new Setter(Border.BorderBrushProperty, new DynamicResourceExtension("EnigmaBorderBrush")));
-
-        ControlTheme theme = new(typeof(WindowDrawnDecorations)) { BasedOn = platformTheme };
-        theme.Add(border);
-        SetValue(WindowDecorationsThemeProperty, theme, BindingPriority.Style);
+        if (ShellChrome.CreateDrawnBorderTheme(this) is { } theme)
+            SetValue(WindowDecorationsThemeProperty, theme, BindingPriority.Style);
     }
 
     /// <summary>
@@ -591,7 +537,7 @@ public class ShellWindow : Window
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         if (WindowState == WindowState.FullScreen) return;
-        if (!IsOnTheTitleBarItself(e.Source)) return;
+        if (!ShellChrome.IsPressOnTitleBar(e.Source, _titleBar)) return;
 
         if (e.ClickCount % 2 == 0)
             ToggleMaximized();
@@ -599,39 +545,6 @@ public class ShellWindow : Window
             BeginMoveDrag(e);
 
         e.Handled = true;
-    }
-
-    /// <summary>
-    /// Tells a press on the title bar itself, or on something in it that is only drawn, from a press that
-    /// belongs to a control in the title bar.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// A press that a control marks as handled never reaches the title bar. Several controls act on the
-    /// release and leave the press unhandled, though: a combo box, a menu item without a sub-menu. Starting a
-    /// move on such a press would hand the pointer to the system, and the control would never see the release.
-    /// So a press is left alone when anything between its source and the title bar can take the keyboard
-    /// focus, or carries the platform's role for an interactive element.
-    /// </para>
-    /// <para>
-    /// A press in a popup opened from the title bar is routed to the title bar too, through the control that
-    /// opened the popup; its source is not drawn in the title bar, which is how it is told apart.
-    /// </para>
-    /// </remarks>
-    /// <param name="source">The element the press was made on.</param>
-    /// <returns><see langword="true"/> when the press is one the title bar may act on.</returns>
-    private bool IsOnTheTitleBarItself(object? source)
-    {
-        for (var visual = source as Visual; visual is not null; visual = visual.GetVisualParent())
-        {
-            if (ReferenceEquals(visual, _titleBar)) return true;
-            if (visual is InputElement { Focusable: true }) return false;
-
-            var role = WindowDecorationProperties.GetElementRole(visual);
-            if (role is WindowDecorationsElementRole.User or WindowDecorationsElementRole.DecorationsElement) return false;
-        }
-
-        return false;
     }
 
     /// <summary>Minimizes the window.</summary>

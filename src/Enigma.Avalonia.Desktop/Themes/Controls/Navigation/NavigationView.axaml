@@ -3,12 +3,15 @@
                     xmlns:controls="using:Enigma.Avalonia.Desktop.Controls.Navigation">
 
   <ControlTheme x:Key="{x:Type controls:NavigationView}" TargetType="controls:NavigationView">
+    <!-- The separator between the rail and the content: on the right by default, for a rail on the left.
+         It is the control's own BorderThickness, so a rail placed elsewhere says where its line goes. -->
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border x:Name="PART_Border"
                 Background="{DynamicResource EnigmaSurfaceBrush}"
                 BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
-                BorderThickness="0,0,1,0"
+                BorderThickness="{TemplateBinding BorderThickness}"
                 Width="{TemplateBinding PaneSize}">
           <DockPanel>
             <!-- For the two lists only: the logo is the application's own content.
@@ -73,9 +76,13 @@
       <Setter Property="PaneSize" Value="44" />
     </Style>
 
-    <!-- Horizontal orientation: border on bottom, horizontal layout -->
-    <Style Selector="^:horizontal /template/ Border#PART_Border">
+    <!-- Horizontal orientation: the separator is at the top by default, for a bar at the bottom -->
+    <Style Selector="^:horizontal">
       <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <!-- Horizontal orientation: horizontal layout -->
+    <Style Selector="^:horizontal /template/ Border#PART_Border">
       <Setter Property="Width" Value="NaN" />
       <Setter Property="MaxHeight" Value="{Binding PaneSize, RelativeSource={RelativeSource TemplatedParent}}" />
     </Style>

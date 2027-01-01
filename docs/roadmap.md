@@ -101,7 +101,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | FEATURE-688D     | Shell window with custom title bar                                        | IN PROGRESS | docs/plan/FEATURE-688D.md     |
 | - PHASE01        | Window and custom title bar                                               | DONE        | (in FEATURE-688D.md)          |
 | - PHASE02        | Menu, navigation, status, right panel                                     | DONE        | (in FEATURE-688D.md)          |
-| - PHASE03        | Add… configuration API                                                    | TODO        | (in FEATURE-688D.md)          |
+| - PHASE03        | Add… configuration API                                                    | DONE        | (in FEATURE-688D.md)          |
 | - PHASE04        | Showcase runs on the shell                                                | TODO        | (in FEATURE-688D.md)          |
 | - PHASE05        | Shell guide and READMEs                                                   | TODO        | (in FEATURE-688D.md)          |
 | FEATURE-AA4E     | Look lab: restyling suggestions                                           | TODO        | docs/plan/FEATURE-AA4E.md     |

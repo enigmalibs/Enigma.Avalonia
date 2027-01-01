@@ -87,7 +87,8 @@ secondary text tone.
 
 ### 3.3 Configuration methods
 
-Instance methods on `ShellWindow`, each returning the window, each taking an action that receives an
+Extension members on `ShellWindow` (`ShellWindowExtensions`, same namespace; planned as instance methods,
+see `docs/done/FEATURE-688D-PHASE03.md`), each returning the window, each taking an action that receives an
 options object. Calling one again replaces the region.
 
 | Method | Options | What the options give |
@@ -139,7 +140,7 @@ it for the placement.
 
 ## 6. PHASE03 — Add… configuration API
 
-**Status:** TODO
+**Status:** DONE
 
 1. The four options classes and the four methods.
 2. `NavigationView.axaml`: `BorderThickness` from the control, defaults unchanged.
@@ -148,9 +149,11 @@ it for the placement.
    replacement; the rail's separator faces the content on the four sides.
 
 **Acceptance**
-- [ ] The four lines of the objective compile and produce a working shell.
-- [ ] A `ShellWindow` that calls none of them is a title bar and the developer's content.
-- [ ] A closed window is not kept alive by the navigation service.
+- [x] The four lines of the objective compile and produce a working shell.
+- [x] A `ShellWindow` that calls none of them is a title bar and the developer's content.
+- [x] A closed window is not kept alive by the navigation service: it stops listening to it, and the
+  service's entries and page leave it. With Avalonia 12.1.4 the window object itself is collected only
+  once those entries are drawn again (see `docs/done/FEATURE-688D-PHASE03.md`).
 
 ## 7. PHASE04 — Showcase runs on the shell
 

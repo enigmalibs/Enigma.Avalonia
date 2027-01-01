@@ -163,6 +163,34 @@ public sealed class NavigationViewTests
         window.Close();
     }
 
+    /// <summary>
+    /// The line between the rail and the content is the rail's own <c>BorderThickness</c>: on the right of a
+    /// vertical rail and at the top of a horizontal one unless the application says otherwise.
+    /// </summary>
+    /// <param name="orientation">The rail's orientation.</param>
+    /// <param name="left">The expected thickness on the left.</param>
+    /// <param name="top">The expected thickness at the top.</param>
+    /// <param name="right">The expected thickness on the right.</param>
+    /// <param name="bottom">The expected thickness at the bottom.</param>
+    [AvaloniaTheory]
+    [InlineData(NavigationOrientation.Vertical, 0, 0, 1, 0)]
+    [InlineData(NavigationOrientation.Horizontal, 0, 1, 0, 0)]
+    public void TheSeparator_IsTheRailsBorderThickness(NavigationOrientation orientation, double left, double top, double right, double bottom)
+    {
+        NavigationView rail = new() { Orientation = orientation, Items = new[] { new NavigationItem { Header = "Home" } } };
+        var window = ControlCatalog.Realise(rail);
+        var border = rail.GetVisualDescendants().OfType<Border>().Single(child => child.Name == "PART_Border");
+
+        Assert.Equal(new Thickness(left, top, right, bottom), rail.BorderThickness);
+        Assert.Equal(rail.BorderThickness, border.BorderThickness);
+
+        rail.BorderThickness = new Thickness(2, 0, 0, 0);
+        Settle(window);
+
+        Assert.Equal(new Thickness(2, 0, 0, 0), border.BorderThickness);
+        window.Close();
+    }
+
     /// <summary>The application's collection outlives the window, and its event must not keep the rail alive.</summary>
     /// <remarks>
     /// The collection is empty: an entry is a control, and holds the list it was last shown in as its parent.
