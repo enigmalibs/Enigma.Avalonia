@@ -24,7 +24,8 @@
                           FooterItems="{Binding Navigation.FooterItems}"
                           SelectedItem="{Binding Navigation.SelectedItem}"
                           Logo="{Binding Logo}"
-                          Orientation="Vertical" />
+                          Orientation="Vertical"
+                          DisplayMode="{Binding Shell.NavigationDisplayMode}" />
       <ContentControl Content="{Binding Navigation.CurrentPage}" />
     </DockPanel>
 

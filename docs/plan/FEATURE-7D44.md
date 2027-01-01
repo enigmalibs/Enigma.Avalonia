@@ -1,6 +1,6 @@
 # FEATURE-7D44 — Navigation display modes
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-nav-look
 
@@ -66,7 +66,7 @@ title below it. The last one is what the rail draws today, and stays the default
 
 ## 5. PHASE02 — Showcase switch and guide
 
-**Status:** TODO
+**Status:** DONE
 
 1. Showcase: the Navigation page gets a *Display mode* card that switches the main rail while the
    application runs.
@@ -74,8 +74,8 @@ title below it. The last one is what the rail draws today, and stays the default
    `README.md`: the feature line.
 
 **Acceptance**
-- [ ] The showcase's rail changes mode from the Navigation page, checked on rendered frames.
-- [ ] Every snippet added compiles against the public API.
+- [x] The showcase's rail changes mode from the Navigation page, checked on rendered frames.
+- [x] Every snippet added compiles against the public API.
 
 ## 6. Out of scope
 

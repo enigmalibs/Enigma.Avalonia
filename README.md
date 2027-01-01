@@ -20,7 +20,8 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
 ## Features
 
 - **Navigation shell** — `NavigationView` and `NavigationItem` with vertical or horizontal
-  `Orientation`, a configurable `PaneSize`, a logo slot and footer items; `INavigationService` drives
+  `Orientation`, four display modes (a large or a small icon, with the title below it, beside it, or as
+  a tooltip), a configurable `PaneSize`, a logo slot and footer items; `INavigationService` drives
   it from a ViewModel through a `PageFactory` hook, with an `INavigationViewModel`
   appearing/disappearing lifecycle that can cancel a navigation, and `NavigationFailedEventArgs` for
   diagnosing the ones that fail.

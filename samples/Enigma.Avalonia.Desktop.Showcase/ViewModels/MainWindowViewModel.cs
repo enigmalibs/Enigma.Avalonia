@@ -41,16 +41,19 @@ public class MainWindowViewModel : ObservableObject
     /// <param name="pageFactory">Creates the page of the selected rail entry.</param>
     /// <param name="navigation">The navigation service driving the rail and the content area.</param>
     /// <param name="dialogService">The content dialog service, which asks before the window closes.</param>
+    /// <param name="shell">What the pages change about the window while the application runs.</param>
     /// <param name="options">The showcase settings bound from <c>appsettings.json</c>.</param>
     /// <param name="logger">The logger.</param>
     public MainWindowViewModel(
         IPageFactory pageFactory,
         INavigationService navigation,
         IContentDialogService dialogService,
+        ShellSettings shell,
         IOptions<ShowcaseOptions> options,
         ILogger<MainWindowViewModel> logger)
     {
         Navigation = navigation;
+        Shell = shell;
         _dialogService = dialogService;
         _logger = logger;
 
@@ -84,6 +87,9 @@ public class MainWindowViewModel : ObservableObject
 
     /// <summary>Gets the navigation service the rail and the content area are bound to.</summary>
     public INavigationService Navigation { get; }
+
+    /// <summary>Gets what the pages change about the window while the application runs.</summary>
+    public ShellSettings Shell { get; }
 
     /// <summary>Gets the window title, from <see cref="ShowcaseOptions.Title"/>.</summary>
     public string Title { get; }

@@ -29,9 +29,10 @@ guide is under [Mobile](#mobile) below.
 
 ## Application shell
 
-- [Navigation](navigation.md) — `NavigationView` and `NavigationItem`, `INavigationService` and its
-  `PageFactory` hook, the `INavigationViewModel` appearing/disappearing lifecycle, cancelling a
-  navigation, and diagnosing failures through `NavigationFailedEventArgs`.
+- [Navigation](navigation.md) — `NavigationView` and `NavigationItem`, the four display modes of the
+  rail, `INavigationService` and its `PageFactory` hook, the `INavigationViewModel`
+  appearing/disappearing lifecycle, cancelling a navigation, and diagnosing failures through
+  `NavigationFailedEventArgs`.
 - [Ribbon](ribbon.md) — `Ribbon`, `RibbonTab` and `RibbonGroup`, the three button types
   (`RibbonButton`, `RibbonToggleButton`, `RibbonDropDownButton`) and `RibbonMenuItem`.
 - [Docking](docking.md) — `DockingHost` and the layout tree it builds from `DockSplitContainer`,

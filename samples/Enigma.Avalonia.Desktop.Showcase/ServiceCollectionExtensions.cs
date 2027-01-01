@@ -28,7 +28,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IFolderDialogService, FolderDialogService>();
         }
 
-        /// <summary>Registers the main window, the page factory, the failure reporter, and every page View and ViewModel.</summary>
+        /// <summary>Registers the main window, the page factory, the failure reporter, the shell settings, and every page View and ViewModel.</summary>
         /// <remarks>
         /// Views are transient and ViewModels are singletons, deliberately: navigating back to a page
         /// builds a fresh Control but re-attaches the ViewModel it had before, so a page's state
@@ -39,6 +39,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<MainWindow>();
             services.AddSingleton<IPageFactory, PageFactory>();
             services.AddSingleton<FailureReporter>();
+            services.AddSingleton<ShellSettings>();
 
             services.AddTransient<HomePageView>();
             services.AddTransient<BaseControlsPageView>();

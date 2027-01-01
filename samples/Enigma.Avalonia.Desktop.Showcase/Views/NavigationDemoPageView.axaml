@@ -29,7 +29,16 @@
       <TextBlock Classes="page-title"
                  Text="Navigation" />
       <TextBlock Classes="hint"
-                 Text="Changing page from code, and refusing to leave one. Both go through the same navigation service the rail uses." />
+                 Text="How the rail draws its entries, changing page from code, and refusing to leave a page. The last two go through the same navigation service the rail uses." />
+
+      <!-- The values are the enum's own member names: this is what a developer writes. -->
+      <controls:SettingsCard Header="Display mode"
+                             Description="NavigationView.DisplayMode — watch the rail on the left"
+                             IconData="{ei:IconGeometry Sidebar}">
+        <ComboBox ItemsSource="{Binding DisplayModes}"
+                  SelectedItem="{Binding Shell.NavigationDisplayMode}"
+                  MinWidth="240" />
+      </controls:SettingsCard>
 
       <controls:SettingsCardExpander Header="Navigating from code"
                                      Description="NavigateToAsync takes any Control, listed on the rail or not"
