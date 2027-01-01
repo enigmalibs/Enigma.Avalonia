@@ -1,6 +1,6 @@
 # FEATURE-7918 — Shell frame and title bar buttons
 
-**Status:** IN PROGRESS
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-corners-shadow-buttons
 
@@ -155,7 +155,7 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 
 ## 7. PHASE04 — Showcase uses the title bar button
 
-**Status:** TODO
+**Status:** DONE
 
 1. `samples/…/Views/MainWindow.axaml`: the About button is a `ShellTitleBarButton`; the
    `Button.title-bar` styles are removed; the icon keeps the foreground of the button's state.
@@ -164,10 +164,10 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 3. The showcase started on the X11 backend in the off-screen KWin.
 
 **Acceptance**
-- [ ] The showcase's About button has the height and the top of the panel button beside it.
-- [ ] Its icon is drawn in the foreground brush, and in the tertiary one while a dialog is open.
-- [ ] `MainWindow.axaml` holds no style for title bar buttons.
-- [ ] The About command still runs from the button.
+- [x] The showcase's About button has the height and the top of the panel button beside it.
+- [x] Its icon is drawn in the foreground brush, and in the tertiary one while a dialog is open.
+- [x] `MainWindow.axaml` holds no style for title bar buttons.
+- [x] The About command still runs from the button.
 
 ## 8. Out of scope
 

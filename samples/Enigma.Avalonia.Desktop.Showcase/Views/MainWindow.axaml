@@ -18,38 +18,6 @@
        each, and the navigation service supplies the content. IsRightPanelOpen binds two-way by
        default: the title bar's button writes it back. -->
 
-  <shell:ShellWindow.Styles>
-    <!-- A button of the application's in the title bar: flat like the window buttons beside it, and
-         still flat while a dialog disables it. -->
-    <Style Selector="Button.title-bar">
-      <Setter Property="VerticalAlignment" Value="Stretch" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Padding" Value="14,0" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
-      <Setter Property="Focusable" Value="False" />
-    </Style>
-    <Style Selector="Button.title-bar ei|Icon">
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
-    </Style>
-    <Style Selector="Button.title-bar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
-    </Style>
-    <Style Selector="Button.title-bar:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
-    </Style>
-    <Style Selector="Button.title-bar:pressed">
-      <Setter Property="RenderTransform" Value="none" />
-    </Style>
-    <Style Selector="Button.title-bar:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-    <Style Selector="Button.title-bar:disabled ei|Icon">
-      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
-    </Style>
-  </shell:ShellWindow.Styles>
-
   <!-- The mark before the title. A dynamic resource, not a fixed brush: it follows the accent and a
        theme switch like every other themed surface in the window. -->
   <shell:ShellWindow.TitleBarIcon>
@@ -67,13 +35,15 @@
                Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
   </shell:ShellWindow.TitleBarLeadingContent>
 
-  <!-- Before the window buttons. -->
+  <!-- Before the window buttons: a button made for the title bar, as high as the bar and flat like
+       the window buttons beside it, with no style of this window's. The icon takes the button's
+       foreground, which steps back while a dialog disables the button. -->
   <shell:ShellWindow.TitleBarTrailingContent>
-    <Button Classes="title-bar"
-            Command="{Binding AboutCommand}"
-            ToolTip.Tip="About">
+    <shell:ShellTitleBarButton Command="{Binding AboutCommand}"
+                               ToolTip.Tip="About"
+                               AutomationProperties.Name="About">
       <ei:Icon Kind="Info" Size="16" />
-    </Button>
+    </shell:ShellTitleBarButton>
   </shell:ShellWindow.TitleBarTrailingContent>
 
 </shell:ShellWindow>
