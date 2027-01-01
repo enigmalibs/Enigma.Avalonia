@@ -109,6 +109,10 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02        | Dialog, overlay, info bar                                                 | DONE   | (in FEATURE-AA4E.md)          |
 | - PHASE03        | Navigation                                                                | DONE   | (in FEATURE-AA4E.md)          |
 | - PHASE04        | Editors                                                                   | DONE   | (in FEATURE-AA4E.md)          |
+| FEATURE-0F3A     | Chosen looks: navigation and editors                                      | TODO   | docs/plan/FEATURE-0F3A.md     |
+| - PHASE01        | Navigation rail look                                                      | TODO   | (in FEATURE-0F3A.md)          |
+| - PHASE02        | Editors look                                                              | TODO   | (in FEATURE-0F3A.md)          |
+| - PHASE03        | Remove the look lab                                                       | TODO   | (in FEATURE-0F3A.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything
