@@ -106,7 +106,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE05        | Shell guide and READMEs                                                   | DONE        | (in FEATURE-688D.md)          |
 | FEATURE-AA4E     | Look lab: restyling suggestions                                           | IN PROGRESS | docs/plan/FEATURE-AA4E.md     |
 | - PHASE01        | Lab page, settings cards                                                  | DONE        | (in FEATURE-AA4E.md)          |
-| - PHASE02        | Dialog, overlay, info bar                                                 | TODO        | (in FEATURE-AA4E.md)          |
+| - PHASE02        | Dialog, overlay, info bar                                                 | DONE        | (in FEATURE-AA4E.md)          |
 | - PHASE03        | Navigation                                                                | TODO        | (in FEATURE-AA4E.md)          |
 | - PHASE04        | Editors                                                                   | TODO        | (in FEATURE-AA4E.md)          |
 

@@ -67,7 +67,7 @@ look, not per family, so that a chosen look is one file to move into the library
 
 ## 5. PHASE02 — Dialog, overlay, info bar
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Frame`, `Halo`, `Marquee` for `ContentDialog`, previewed open with title, icon, text and three
    buttons.
@@ -75,9 +75,9 @@ look, not per family, so that a chosen look is one file to move into the library
 3. `Banner`, `Toast`, `Stripe` for `InfoBar`, in the four severities.
 
 **Acceptance**
-- [ ] Previews stay inside their frames and leave the application's hosts alone.
-- [ ] Opening the tab does not move the keyboard focus into a preview.
-- [ ] The template parts the controls look up are present in every suggestion.
+- [x] Previews stay inside their frames and leave the application's hosts alone.
+- [x] Opening the tab does not move the keyboard focus into a preview.
+- [x] The template parts the controls look up are present in every suggestion.
 
 ## 6. PHASE03 — Navigation
 

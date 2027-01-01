@@ -9,6 +9,8 @@
       <ResourceDictionary.MergedDictionaries>
         <!-- The frame every tab draws its looks in. -->
         <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/LookPreview.axaml" />
+        <!-- The mock page a dialog or an overlay is drawn over. -->
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/LookStage.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </UserControl.Resources>
@@ -64,6 +66,15 @@
     <TabControl Padding="0,12,0,0">
       <TabItem Header="Settings cards">
         <lab:SettingsCardsLookView />
+      </TabItem>
+      <TabItem Header="Content dialog">
+        <lab:ContentDialogLookView />
+      </TabItem>
+      <TabItem Header="Overlay">
+        <lab:OverlayLookView />
+      </TabItem>
+      <TabItem Header="Info bar">
+        <lab:InfoBarLookView />
       </TabItem>
     </TabControl>
 

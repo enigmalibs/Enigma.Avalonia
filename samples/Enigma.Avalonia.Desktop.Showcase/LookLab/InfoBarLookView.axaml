@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:infobar="using:Enigma.Avalonia.Desktop.Controls.InfoBar"
+             xmlns:lab="using:Enigma.Avalonia.Desktop.Showcase.LookLab"
+             x:Class="Enigma.Avalonia.Desktop.Showcase.LookLab.InfoBarLookView"
+             x:DataType="lab:LookLabPageViewModel">
+
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/Looks/InfoBarBanner.axaml" />
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/Looks/InfoBarToast.axaml" />
+        <ResourceInclude Source="avares://Enigma.Avalonia.Desktop.Showcase/LookLab/Looks/InfoBarStripe.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+
+      <!-- The four severities for every look. Bars of their own, not the window's: the application's
+           info bar host is left alone. Every template stands 24 px off its host on all sides; the
+           negative margin takes most of that back, so that four bars fit a frame, and the panel clips
+           their shadows to it — the last bar keeps its 24 px below, where its shadow falls. KeepOpen
+           puts a bar back when its close button closes it. -->
+      <DataTemplate x:Key="Samples" x:DataType="lab:LookLabPageViewModel">
+        <StackPanel ClipToBounds="True">
+          <infobar:InfoBar Margin="-8,-12"
+                           IsOpen="True"
+                           lab:KeepOpen.IsEnabled="True"
+                           Severity="Info"
+                           Title="Update available"
+                           Message="Version 2.4 is ready to install." />
+          <infobar:InfoBar Margin="-8,-12"
+                           IsOpen="True"
+                           lab:KeepOpen.IsEnabled="True"
+                           Severity="Success"
+                           Title="Project saved"
+                           Message="All 24 files were written to disk." />
+          <infobar:InfoBar Margin="-8,-12"
+                           IsOpen="True"
+                           lab:KeepOpen.IsEnabled="True"
+                           Severity="Warning"
+                           Title="Low disk space"
+                           Message="Less than 2 GB left on this drive. Large exports may fail." />
+          <infobar:InfoBar Margin="-8,-12,-8,0"
+                           IsOpen="True"
+                           lab:KeepOpen.IsEnabled="True"
+                           Severity="Error"
+                           Title="Connection lost"
+                           Message="The server did not answer. Your changes are kept, and sent again when it is back." />
+        </StackPanel>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- A preview's class chooses the look of the bars inside it. -->
+    <Style Selector="lab|LookPreview.banner infobar|InfoBar">
+      <Setter Property="Theme" Value="{StaticResource LookInfoBarBanner}" />
+    </Style>
+    <Style Selector="lab|LookPreview.toast infobar|InfoBar">
+      <Setter Property="Theme" Value="{StaticResource LookInfoBarToast}" />
+    </Style>
+    <Style Selector="lab|LookPreview.stripe infobar|InfoBar">
+      <Setter Property="Theme" Value="{StaticResource LookInfoBarStripe}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <!-- The right margin keeps the previews clear of the scroll bar. -->
+    <StackPanel Spacing="12"
+                Margin="0,0,16,24">
+
+      <TextBlock Classes="hint"
+                 Text="The four severities. Today the whole bar is tinted; the three suggestions keep the bar on the raised surface and carry the severity on one element. The close buttons are live: a preview opens its own bar again at once." />
+
+      <Grid ColumnDefinitions="*,16,*"
+            RowDefinitions="Auto,16,Auto">
+
+        <lab:LookPreview Grid.Row="0" Grid.Column="0"
+                         LookName="Current"
+                         Summary="Today's look: the whole bar in the severity's tint, a 1 px border, 8 px corners, the icon in the text colour."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+
+        <lab:LookPreview Grid.Row="0" Grid.Column="2"
+                         Classes="banner"
+                         LookName="Banner"
+                         Direction="Crisp"
+                         Summary="A 2 px frame in the severity's border tone, 6 px corners; the icon on a band in the severity's tint, cut off by a rule."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+
+        <lab:LookPreview Grid.Row="2" Grid.Column="0"
+                         Classes="toast"
+                         LookName="Toast"
+                         Direction="Soft"
+                         Summary="As wide as its text and centred; no border, 16 px corners, a soft shadow; the icon in a disc in the severity's tint."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+
+        <lab:LookPreview Grid.Row="2" Grid.Column="2"
+                         Classes="stripe"
+                         LookName="Stripe"
+                         Direction="Accent"
+                         Summary="Today's shape; a stripe on the left edge in the severity's colour, which the icon takes too."
+                         Content="{Binding}"
+                         ContentTemplate="{StaticResource Samples}" />
+      </Grid>
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

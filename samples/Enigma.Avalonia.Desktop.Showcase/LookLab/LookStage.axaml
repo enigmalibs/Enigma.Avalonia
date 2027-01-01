@@ -1,0 +1,92 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:lab="using:Enigma.Avalonia.Desktop.Showcase.LookLab">
+
+  <!-- The stage of a modal surface. Merged by the lab's page, so it goes away with the lab. -->
+  <ControlTheme x:Key="{x:Type lab:LookStage}" TargetType="lab:LookStage">
+    <Setter Property="Height" Value="340" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource EnigmaBackgroundBrush}"
+                BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                ClipToBounds="True">
+          <Panel>
+            <!-- The page behind. It is scenery: it takes neither the pointer nor the keyboard. -->
+            <StackPanel Margin="20,16"
+                        Spacing="12"
+                        IsHitTestVisible="False">
+              <TextBlock Text="Projects"
+                         FontSize="20"
+                         FontWeight="SemiBold"
+                         Foreground="{DynamicResource EnigmaForegroundBrush}" />
+              <TextBlock Text="The page behind: text, tiles and buttons, so that the scrim has something to cover."
+                         FontSize="12"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+
+              <Grid ColumnDefinitions="*,12,*,12,*">
+                <Border Grid.Column="0" Classes="tile">
+                  <StackPanel Spacing="8">
+                    <Border Classes="swatch" Background="{DynamicResource EnigmaAccentBrush}" />
+                    <TextBlock Text="Atlas" FontWeight="SemiBold" />
+                    <TextBlock Classes="count" Text="24 files" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="tile">
+                  <StackPanel Spacing="8">
+                    <Border Classes="swatch" Background="{DynamicResource EnigmaSuccessBrush}" />
+                    <TextBlock Text="Borealis" FontWeight="SemiBold" />
+                    <TextBlock Classes="count" Text="7 files" />
+                  </StackPanel>
+                </Border>
+                <Border Grid.Column="4" Classes="tile">
+                  <StackPanel Spacing="8">
+                    <Border Classes="swatch" Background="{DynamicResource EnigmaWarningBrush}" />
+                    <TextBlock Text="Cirrus" FontWeight="SemiBold" />
+                    <TextBlock Classes="count" Text="112 files" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Classes="accent" Content="New project" Focusable="False" />
+                <Button Content="Import" Focusable="False" />
+              </StackPanel>
+
+              <TextBlock Text="Projects you have not opened for a year are archived. An archived project keeps its files and its history, and opens again with one click."
+                         FontSize="12"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+            </StackPanel>
+
+            <!-- The surface under study. -->
+            <ContentPresenter x:Name="PART_ContentPresenter"
+                              Content="{TemplateBinding Content}"
+                              ContentTemplate="{TemplateBinding ContentTemplate}" />
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ Border.tile">
+      <Setter Property="Padding" Value="12" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="^ /template/ Border.swatch">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="^ /template/ TextBlock.count">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

@@ -1,0 +1,122 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:dialog="using:Enigma.Avalonia.Desktop.Controls.ContentDialog">
+
+  <!-- Look lab, content dialog: the Frame suggestion (Crisp). A whole template, because the
+       library's template writes its look in itself. It uses the palette's brushes only, keeps the parts
+       the dialog looks up (PART_Overlay, PART_PrimaryButton, PART_SecondaryButton, PART_CloseButton) and
+       PART_Card, and restates what the library's theme sets: hidden until IsOpen, the card's Background,
+       IconBrush, and the "secondary" class.
+       Temporary: deleted with the lab, or moved into the library if this look is chosen. -->
+
+  <!-- A 2 px frame and 6 px corners; the title and the buttons each on a band of their own, cut off by a rule; a flat scrim. -->
+  <ControlTheme x:Key="LookContentDialogFrame" TargetType="dialog:ContentDialog">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="IconBrush" Value="{DynamicResource EnigmaForegroundBrush}" />
+    <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceHighBrush}" />
+    <Setter Property="OverlayBrush" Value="{DynamicResource EnigmaOverlayBrush}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <!-- The scrim: one flat tone, the palette's own. A press on it closes the dialog. -->
+          <Border Name="PART_Overlay"
+                  Background="{TemplateBinding OverlayBrush}" />
+
+          <Border Name="PART_Card"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{DynamicResource EnigmaBorderBrush}"
+                  BorderThickness="2"
+                  CornerRadius="6"
+                  Width="{TemplateBinding DialogWidth}"
+                  Height="{TemplateBinding DialogHeight}"
+                  MinWidth="{TemplateBinding DialogMinWidth}"
+                  MaxWidth="{TemplateBinding DialogMaxWidth}"
+                  MinHeight="{TemplateBinding DialogMinHeight}"
+                  MaxHeight="{TemplateBinding DialogMaxHeight}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center"
+                  BoxShadow="0 4 16 0 #66000000">
+            <Border CornerRadius="4"
+                    ClipToBounds="True">
+              <Grid RowDefinitions="Auto,*,Auto">
+                <!-- The title on a band of its own, under a rule as heavy as the frame. -->
+                <Border Grid.Row="0"
+                        Padding="20,12"
+                        Background="{DynamicResource EnigmaSurfaceBrush}"
+                        BorderBrush="{DynamicResource EnigmaBorderBrush}"
+                        BorderThickness="0,0,0,2"
+                        IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock Text="{TemplateBinding Title}"
+                             FontSize="15"
+                             FontWeight="SemiBold" />
+                </Border>
+
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                  <Grid ColumnDefinitions="Auto,*"
+                        Margin="20,18">
+                    <Viewbox Grid.Column="0"
+                             Width="32"
+                             Height="32"
+                             VerticalAlignment="Top"
+                             Margin="0,0,14,0"
+                             IsVisible="{TemplateBinding IconData, Converter={x:Static ObjectConverters.IsNotNull}}">
+                      <Path Data="{TemplateBinding IconData}"
+                            Fill="{TemplateBinding IconBrush}"
+                            Stretch="Uniform" />
+                    </Viewbox>
+                    <ContentPresenter Grid.Column="1"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                  </Grid>
+                </ScrollViewer>
+
+                <!-- The buttons on the same band, above the same rule. -->
+                <Border Grid.Row="2"
+                        Padding="20,12"
+                        Background="{DynamicResource EnigmaSurfaceBrush}"
+                        BorderBrush="{DynamicResource EnigmaBorderBrush}"
+                        BorderThickness="0,2,0,0">
+                  <StackPanel Orientation="Horizontal"
+                              HorizontalAlignment="Right"
+                              Spacing="8">
+                    <Button Name="PART_PrimaryButton"
+                            Content="{TemplateBinding PrimaryButtonText}"
+                            HorizontalContentAlignment="Center"
+                            MinWidth="88"
+                            CornerRadius="4"
+                            Classes="accent"
+                            IsVisible="{TemplateBinding PrimaryButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Button Name="PART_SecondaryButton"
+                            Content="{TemplateBinding SecondaryButtonText}"
+                            HorizontalContentAlignment="Center"
+                            MinWidth="88"
+                            CornerRadius="4"
+                            IsVisible="{TemplateBinding SecondaryButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <Button Name="PART_CloseButton"
+                            Content="{TemplateBinding CloseButtonText}"
+                            HorizontalContentAlignment="Center"
+                            MinWidth="88"
+                            CornerRadius="4"
+                            IsVisible="{TemplateBinding CloseButtonText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^[IsOpen=True]">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^.secondary">
+      <Setter Property="Background" Value="{DynamicResource EnigmaDialogSecondaryBackgroundBrush}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>
