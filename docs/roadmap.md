@@ -123,6 +123,9 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02        | Wider, darker window shadow                                               | DONE   | (in FEATURE-7918.md)          |
 | - PHASE03        | Title bar button control                                                  | DONE   | (in FEATURE-7918.md)          |
 | - PHASE04        | Showcase uses the title bar button                                        | DONE   | (in FEATURE-7918.md)          |
+| FEATURE-BADB     | Narrower shell resize band                                                | TODO   | docs/plan/FEATURE-BADB.md     |
+| - PHASE01        | Resize band of 8 px                                                       | TODO   | (in FEATURE-BADB.md)          |
+| - PHASE02        | Corner grips along the edges                                              | TODO   | (in FEATURE-BADB.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything
