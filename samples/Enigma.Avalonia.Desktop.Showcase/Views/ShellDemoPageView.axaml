@@ -1,0 +1,122 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+             xmlns:vm="using:Enigma.Avalonia.Desktop.Showcase.ViewModels"
+             xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
+             x:Class="Enigma.Avalonia.Desktop.Showcase.Views.ShellDemoPageView"
+             x:DataType="vm:ShellDemoPageViewModel">
+
+  <UserControl.Styles>
+    <!-- The explanatory panel: a surface a step above the page background, with a border. -->
+    <Style Selector="Border.panel">
+      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16,12" />
+    </Style>
+    <!-- A fallback chain rather than one family: none of the three desktop platforms ships the same
+         monospace font. -->
+    <Style Selector="TextBlock.code">
+      <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,SF Mono,Menlo,DejaVu Sans Mono,monospace" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer>
+    <StackPanel Margin="24" Spacing="16" MaxWidth="840" HorizontalAlignment="Left">
+
+      <TextBlock Classes="page-title"
+                 Text="Shell" />
+      <TextBlock Classes="hint"
+                 Text="This window is a ShellWindow: it draws its own title bar, and everything around this page is one of its four optional regions. The switches below add, move and remove them while the application runs." />
+
+      <!-- What the application wrote to get this window. -->
+      <Border Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="hint"
+                     Text="At startup, in App.axaml.cs:" />
+          <TextBlock Classes="code"
+                     xml:space="preserve">mainWindow
+    .AddTopMenuBar(regions.ConfigureMenuBar)
+    .AddNavigationBar(regions.ConfigureNavigationBar)
+    .AddStatusBar(regions.ConfigureStatusBar)
+    .AddRightPanel(regions.ConfigureRightPanel);</TextBlock>
+        </StackPanel>
+      </Border>
+
+      <TextBlock Classes="section"
+                 Text="Menu bar" />
+
+      <controls:SettingsCard Header="Menu bar"
+                             Description="ShellWindow.MenuBar — null takes the region away"
+                             IconData="{ei:IconGeometry List}">
+        <ToggleSwitch IsChecked="{Binding Shell.IsMenuBarVisible, Mode=TwoWay}"
+                      OnContent="Shown"
+                      OffContent="None" />
+      </controls:SettingsCard>
+
+      <!-- The values are the enum's own member names: this is what a developer writes. -->
+      <controls:SettingsCard Header="Placement"
+                             Description="ShellWindow.MenuBarPlacement — a row of its own, or in the title bar"
+                             IconData="{ei:IconGeometry ArrowsVertical}">
+        <ComboBox ItemsSource="{Binding MenuBarPlacements}"
+                  SelectedItem="{Binding Shell.MenuBarPlacement}"
+                  MinWidth="240" />
+      </controls:SettingsCard>
+
+      <TextBlock Classes="section"
+                 Text="Navigation bar" />
+
+      <controls:SettingsCard Header="Side"
+                             Description="ShellWindow.NavigationBarPlacement — the rail turns and moves its separator"
+                             IconData="{ei:IconGeometry Sidebar}">
+        <ComboBox ItemsSource="{Binding NavigationBarPlacements}"
+                  SelectedItem="{Binding Shell.NavigationBarPlacement}"
+                  MinWidth="240" />
+      </controls:SettingsCard>
+
+      <controls:SettingsCard Header="Display mode"
+                             Description="NavigationView.DisplayMode — icon size, and where the title goes"
+                             IconData="{ei:IconGeometry SquaresFour}">
+        <ComboBox ItemsSource="{Binding DisplayModes}"
+                  SelectedItem="{Binding Shell.NavigationDisplayMode}"
+                  MinWidth="240" />
+      </controls:SettingsCard>
+
+      <TextBlock Classes="section"
+                 Text="Status bar" />
+
+      <controls:SettingsCard Header="Status bar"
+                             Description="ShellWindow.StatusBar — a ShellStatusBar with items at its two ends"
+                             IconData="{ei:IconGeometry Minus}">
+        <ToggleSwitch IsChecked="{Binding Shell.IsStatusBarVisible, Mode=TwoWay}"
+                      OnContent="Shown"
+                      OffContent="None" />
+      </controls:SettingsCard>
+
+      <TextBlock Classes="section"
+                 Text="Right panel" />
+
+      <controls:SettingsCard Header="Right panel"
+                             Description="ShellWindow.RightPanel — without content there is no panel, and no button in the title bar"
+                             IconData="{ei:IconGeometry SidebarSimple}">
+        <ToggleSwitch IsChecked="{Binding Shell.HasRightPanel, Mode=TwoWay}"
+                      OnContent="Present"
+                      OffContent="None" />
+      </controls:SettingsCard>
+
+      <controls:SettingsCard Header="Open"
+                             Description="ShellWindow.IsRightPanelOpen — bound two-way: the title bar's button and the panel's own change it too"
+                             IconData="{ei:IconGeometry ArrowLineLeft}">
+        <ToggleSwitch IsChecked="{Binding Shell.IsRightPanelOpen, Mode=TwoWay}"
+                      IsEnabled="{Binding Shell.HasRightPanel}"
+                      OnContent="Open"
+                      OffContent="Closed" />
+      </controls:SettingsCard>
+
+    </StackPanel>
+  </ScrollViewer>
+
+</UserControl>

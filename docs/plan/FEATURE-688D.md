@@ -157,7 +157,7 @@ it for the placement.
 
 ## 7. PHASE04 — Showcase runs on the shell
 
-**Status:** TODO
+**Status:** DONE
 
 1. `MainWindow` becomes a `ShellWindow`; `App.axaml.cs` adds menu, navigation, status bar and right
    panel with the four methods and registers the shell's hosts.
@@ -165,8 +165,8 @@ it for the placement.
    right panel while the application runs.
 
 **Acceptance**
-- [ ] Every existing page works as before inside the shell; the close confirmation still asks.
-- [ ] The Shell page's switches act on the running window, checked on rendered frames.
+- [x] Every existing page works as before inside the shell; the close confirmation still asks.
+- [x] The Shell page's switches act on the running window, checked on rendered frames.
 
 ## 8. PHASE05 — Shell guide and READMEs
 

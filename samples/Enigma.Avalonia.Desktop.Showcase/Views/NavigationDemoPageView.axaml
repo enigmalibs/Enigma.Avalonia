@@ -33,7 +33,7 @@
 
       <!-- The values are the enum's own member names: this is what a developer writes. -->
       <controls:SettingsCard Header="Display mode"
-                             Description="NavigationView.DisplayMode — watch the rail on the left"
+                             Description="NavigationView.DisplayMode — watch the window's rail"
                              IconData="{ei:IconGeometry Sidebar}">
         <ComboBox ItemsSource="{Binding DisplayModes}"
                   SelectedItem="{Binding Shell.NavigationDisplayMode}"
@@ -46,7 +46,7 @@
                                      IsExpanded="True">
         <StackPanel Spacing="12">
           <TextBlock Classes="hint"
-                     Text="After the page changes, the service looks for a navigation item whose PageType matches the Control. Watch the rail on the left as each of these runs." />
+                     Text="After the page changes, the service looks for a navigation item whose PageType matches the Control. Watch the window's rail as each of these runs." />
 
           <controls:SettingsCard Header="Go to Settings"
                                  Description="On the rail's footer — its item becomes the selected one"

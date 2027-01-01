@@ -87,6 +87,38 @@ public sealed class ShellNavigationServiceTests
         window.Close();
     }
 
+    /// <summary>The rail of a service moves to another side of the window with its entries, while they are on screen.</summary>
+    /// <param name="placement">The side it moves to.</param>
+    [AvaloniaTheory]
+    [InlineData(Dock.Top)]
+    [InlineData(Dock.Right)]
+    [InlineData(Dock.Bottom)]
+    public void TheRailOfAService_MovesToAnotherSide_WithItsEntries(Dock placement)
+    {
+        CountingNavigationService service = new();
+        var home = service.Add("Home");
+        var charts = service.Add("Charts");
+        var settings = service.Add("Settings", footer: true);
+        var window = Shown(new ShellWindow().AddNavigationBar(navigation => navigation.Service = service));
+        service.SelectedItem = charts;
+        Settle(window);
+
+        window.NavigationBarPlacement = placement;
+        Settle(window);
+        window.NavigationBarPlacement = Dock.Left;
+        Settle(window);
+        window.NavigationBarPlacement = placement;
+        Settle(window);
+
+        var shown = Rail(window).GetVisualDescendants().OfType<NavigationItem>().ToList();
+        Assert.Contains(home, shown);
+        Assert.Contains(charts, shown);
+        Assert.Contains(settings, shown);
+        Assert.Same(charts, Rail(window).SelectedItem);
+        Assert.Same(service.CurrentPage, window.Content);
+        window.Close();
+    }
+
     /// <summary>What the service already shows when the bar is added is shown at once.</summary>
     [AvaloniaFact]
     public void WhatTheServiceAlreadyShows_IsShownAtOnce()

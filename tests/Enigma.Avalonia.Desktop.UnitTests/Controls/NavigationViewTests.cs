@@ -164,6 +164,42 @@ public sealed class NavigationViewTests
     }
 
     /// <summary>
+    /// A rail that shows entries can be turned: the entries lie side by side, then one under the other again.
+    /// An entry is a control, and must never be given a second cell while the first still holds it.
+    /// </summary>
+    [AvaloniaFact]
+    public void TurningTheRail_WithEntriesOnScreen_KeepsThem()
+    {
+        NavigationItem[] items = [new() { Header = "Home" }, new() { Header = "Charts" }, new() { Header = "Files" }];
+        NavigationItem[] footer = [new() { Header = "Settings" }];
+        NavigationView rail = new() { Items = items, FooterItems = footer, SelectedItem = items[1] };
+        var window = ControlCatalog.Realise(rail);
+        Assert.True(Top(items[0]) < Top(items[1]));
+
+        rail.Orientation = NavigationOrientation.Horizontal;
+        Settle(window);
+
+        Assert.All(items.Concat(footer), item => Assert.Contains(item, rail.GetVisualDescendants()));
+        Assert.True(Left(items[0]) < Left(items[1]));
+        Assert.True(Left(items[1]) < Left(items[2]));
+        Assert.Equal(Top(items[0]), Top(items[1]));
+        Assert.Same(items[1], Highlighted(rail, footer: false));
+
+        rail.Orientation = NavigationOrientation.Vertical;
+        Settle(window);
+
+        Assert.All(items.Concat(footer), item => Assert.Contains(item, rail.GetVisualDescendants()));
+        Assert.Equal(Left(items[0]), Left(items[1]));
+        Assert.True(Top(items[0]) < Top(items[1]));
+        Assert.True(Top(items[1]) < Top(items[2]));
+        Assert.Same(items[1], Highlighted(rail, footer: false));
+        window.Close();
+
+        double Left(NavigationItem item) => item.TranslatePoint(default, rail)!.Value.X; // Shown: the point exists.
+        double Top(NavigationItem item) => item.TranslatePoint(default, rail)!.Value.Y; // Shown: the point exists.
+    }
+
+    /// <summary>
     /// The line between the rail and the content is the rail's own <c>BorderThickness</c>: on the right of a
     /// vertical rail and at the top of a horizontal one unless the application says otherwise.
     /// </summary>

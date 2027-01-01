@@ -34,6 +34,12 @@
               <Style Selector="ListBox.rail > ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
               </Style>
+              <!-- Horizontal orientation: the panel the entries are in lies down. It is not replaced by
+                   another panel: an entry is a control, and a list that changes panel while it shows
+                   entries builds the new cells before the old ones have let go of them. -->
+              <Style Selector="controls|NavigationView:horizontal ListBox.rail VirtualizingStackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
+              </Style>
             </DockPanel.Styles>
 
             <ContentPresenter x:Name="PART_Logo"
@@ -101,11 +107,6 @@
     <Style Selector="^:horizontal /template/ ListBox">
       <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
       <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
-      <Setter Property="ItemsPanel">
-        <ItemsPanelTemplate>
-          <StackPanel Orientation="Horizontal" />
-        </ItemsPanelTemplate>
-      </Setter>
     </Style>
   </ControlTheme>
 
