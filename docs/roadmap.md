@@ -114,6 +114,10 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02        | Editors look                                                              | DONE   | (in FEATURE-0F3A.md)          |
 | - PHASE03        | Remove the look lab                                                       | DONE   | (in FEATURE-0F3A.md)          |
 | FEATURE-24EC     | Release 1.5.0 of both packages                                            | DONE   | docs/plan/FEATURE-24EC.md     |
+| FEATURE-1ED3     | Shell window corners, shadow, title bar                                   | TODO   | docs/plan/FEATURE-1ED3.md     |
+| - PHASE01        | Taller title bar                                                          | TODO   | (in FEATURE-1ED3.md)          |
+| - PHASE02        | Larger, softer window shadow                                              | TODO   | (in FEATURE-1ED3.md)          |
+| - PHASE03        | Rounded window corners                                                    | TODO   | (in FEATURE-1ED3.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything
