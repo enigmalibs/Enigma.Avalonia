@@ -111,7 +111,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE04        | Editors                                                                   | DONE        | (in FEATURE-AA4E.md)          |
 | FEATURE-0F3A     | Chosen looks: navigation and editors                                      | IN PROGRESS | docs/plan/FEATURE-0F3A.md     |
 | - PHASE01        | Navigation rail look                                                      | DONE        | (in FEATURE-0F3A.md)          |
-| - PHASE02        | Editors look                                                              | TODO        | (in FEATURE-0F3A.md)          |
+| - PHASE02        | Editors look                                                              | DONE        | (in FEATURE-0F3A.md)          |
 | - PHASE03        | Remove the look lab                                                       | TODO        | (in FEATURE-0F3A.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,

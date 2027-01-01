@@ -374,6 +374,11 @@ handler, so the whole error appearance is reachable from a style selector. The c
 to swap `PART_Border`'s brush to `EnigmaErrorBrush` and to reveal `PART_ErrorMessage`. Styles win
 over control-theme setters, so a `Styles` file included in `Application.Styles` overrides any of it.
 
+The frame is `PART_Border`: 1 px at rest and under the pointer, 2 px while the editor or its action
+content has the focus. An error changes its colour and leaves its thickness alone. The thicker frame
+grows into a 1 px margin around it, so the text stays where it is. A style of yours that sets another
+`BorderThickness` for one state only has to set the `Margin` too, with the same sum, or the text moves.
+
 Note the `:is(...)` wrapper: a bare type selector matches that exact type only, so
 `:is(editors|BaseEditor)` is what reaches all thirteen editors at once.
 
@@ -385,6 +390,7 @@ Note the `:is(...)` wrapper: a bare type selector matches that exact type only, 
   <!-- A thicker, tinted error border on every editor. -->
   <Style Selector=":is(editors|BaseEditor):error /template/ Border#PART_Border">
     <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="Margin" Value="0" />
     <Setter Property="Background" Value="{DynamicResource EnigmaErrorBackgroundBrush}" />
   </Style>
 

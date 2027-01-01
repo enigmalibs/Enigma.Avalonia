@@ -4,13 +4,13 @@
 
   <ControlTheme x:Key="{x:Type editors:BaseEditor}" TargetType="editors:BaseEditor">
     <Setter Property="FocusAdorner" Value="{x:Null}" />
-    <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
+    <Setter Property="Background" Value="{DynamicResource EnigmaBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
     <Setter Property="CaretBrush" Value="{DynamicResource EnigmaForegroundBrush}" />
     <Setter Property="SelectionBrush" Value="{DynamicResource EnigmaSelectionBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="MinHeight" Value="34" />
     <Setter Property="FontSize" Value="14" />
@@ -21,7 +21,8 @@
           <!-- Title above the border -->
           <TextBlock x:Name="PART_Title"
                      Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}"
-                     Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
+                     Foreground="{DynamicResource EnigmaForegroundBrush}"
+                     FontWeight="SemiBold"
                      FontSize="12"
                      Margin="0,0,0,4"
                      IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -32,72 +33,77 @@
                   BorderThickness="{TemplateBinding BorderThickness}"
                   CornerRadius="{TemplateBinding CornerRadius}"
                   Margin="1">
-            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
-              <!-- Leading content -->
-              <ContentPresenter Grid.Column="0"
-                                x:Name="PART_LeadingContent"
-                                Content="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}}"
-                                VerticalAlignment="Center"
-                                Margin="8,0,0,0"
-                                IsVisible="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <!-- The unit's band reaches the end of the field. This clip rounds it, or its square corners would
+                 cover those of the frame. -->
+            <Border CornerRadius="{TemplateBinding CornerRadius}"
+                    ClipToBounds="True">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                <!-- Leading content -->
+                <ContentPresenter Grid.Column="0"
+                                  x:Name="PART_LeadingContent"
+                                  Content="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}}"
+                                  VerticalAlignment="Center"
+                                  Margin="10,0,0,0"
+                                  IsVisible="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
-              <!-- Text area -->
-              <ScrollViewer Grid.Column="1"
-                            Cursor="IBeam"
-                            HorizontalScrollBarVisibility="Hidden"
-                            VerticalScrollBarVisibility="Disabled">
-                <Panel Margin="{TemplateBinding Padding}">
-                  <TextBlock x:Name="PART_Watermark"
-                             Text="{TemplateBinding PlaceholderText}"
-                             Foreground="{DynamicResource EnigmaForegroundTertiaryBrush}"
-                             IsVisible="False"
-                             VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                             IsHitTestVisible="False" />
-                  <TextPresenter x:Name="PART_TextPresenter"
-                                 Text="{TemplateBinding Text, Mode=TwoWay}"
-                                 CaretBrush="{TemplateBinding CaretBrush}"
-                                 CaretIndex="{TemplateBinding CaretIndex}"
-                                 SelectionStart="{TemplateBinding SelectionStart}"
-                                 SelectionEnd="{TemplateBinding SelectionEnd}"
-                                 SelectionBrush="{TemplateBinding SelectionBrush}"
-                                 SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
-                                 TextAlignment="{TemplateBinding TextAlignment}"
-                                 TextWrapping="{TemplateBinding TextWrapping}"
-                                 PasswordChar="{TemplateBinding PasswordChar}"
-                                 RevealPassword="{TemplateBinding RevealPassword}"
-                                 LetterSpacing="{TemplateBinding LetterSpacing}"
-                                 LineHeight="{TemplateBinding LineHeight}"
-                                 VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
-                </Panel>
-              </ScrollViewer>
+                <!-- Text area -->
+                <ScrollViewer Grid.Column="1"
+                              Cursor="IBeam"
+                              HorizontalScrollBarVisibility="Hidden"
+                              VerticalScrollBarVisibility="Disabled">
+                  <Panel Margin="{TemplateBinding Padding}">
+                    <TextBlock x:Name="PART_Watermark"
+                               Text="{TemplateBinding PlaceholderText}"
+                               Foreground="{DynamicResource EnigmaForegroundTertiaryBrush}"
+                               IsVisible="False"
+                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                               IsHitTestVisible="False" />
+                    <TextPresenter x:Name="PART_TextPresenter"
+                                   Text="{TemplateBinding Text, Mode=TwoWay}"
+                                   CaretBrush="{TemplateBinding CaretBrush}"
+                                   CaretIndex="{TemplateBinding CaretIndex}"
+                                   SelectionStart="{TemplateBinding SelectionStart}"
+                                   SelectionEnd="{TemplateBinding SelectionEnd}"
+                                   SelectionBrush="{TemplateBinding SelectionBrush}"
+                                   SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                                   TextAlignment="{TemplateBinding TextAlignment}"
+                                   TextWrapping="{TemplateBinding TextWrapping}"
+                                   PasswordChar="{TemplateBinding PasswordChar}"
+                                   RevealPassword="{TemplateBinding RevealPassword}"
+                                   LetterSpacing="{TemplateBinding LetterSpacing}"
+                                   LineHeight="{TemplateBinding LineHeight}"
+                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                  </Panel>
+                </ScrollViewer>
 
-              <!-- Unit separator -->
-              <Rectangle Grid.Column="2"
-                         Width="1"
-                         VerticalAlignment="Stretch"
-                         Margin="0"
-                         Fill="{DynamicResource EnigmaBorderSubtleBrush}"
-                         IsVisible="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <!-- Unit: on a band of its own, cut off by a rule. The rule is as thin as the frame at rest, and
+                     stays so with the focus: a thicker one would push the text. -->
+                <Rectangle Grid.Column="2"
+                           Width="1"
+                           Fill="{DynamicResource EnigmaBorderBrush}"
+                           IsVisible="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <Border Grid.Column="3"
+                        Background="{DynamicResource EnigmaSurfaceHighBrush}"
+                        IsVisible="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                  <TextBlock x:Name="PART_UnitLabel"
+                             Text="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}}"
+                             Foreground="{DynamicResource EnigmaForegroundBrush}"
+                             FontSize="12"
+                             FontWeight="SemiBold"
+                             VerticalAlignment="Center"
+                             Margin="10,0" />
+                </Border>
 
-              <!-- Unit label -->
-              <TextBlock Grid.Column="3"
-                         x:Name="PART_UnitLabel"
-                         Text="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}}"
-                         Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
-                         FontSize="12"
-                         VerticalAlignment="Center"
-                         Margin="8,0,8,0"
-                         IsVisible="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-
-              <!-- Action content -->
-              <ContentPresenter Grid.Column="4"
-                                x:Name="PART_ActionContent"
-                                Cursor="Arrow"
-                                Content="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}}"
-                                VerticalAlignment="Center"
-                                Margin="0,0,6,0"
-                                IsVisible="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            </Grid>
+                <!-- Action content -->
+                <ContentPresenter Grid.Column="4"
+                                  x:Name="PART_ActionContent"
+                                  Cursor="Arrow"
+                                  Content="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}}"
+                                  VerticalAlignment="Center"
+                                  Margin="6,0,6,0"
+                                  IsVisible="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Grid>
+            </Border>
           </Border>
 
           <TextBlock x:Name="PART_ErrorMessage"
@@ -110,31 +116,31 @@
       </ControlTemplate>
     </Setter>
 
-    <!-- Watermark visible when empty and not focused -->
+    <!-- Watermark visible when empty -->
     <Style Selector="^:empty /template/ TextBlock#PART_Watermark">
       <Setter Property="IsVisible" Value="True" />
     </Style>
 
-    <!-- Pointer over -->
+    <!-- Pointer over: the frame comes forward -->
     <Style Selector="^:pointerover /template/ Border#PART_Border">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceHighBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
     </Style>
 
-    <!-- Focus state (after pointerover so it wins) -->
+    <!-- Focus: the frame takes the accent and grows from 1 px to 2 px, into the margin around it. The two
+         add up to 2 px in every state, so nothing inside the frame moves. After the pointer's style, so
+         that it wins over it. -->
     <Style Selector="^:focus /template/ Border#PART_Border">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource EnigmaAccentBrush}" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="Margin" Value="0" />
     </Style>
     <Style Selector="^:focus-within /template/ Border#PART_Border">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource EnigmaAccentBrush}" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="Margin" Value="0" />
     </Style>
 
-    <!-- Error state -->
+    <!-- Error: after the focus styles, so that its colour wins over theirs; the thickness stays theirs -->
     <Style Selector="^:error /template/ Border#PART_Border">
       <Setter Property="BorderBrush" Value="{DynamicResource EnigmaErrorBrush}" />
     </Style>
@@ -148,7 +154,7 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
 
-    <!-- Disabled state -->
+    <!-- Disabled -->
     <Style Selector="^:disabled">
       <Setter Property="Opacity" Value="0.5" />
     </Style>

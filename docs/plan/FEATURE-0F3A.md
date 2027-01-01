@@ -68,15 +68,15 @@ every state, for the same reason.
 
 ## 5. PHASE02 — Editors look
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Ink`'s two templates replace the library's, with the 1 px frame at rest.
 2. Tests; `editors.md`, `theming.md`.
 
 **Acceptance**
-- [ ] The frame is 1 px at rest, under the pointer and in error; 2 px with the focus, in error or not.
-- [ ] Taking the focus moves neither the text, the unit nor the editor's bounds, for both templates.
-- [ ] The unit's band stays inside the rounded frame, with and without action content, on frames.
+- [x] The frame is 1 px at rest, under the pointer and in error; 2 px with the focus, in error or not.
+- [x] Taking the focus moves neither the text, the unit nor the editor's bounds, for both templates.
+- [x] The unit's band stays inside the rounded frame, with and without action content, on frames.
 
 ## 6. PHASE03 — Remove the look lab
 
