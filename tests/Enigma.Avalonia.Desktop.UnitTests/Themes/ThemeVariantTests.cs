@@ -141,9 +141,7 @@ public sealed class ThemeVariantTests
         var controls = ControlCatalog.All.Concat(ControlCatalog.Editors)
             .Select(entry => entry.Create())
             .ToArray();
-        StackPanel panel = new();
-        foreach (var control in controls) panel.Children.Add(control);
-        var window = ControlCatalog.Realise(panel);
+        var windows = ControlCatalog.RealiseTogether(controls);
 
         try
         {
@@ -156,7 +154,7 @@ public sealed class ThemeVariantTests
         finally
         {
             Activate(ThemeVariant.Dark);
-            window.Close();
+            foreach (var window in windows) window.Close();
         }
     }
 

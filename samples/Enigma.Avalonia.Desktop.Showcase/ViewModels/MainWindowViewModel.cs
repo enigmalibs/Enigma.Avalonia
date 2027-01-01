@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Avalonia.Controls;
-using Avalonia.Markup.Xaml.MarkupExtensions;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
@@ -16,7 +15,7 @@ using Microsoft.Extensions.Options;
 
 namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
-/// <summary>Backs the main window: the navigation rail, the logo, and the question before closing.</summary>
+/// <summary>Backs the main window: the page catalogue, the <i>About</i> dialog, and the question before closing.</summary>
 /// <remarks>
 /// The window's own ViewModel owns the page catalogue because the navigation rail is the shell, not a
 /// page. Each entry carries the View type and the ViewModel type; <see cref="IPageFactory"/> creates the
@@ -41,22 +40,25 @@ public class MainWindowViewModel : ObservableObject
     /// <param name="pageFactory">Creates the page of the selected rail entry.</param>
     /// <param name="navigation">The navigation service driving the rail and the content area.</param>
     /// <param name="dialogService">The content dialog service, which asks before the window closes.</param>
+    /// <param name="shell">What the pages change about the window while the application runs.</param>
     /// <param name="options">The showcase settings bound from <c>appsettings.json</c>.</param>
     /// <param name="logger">The logger.</param>
     public MainWindowViewModel(
         IPageFactory pageFactory,
         INavigationService navigation,
         IContentDialogService dialogService,
+        ShellSettings shell,
         IOptions<ShowcaseOptions> options,
         ILogger<MainWindowViewModel> logger)
     {
         Navigation = navigation;
+        Shell = shell;
         _dialogService = dialogService;
         _logger = logger;
 
         var settings = options.Value;
         Title = settings.Title;
-        Logo = CreateLogo();
+        AboutCommand = new AsyncRelayCommand(OnAboutAsync);
 
         Navigation.PageFactory = item => pageFactory.Create(item.PageType, item.PageViewModelType);
 
@@ -70,6 +72,7 @@ public class MainWindowViewModel : ObservableObject
         AddPage("ribbon", "Ribbon", PhosphorIcon.Toolbox, typeof(RibbonTestingPageView), typeof(RibbonTestingPageViewModel));
         AddPage("docking", "Docking", PhosphorIcon.SquareSplitHorizontal, typeof(DockingTestingPageView), typeof(DockingTestingPageViewModel));
         AddPage("navigation", "Navigation", PhosphorIcon.Compass, typeof(NavigationDemoPageView), typeof(NavigationDemoPageViewModel));
+        AddPage("shell", "Shell", PhosphorIcon.AppWindow, typeof(ShellDemoPageView), typeof(ShellDemoPageViewModel));
         // "Collections", not "CollectionView": the rail is narrow and wraps on whitespace, so a
         // fourteen-character single word breaks mid-word. The page's own heading names the type.
         AddPage("collection-view", "Collections", PhosphorIcon.Funnel, typeof(CollectionViewPageView), typeof(CollectionViewPageViewModel));
@@ -82,14 +85,20 @@ public class MainWindowViewModel : ObservableObject
         NavigateToInitialPage(settings.InitialPage);
     }
 
-    /// <summary>Gets the navigation service the rail and the content area are bound to.</summary>
+    /// <summary>Gets the navigation service, which the window's rail and content follow.</summary>
     public INavigationService Navigation { get; }
+
+    /// <summary>Gets what the pages change about the window while the application runs.</summary>
+    public ShellSettings Shell { get; }
 
     /// <summary>Gets the window title, from <see cref="ShowcaseOptions.Title"/>.</summary>
     public string Title { get; }
 
-    /// <summary>Gets the mark shown at the top of the navigation rail.</summary>
-    public object Logo { get; }
+    /// <summary>Gets the version of the control library, as <c>major.minor.patch</c>.</summary>
+    public string LibraryVersion { get; } = typeof(NavigationItem).Assembly.GetName().Version?.ToString(3) ?? "?";
+
+    /// <summary>Gets the command showing what the application is, from the title bar and from the menu.</summary>
+    public AsyncRelayCommand AboutCommand { get; }
 
     /// <summary>Asks the user whether the window may close.</summary>
     /// <returns><see langword="true"/> to close it.</returns>
@@ -114,6 +123,13 @@ public class MainWindowViewModel : ObservableObject
             return true;
         }
     }
+
+    /// <summary>Shows what the application is.</summary>
+    /// <returns>A task that completes when the dialog closes.</returns>
+    private Task OnAboutAsync() => _dialogService.ShowMessageAsync(
+        "Enigma.Avalonia.Desktop",
+        $"The showcase of the control library, version {LibraryVersion}. This window is a ShellWindow: its title bar, menu, navigation rail, status bar and right panel are the shell's regions.",
+        "Close");
 
     /// <summary>Adds a page to the navigation rail and to the key map.</summary>
     /// <param name="key">The <c>appsettings.json</c> key for the page.</param>
@@ -153,22 +169,5 @@ public class MainWindowViewModel : ObservableObject
         // completes synchronously here because nothing is on screen yet to veto the navigation.
         if (item is not null)
             Navigation.SelectedItem = item;
-    }
-
-    /// <summary>Builds the navigation rail's logo.</summary>
-    /// <returns>An icon bound to the theme's accent brush.</returns>
-    private static Control CreateLogo()
-    {
-        var logo = new Icon
-        {
-            Kind = PhosphorIcon.Cube,
-            Weight = PhosphorWeight.Duotone,
-            Size = 28,
-        };
-
-        // A dynamic resource, not a fixed brush: the mark follows a runtime theme switch like every
-        // other themed surface in the window.
-        logo[!Icon.ForegroundProperty] = new DynamicResourceExtension("EnigmaAccentBrush");
-        return logo;
     }
 }

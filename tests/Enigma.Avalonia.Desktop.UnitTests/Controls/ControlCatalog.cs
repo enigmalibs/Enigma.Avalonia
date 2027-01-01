@@ -11,6 +11,7 @@ using Enigma.Avalonia.Desktop.Controls.Editors;
 using Enigma.Avalonia.Desktop.Controls.InfoBar;
 using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Controls.Ribbon;
+using Enigma.Avalonia.Desktop.Controls.Shell;
 
 namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 
@@ -50,7 +51,8 @@ internal static class ControlCatalog
         new("NavigationView",
             () => new NavigationView { Items = [new NavigationItem { Header = "Home" }], Logo = new TextBlock { Text = "Logo" } },
             ["PART_Border", "PART_Logo", "PART_ItemsListBox", "PART_FooterListBox"]),
-        new("NavigationItem", () => new NavigationItem { Header = "Home" }, []),
+        new("NavigationItem", () => new NavigationItem { Header = "Home" },
+            ["PART_Root", "PART_Tint", "PART_Band", "PART_Indicator", "PART_Layout", "PART_Icon", "PART_Header"]),
 
         new("ContentDialog",
             () => new ContentDialog
@@ -89,6 +91,33 @@ internal static class ControlCatalog
 
         new("BaseEditor", () => Editor(new BaseEditor()), EditorParts),
         new("MultiLineTextEditor", () => Editor(new MultiLineTextEditor()), EditorParts),
+
+        new("ShellWindow",
+            () => new ShellWindow
+            {
+                Title = "Shell",
+                TitleBarIcon = new TextBlock { Text = "◆" },
+                TitleBarLeadingContent = new TextBlock { Text = "Leading" },
+                TitleBarTrailingContent = new TextBlock { Text = "Trailing" },
+                MenuBar = new Menu(),
+                NavigationBar = new NavigationView { Items = [new NavigationItem { Header = "Home" }] },
+                StatusBar = new ShellStatusBar(),
+                RightPanel = new TextBlock { Text = "Panel" },
+                RightPanelTitle = "Details",
+                IsRightPanelOpen = true,
+                Content = new TextBlock { Text = "Content" },
+            },
+            [
+                "PART_TransparencyFallback", "PART_VisualLayerManager", "PART_TitleBar", "PART_TitleBarIcon", "PART_Title",
+                "PART_TitleBarMenu", "PART_TitleBarLeadingContent", "PART_TitleBarTrailingContent",
+                "PART_RightPanelToggleButton", "PART_MinimizeButton", "PART_MaximizeButton", "PART_CloseButton",
+                "PART_MenuBar", "PART_NavigationBar", "PART_ContentPresenter", "PART_StatusBar",
+                "PART_RightPanel", "PART_RightPanelTitle", "PART_RightPanelCloseButton", "PART_RightPanelContent",
+                "PART_DialogHost", "PART_OverlayHost", "PART_InfoBarHost",
+            ]),
+        new("ShellStatusBar",
+            () => new ShellStatusBar { LeftItems = { new TextBlock { Text = "Ready" } }, RightItems = { new TextBlock { Text = "UTF-8" } } },
+            ["PART_LeftItems", "PART_RightItems"]),
     ];
 
     /// <summary>
@@ -119,16 +148,37 @@ internal static class ControlCatalog
         => All.Concat(Editors).Single(entry => entry.Name == name);
 
     /// <summary>
-    /// Puts a control in a shown headless window and runs the layout pass, so its template applies.
+    /// Puts a control in a shown headless window and runs the layout pass, so its template applies. A
+    /// control that is itself a window is shown as it is: a window cannot be another window's content.
     /// </summary>
     /// <param name="control">The control to realise.</param>
-    /// <returns>The window hosting it, so the caller can close it.</returns>
+    /// <returns>The window hosting it, or the control itself when it is one, so the caller can close it.</returns>
     public static Window Realise(Control control)
     {
-        Window window = new() { Width = 900, Height = 700, Content = control };
+        if (control is not Window window)
+            window = new Window { Content = control };
+
+        window.Width = 900;
+        window.Height = 700;
         window.Show();
         Dispatcher.UIThread.RunJobs();
         return window;
+    }
+
+    /// <summary>
+    /// Realises several controls at once: all in one window, except those that are windows themselves,
+    /// which are each shown as they are.
+    /// </summary>
+    /// <param name="controls">The controls to realise together.</param>
+    /// <returns>Every window shown, for the caller to close.</returns>
+    public static IReadOnlyList<Window> RealiseTogether(IReadOnlyList<Control> controls)
+    {
+        StackPanel panel = new();
+        foreach (var control in controls.Where(control => control is not Window)) panel.Children.Add(control);
+
+        List<Window> windows = [Realise(panel)];
+        windows.AddRange(controls.OfType<Window>().Select(Realise));
+        return windows;
     }
 
     /// <summary>

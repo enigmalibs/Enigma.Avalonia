@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Enigma.Avalonia.Desktop.Showcase.ViewModels"
+             x:Class="Enigma.Avalonia.Desktop.Showcase.Views.PageInfoPanelView"
+             x:DataType="vm:PageInfoViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="TextBlock.label">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
+    </Style>
+    <!-- A fallback chain rather than one family: none of the three desktop platforms ships the same
+         monospace font. -->
+    <Style Selector="TextBlock.code">
+      <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,SF Mono,Menlo,DejaVu Sans Mono,monospace" />
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaAccentBrush}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Margin="16,4,16,16" Spacing="14">
+    <StackPanel Spacing="2">
+      <TextBlock Classes="label" Text="Page" />
+      <TextBlock Classes="section" Text="{Binding Title}" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <StackPanel Spacing="2">
+      <TextBlock Classes="label" Text="View" />
+      <TextBlock Classes="code" Text="{Binding ViewType}" />
+    </StackPanel>
+
+    <StackPanel Spacing="2">
+      <TextBlock Classes="label" Text="ViewModel" />
+      <TextBlock Classes="code" Text="{Binding ViewModelType}" />
+    </StackPanel>
+
+    <Border Height="1" Background="{DynamicResource EnigmaBorderSubtleBrush}" />
+
+    <TextBlock Classes="hint"
+               Text="This panel is the shell's right panel: added with AddRightPanel, opened and closed from the title bar. The page's source is the two types above, in the showcase's Views and ViewModels folders." />
+  </StackPanel>
+
+</UserControl>

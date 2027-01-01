@@ -1,36 +1,79 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="using:Enigma.Avalonia.Desktop.Showcase.ViewModels"
-        xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
-        xmlns:contentDialog="using:Enigma.Avalonia.Desktop.Controls.ContentDialog"
-        xmlns:infoBar="using:Enigma.Avalonia.Desktop.Controls.InfoBar"
-        xmlns:nav="using:Enigma.Avalonia.Desktop.Controls.Navigation"
-        x:Class="Enigma.Avalonia.Desktop.Showcase.Views.MainWindow"
-        x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/app.ico"
-        Title="{Binding Title}"
-        Width="1280"
-        Height="800"
-        WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource EnigmaBackgroundBrush}">
+<shell:ShellWindow xmlns="https://github.com/avaloniaui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:ei="https://github.com/josueclement/Enigma.Icons"
+                   xmlns:shell="using:Enigma.Avalonia.Desktop.Controls.Shell"
+                   xmlns:vm="using:Enigma.Avalonia.Desktop.Showcase.ViewModels"
+                   x:Class="Enigma.Avalonia.Desktop.Showcase.Views.MainWindow"
+                   x:DataType="vm:MainWindowViewModel"
+                   Icon="/Assets/app.ico"
+                   Title="{Binding Title}"
+                   IsRightPanelOpen="{Binding Shell.IsRightPanelOpen}"
+                   Width="1280"
+                   Height="900"
+                   WindowStartupLocation="CenterScreen">
 
-  <!-- The root is a Panel, not the DockPanel: the three host controls have to be the LAST children of
-       the window's outermost container so they overlay everything the app draws. App.axaml.cs hands
-       each of them to its service before the window is shown. -->
-  <Panel>
-    <DockPanel>
-      <nav:NavigationView DockPanel.Dock="Left"
-                          Items="{Binding Navigation.Items}"
-                          FooterItems="{Binding Navigation.FooterItems}"
-                          SelectedItem="{Binding Navigation.SelectedItem}"
-                          Logo="{Binding Logo}"
-                          Orientation="Vertical" />
-      <ContentControl Content="{Binding Navigation.CurrentPage}" />
-    </DockPanel>
+  <!-- The window is a ShellWindow: it draws the title bar, paints its own background and owns the
+       dialog, overlay and info bar hosts. Only the title bar's own items are written here. The menu,
+       the navigation rail, the status bar and the right panel are added in App.axaml.cs, one line
+       each, and the navigation service supplies the content. IsRightPanelOpen binds two-way by
+       default: the title bar's button writes it back. -->
 
-    <contentDialog:ContentDialog x:Name="HostDialog" />
-    <controls:Overlay x:Name="HostOverlay" />
-    <infoBar:InfoBar x:Name="HostInfoBar" />
-  </Panel>
+  <shell:ShellWindow.Styles>
+    <!-- A button of the application's in the title bar: flat like the window buttons beside it, and
+         still flat while a dialog disables it. -->
+    <Style Selector="Button.title-bar">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="14,0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="Button.title-bar ei|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.title-bar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+    </Style>
+    <Style Selector="Button.title-bar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
+    </Style>
+    <Style Selector="Button.title-bar:pressed">
+      <Setter Property="RenderTransform" Value="none" />
+    </Style>
+    <Style Selector="Button.title-bar:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.title-bar:disabled ei|Icon">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
+    </Style>
+  </shell:ShellWindow.Styles>
 
-</Window>
+  <!-- The mark before the title. A dynamic resource, not a fixed brush: it follows the accent and a
+       theme switch like every other themed surface in the window. -->
+  <shell:ShellWindow.TitleBarIcon>
+    <ei:Icon Kind="Cube"
+             Weight="Duotone"
+             Size="18"
+             Foreground="{DynamicResource EnigmaAccentBrush}" />
+  </shell:ShellWindow.TitleBarIcon>
+
+  <!-- After the title and the menu: the page on screen. -->
+  <shell:ShellWindow.TitleBarLeadingContent>
+    <TextBlock Text="{Binding Navigation.SelectedItem.Header}"
+               FontSize="12"
+               VerticalAlignment="Center"
+               Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}" />
+  </shell:ShellWindow.TitleBarLeadingContent>
+
+  <!-- Before the window buttons. -->
+  <shell:ShellWindow.TitleBarTrailingContent>
+    <Button Classes="title-bar"
+            Command="{Binding AboutCommand}"
+            ToolTip.Tip="About">
+      <ei:Icon Kind="Info" Size="16" />
+    </Button>
+  </shell:ShellWindow.TitleBarTrailingContent>
+
+</shell:ShellWindow>

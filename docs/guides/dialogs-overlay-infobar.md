@@ -12,6 +12,9 @@ this family.** Each host must be a *last* sibling of the window's root `Panel`, 
 everything else, and each `RegisterHost` must run before the window is shown — a service whose host
 is still unregistered throws `InvalidOperationException` from every `Show*` call.
 
+A [`ShellWindow`](shell.md) has the three hosts built in, already placed: register its `DialogHost`,
+`OverlayHost` and `InfoBarHost` and skip the markup below.
+
 `ContentDialog` and `InfoBar` complete their `ShowAsync` when the surface is *dismissed*, not when it
 appears. That is the point: a decision reads as an awaited return value instead of a callback, and a
 long-running operation can keep mutating live content while the surface stays up.
@@ -154,6 +157,12 @@ too rather than in a `configure` action — the service does not reset them betw
 
 `x:Name` gives each host an assembly-internal field on the generated partial class, so the
 composition root can reach it. Register all three there, before assigning `desktop.MainWindow`.
+
+With a [`ShellWindow`](shell.md) none of that markup is written. The window creates the three hosts
+and shows them over everything below its title bar, so the window can still be moved while a dialog
+is open. The three `RegisterHost` lines take `mainWindow.DialogHost`, `mainWindow.OverlayHost` and
+`mainWindow.InfoBarHost`, and a property that belongs on the host is set there too, before the
+registration: `mainWindow.DialogHost.DialogMaxWidth = 900;`.
 
 ```csharp
 using System;

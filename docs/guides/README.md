@@ -7,8 +7,9 @@ you resolve from dependency injection and call from a ViewModel.
 Both follow the same idiom. Every control is a `TemplatedControl` styled by a single theme
 dictionary you merge once into `Application.Resources`; every service is an interface in
 `Enigma.Avalonia.Desktop.Services` that you register as a singleton and inject. Three of the
-services drive a host control you place in your window and hand over at startup, and two need the
-window's storage provider — [theming](theming.md) covers the theme merge, and
+services drive a host control you hand over at startup — a [shell window](shell.md) has the three
+built in, a plain window places them itself — and two need the window's storage provider.
+[Theming](theming.md) covers the theme merge, and
 [dialogs, overlay and info bar](dialogs-overlay-infobar.md) covers the host registration.
 
 Each guide follows the same shape — **the controls or operations the family offers → key types →
@@ -29,9 +30,15 @@ guide is under [Mobile](#mobile) below.
 
 ## Application shell
 
-- [Navigation](navigation.md) — `NavigationView` and `NavigationItem`, `INavigationService` and its
-  `PageFactory` hook, the `INavigationViewModel` appearing/disappearing lifecycle, cancelling a
-  navigation, and diagnosing failures through `NavigationFailedEventArgs`.
+- [Shell window](shell.md) — `ShellWindow`, a window with its own title bar (icon, title, your own
+  items, window buttons) and four optional regions around your content: menu bar, navigation bar,
+  status bar and right panel, each added in one line with `AddTopMenuBar`, `AddNavigationBar`,
+  `AddStatusBar` and `AddRightPanel`, or written in XAML; the built-in dialog, overlay and info bar
+  hosts; and what was verified on which platform.
+- [Navigation](navigation.md) — `NavigationView` and `NavigationItem`, the four display modes of the
+  rail, `INavigationService` and its `PageFactory` hook, the `INavigationViewModel`
+  appearing/disappearing lifecycle, cancelling a navigation, and diagnosing failures through
+  `NavigationFailedEventArgs`.
 - [Ribbon](ribbon.md) — `Ribbon`, `RibbonTab` and `RibbonGroup`, the three button types
   (`RibbonButton`, `RibbonToggleButton`, `RibbonDropDownButton`) and `RibbonMenuItem`.
 - [Docking](docking.md) — `DockingHost` and the layout tree it builds from `DockSplitContainer`,

@@ -46,6 +46,6 @@ public class HomePageViewModel : ObservableObject
 
     /// <summary>The closing note under the highlight cards.</summary>
     public string Footnote =>
-        "Pick a page from the rail on the left. Every page here is a working example — the source of "
+        "Pick a page from the rail. Every page here is a working example — the source of "
         + "this application is the reference for wiring the library into your own.";
 }

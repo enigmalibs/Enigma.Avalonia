@@ -63,7 +63,9 @@ dictionary that defines it wins, so a dictionary of yours that overrides an `Eni
 **after** `Fluent.axaml`. Merged before, it is silently ignored.
 
 **The window background is yours.** The theme paints controls, not the window — set
-`Background="{DynamicResource EnigmaBackgroundBrush}"` on it or it keeps Avalonia's default.
+`Background="{DynamicResource EnigmaBackgroundBrush}"` on it or it keeps Avalonia's default. The one
+exception is a [`ShellWindow`](shell.md), which is a control of this library and is painted by the
+theme.
 
 That is the whole theming bootstrap. Registering the library's services and placing the dialog, overlay
 and info-bar host controls are separate steps — see the [quick start](../../README.md) and
@@ -85,18 +87,18 @@ updating. The table is in declaration order, so it diffs directly against the so
 
 | Colour key | Dark | Light | Brush key | Role |
 |---|---|---|---|---|
-| `EnigmaBackgroundColor` | `#1E1F22` | `#F7F8FA` | `EnigmaBackgroundBrush` | The lowest layer: window background, ribbon body, dock tab strips. |
-| `EnigmaSurfaceColor` | `#2B2D30` | `#EBEDF0` | `EnigmaSurfaceBrush` | Default panel fill: settings cards, navigation pane, editor bodies. |
-| `EnigmaSurfaceHighColor` | `#313335` | `#DFE1E5` | `EnigmaSurfaceHighBrush` | Raised fill: dialog body, editor under the pointer. |
-| `EnigmaBorderColor` | `#393B40` | `#D1D3D8` | `EnigmaBorderBrush` | Emphasised border: dialog frame, hovered card, drop-down flyout. |
-| `EnigmaBorderSubtleColor` | `#43454A` | `#E0E2E6` | `EnigmaBorderSubtleBrush` | Default 1px border and separator on cards, panes, groups, editors, splitters. |
-| `EnigmaForegroundColor` | `#BCBEC4` | `#1E1F22` | `EnigmaForegroundBrush` | Primary text, icons, caret. |
-| `EnigmaForegroundSecondaryColor` | `#6F737A` | `#6F737A` | `EnigmaForegroundSecondaryBrush` | Descriptions, captions, inactive tab labels, editor titles. |
-| `EnigmaForegroundTertiaryColor` | `#4E5157` | `#A0A3AA` | `EnigmaForegroundTertiaryBrush` | Placeholder and watermark text, ribbon group labels. |
-| `EnigmaAccentColor` | `#3574F0` | `#3574F0` | `EnigmaAccentBrush` | Focus ring, checked-state border. Deliberately the same blue in both variants. |
+| `EnigmaBackgroundColor` | `#1E1F22` | `#F7F8FA` | `EnigmaBackgroundBrush` | The lowest layer: window background, ribbon body, dock tab strips, editor bodies. |
+| `EnigmaSurfaceColor` | `#2B2D30` | `#EBEDF0` | `EnigmaSurfaceBrush` | Default panel fill: settings cards, navigation pane. |
+| `EnigmaSurfaceHighColor` | `#313335` | `#DFE1E5` | `EnigmaSurfaceHighBrush` | Raised fill: dialog body, the band behind an editor's unit. |
+| `EnigmaBorderColor` | `#393B40` | `#D1D3D8` | `EnigmaBorderBrush` | Emphasised border: dialog frame, hovered card, drop-down flyout, the line beside the navigation rail, editor frame. |
+| `EnigmaBorderSubtleColor` | `#43454A` | `#E0E2E6` | `EnigmaBorderSubtleBrush` | Default 1px border and separator on cards, panes, groups, splitters. |
+| `EnigmaForegroundColor` | `#BCBEC4` | `#1E1F22` | `EnigmaForegroundBrush` | Primary text, icons, caret, editor titles and units. |
+| `EnigmaForegroundSecondaryColor` | `#6F737A` | `#6F737A` | `EnigmaForegroundSecondaryBrush` | Descriptions, captions, inactive tab labels. |
+| `EnigmaForegroundTertiaryColor` | `#4E5157` | `#A0A3AA` | `EnigmaForegroundTertiaryBrush` | Placeholder and watermark text, ribbon group labels, the frame of an editor under the pointer. |
+| `EnigmaAccentColor` | `#3574F0` | `#3574F0` | `EnigmaAccentBrush` | Focus ring, checked-state border, the selected navigation item: a bar, and a faint tint. Deliberately the same blue in both variants. |
 | `EnigmaAccentHoverColor` | `#4A88F7` | `#2D64D4` | `EnigmaAccentHoverBrush` | The accent under the pointer. |
-| `EnigmaSelectionColor` | `#214283` | `#C4D8F8` | `EnigmaSelectionBrush` | Selected navigation item, checked ribbon toggle, text selection. |
-| `EnigmaSurfaceLowColor` | `#252628` | `#F2F3F5` | `EnigmaSurfaceLowBrush` | Recessed fill: focused editor, expanded card content area. |
+| `EnigmaSelectionColor` | `#214283` | `#C4D8F8` | `EnigmaSelectionBrush` | Checked ribbon toggle, text selection. |
+| `EnigmaSurfaceLowColor` | `#252628` | `#F2F3F5` | `EnigmaSurfaceLowBrush` | Recessed fill: expanded card content area. |
 | `EnigmaInputBackgroundColor` | `#1F2123` | `#E8EAED` | — | Resting fill of the framework `TextBox` and `ComboBox`. |
 | `EnigmaInputBackgroundFocusedColor` | `#222325` | `#ECEEF1` | — | Focused fill of the framework `TextBox`. |
 | `EnigmaInputBackgroundHoverColor` | `#242628` | `#E4E6EA` | — | Pointer-over fill of the framework `TextBox`. |

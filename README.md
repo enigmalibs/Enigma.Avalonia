@@ -3,15 +3,15 @@
 [![NuGet](https://img.shields.io/nuget/v/Enigma.Avalonia.Desktop.svg)](https://www.nuget.org/packages/Enigma.Avalonia.Desktop)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://licenses.nuget.org/MIT)
 
-Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications: a navigation
-shell, a ribbon, a docking host, typed editors, dialogs, settings cards and a sortable, filterable
-collection view, all under one dark-first theme. It ships two kinds of thing, and every part of the
-surface is one of them — **controls** are `TemplatedControl`s styled by a single theme dictionary you
-merge once into `Application.Resources`, and **services** are interfaces in
+Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications: a shell window
+with its own title bar, a navigation rail, a ribbon, a docking host, typed editors, dialogs, settings
+cards and a sortable, filterable collection view, all under one dark-first theme. It ships two kinds
+of thing, and every part of the surface is one of them — **controls** are styled by a single theme
+dictionary you merge once into `Application.Resources`, and **services** are interfaces in
 `Enigma.Avalonia.Desktop.Services` that you register as singletons and inject into ViewModels. Three
-of the services drive a host control you place in your window and hand over at startup, and two need
-the window's storage provider; past that, nothing in the library asks a ViewModel to know about a
-`Window`.
+of the services drive a host control you hand over at startup — the shell window has them built in —
+and two need the window's storage provider; past that, nothing in the library asks a ViewModel to
+know about a `Window`.
 
 > **What's new in 1.4** — one accent colour for every control with `AccentPalette`, dialogs that focus
 > their main button, and fixes from a review of the whole library. .NET 10 only. See RELEASENOTES.md in
@@ -19,8 +19,15 @@ the window's storage provider; past that, nothing in the library asks a ViewMode
 
 ## Features
 
-- **Navigation shell** — `NavigationView` and `NavigationItem` with vertical or horizontal
-  `Orientation`, a configurable `PaneSize`, a logo slot and footer items; `INavigationService` drives
+- **Shell window** — `ShellWindow` draws its own title bar (icon, title, two slots for your own items,
+  minimize, maximize and close buttons) and offers four optional regions around your content: a menu
+  bar, below the title bar or in it, a navigation bar on any side, a status bar, and a right panel
+  the user opens and closes. Each is one line at startup — `AddTopMenuBar`, `AddNavigationBar`,
+  `AddStatusBar`, `AddRightPanel` — or plain XAML, and a window that adds none is a title bar above
+  whatever you put in it. The dialog, overlay and info bar hosts are built in.
+- **Navigation** — `NavigationView` and `NavigationItem` with vertical or horizontal
+  `Orientation`, four display modes (a large or a small icon, with the title below it, beside it, or as
+  a tooltip), a configurable `PaneSize`, a logo slot and footer items; `INavigationService` drives
   it from a ViewModel through a `PageFactory` hook, with an `INavigationViewModel`
   appearing/disappearing lifecycle that can cancel a navigation, and `NavigationFailedEventArgs` for
   diagnosing the ones that fail.
@@ -108,37 +115,53 @@ services.AddSingleton<IFileDialogService, FileDialogService>();
 services.AddSingleton<IFolderDialogService, FolderDialogService>();
 ```
 
-**3. Place the three host controls** as the last children of the window's root `Panel`, so they
-overlay everything the application draws.
+**3. Make the main window a `ShellWindow`.** It draws the title bar, paints itself from the theme,
+and already holds the three host controls the services drive.
 
 ```xml
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="using:Enigma.Avalonia.Desktop.Controls"
-        xmlns:contentDialog="using:Enigma.Avalonia.Desktop.Controls.ContentDialog"
-        xmlns:infoBar="using:Enigma.Avalonia.Desktop.Controls.InfoBar"
-        x:Class="MyApp.Views.MainWindow"
-        Background="{DynamicResource EnigmaBackgroundBrush}">
-  <Panel>
-    <!-- your application content -->
-
-    <contentDialog:ContentDialog x:Name="HostDialog" />
-    <controls:Overlay x:Name="HostOverlay" />
-    <infoBar:InfoBar x:Name="HostInfoBar" />
-  </Panel>
-</Window>
+<shell:ShellWindow xmlns="https://github.com/avaloniaui"
+                   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                   xmlns:shell="using:Enigma.Avalonia.Desktop.Controls.Shell"
+                   x:Class="MyApp.Views.MainWindow"
+                   Title="My App">
+  <!-- your application content -->
+</shell:ShellWindow>
 ```
 
-**4. Hand the hosts and the storage provider over at startup**, before the window is shown. A
-service whose host is still unregistered throws the moment a ViewModel asks it for anything.
+```csharp
+using Enigma.Avalonia.Desktop.Controls.Shell;
+
+namespace MyApp.Views;
+
+public partial class MainWindow : ShellWindow
+{
+    public MainWindow() => InitializeComponent();
+}
+```
+
+**4. Add the regions you want, then hand the hosts and the storage provider over**, at startup and
+before the window is shown. A service whose host is still unregistered throws the moment a ViewModel
+asks it for anything.
 
 ```csharp
-services.GetRequiredService<IContentDialogService>().RegisterHost(mainWindow.HostDialog);
-services.GetRequiredService<IOverlayService>().RegisterHost(mainWindow.HostOverlay);
-services.GetRequiredService<IInfoBarService>().RegisterHost(mainWindow.HostInfoBar);
+mainWindow
+    .AddTopMenuBar(menu => menu.Items.Add(new MenuItem { Header = "_File" }))
+    .AddNavigationBar(navigation => navigation.Service = services.GetRequiredService<INavigationService>())
+    .AddStatusBar(status => status.AddText("Ready"));
+
+services.GetRequiredService<IContentDialogService>().RegisterHost(mainWindow.DialogHost);
+services.GetRequiredService<IOverlayService>().RegisterHost(mainWindow.OverlayHost);
+services.GetRequiredService<IInfoBarService>().RegisterHost(mainWindow.InfoBarHost);
 services.GetRequiredService<IFileDialogService>().SetStorageProvider(mainWindow.StorageProvider);
 services.GetRequiredService<IFolderDialogService>().SetStorageProvider(mainWindow.StorageProvider);
 ```
+
+Every region is optional: without the three `Add…` lines the window is a title bar above your
+content. With a navigation service, the rail shows the service's entries and the window shows its
+current page.
+
+Keeping a plain `Window` instead? Place a `ContentDialog`, an `Overlay` and an `InfoBar` as the last
+children of its root `Panel` and register those; the dialogs guide has the markup.
 
 **5. Inject a service and await it.** The ViewModel never sees a `Window`.
 
@@ -182,7 +205,8 @@ public class MainWindowViewModel : ObservableObject
 
 Per-category guides — each with the controls or operations the family offers, its key types, and
 copy-pasteable samples verified against the public API — live under `docs/guides/` in the
-repository, indexed by `docs/guides/README.md`. They cover theming, navigation, the ribbon, docking,
+repository, indexed by `docs/guides/README.md`. They cover theming, the shell window, navigation,
+the ribbon, docking,
 the editors, settings cards, collection views, the dialog/overlay/info-bar trio, the file and
 folder pickers, and the mobile theme.
 

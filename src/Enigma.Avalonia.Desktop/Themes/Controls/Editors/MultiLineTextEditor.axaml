@@ -4,13 +4,13 @@
 
   <ControlTheme x:Key="{x:Type editors:MultiLineTextEditor}" TargetType="editors:MultiLineTextEditor">
     <Setter Property="FocusAdorner" Value="{x:Null}" />
-    <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceBrush}" />
+    <Setter Property="Background" Value="{DynamicResource EnigmaBackgroundBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
     <Setter Property="CaretBrush" Value="{DynamicResource EnigmaForegroundBrush}" />
     <Setter Property="SelectionBrush" Value="{DynamicResource EnigmaSelectionBrush}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderSubtleBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource EnigmaBorderBrush}" />
     <Setter Property="BorderThickness" Value="1" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="10,6" />
     <Setter Property="MinHeight" Value="76" />
     <Setter Property="FontSize" Value="14" />
@@ -21,7 +21,8 @@
           <!-- Title above the border -->
           <TextBlock x:Name="PART_Title"
                      Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}}"
-                     Foreground="{DynamicResource EnigmaForegroundSecondaryBrush}"
+                     Foreground="{DynamicResource EnigmaForegroundBrush}"
+                     FontWeight="SemiBold"
                      FontSize="12"
                      Margin="0,0,0,4"
                      IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -38,7 +39,7 @@
                                 x:Name="PART_LeadingContent"
                                 Content="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}}"
                                 VerticalAlignment="Top"
-                                Margin="8,8,0,0"
+                                Margin="10,8,0,0"
                                 IsVisible="{Binding LeadingContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
               <!-- Text area with vertical scroll -->
@@ -75,7 +76,7 @@
               <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                           Orientation="Horizontal"
                           HorizontalAlignment="Right"
-                          Margin="0,0,0,4">
+                          Margin="0,0,0,6">
                 <TextBlock x:Name="PART_UnitLabel"
                            Text="{Binding Unit, RelativeSource={RelativeSource TemplatedParent}}"
                            Foreground="{DynamicResource EnigmaForegroundTertiaryBrush}"
@@ -87,7 +88,7 @@
                                   Cursor="Arrow"
                                   Content="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}}"
                                   VerticalAlignment="Center"
-                                  Margin="0,0,6,0"
+                                  Margin="0,0,8,0"
                                   IsVisible="{Binding ActionContent, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </Grid>
@@ -108,26 +109,26 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
 
-    <!-- Pointer over -->
+    <!-- Pointer over: the frame comes forward -->
     <Style Selector="^:pointerover /template/ Border#PART_Border">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceHighBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
     </Style>
 
-    <!-- Focus state -->
+    <!-- Focus: the frame takes the accent and grows from 1 px to 2 px, into the margin around it. The two
+         add up to 2 px in every state, so nothing inside the frame moves. After the pointer's style, so
+         that it wins over it. -->
     <Style Selector="^:focus /template/ Border#PART_Border">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource EnigmaAccentBrush}" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="Margin" Value="0" />
     </Style>
     <Style Selector="^:focus-within /template/ Border#PART_Border">
-      <Setter Property="Background" Value="{DynamicResource EnigmaSurfaceLowBrush}" />
       <Setter Property="BorderBrush" Value="{DynamicResource EnigmaAccentBrush}" />
       <Setter Property="BorderThickness" Value="2" />
       <Setter Property="Margin" Value="0" />
     </Style>
 
-    <!-- Error state -->
+    <!-- Error: after the focus styles, so that its colour wins over theirs; the thickness stays theirs -->
     <Style Selector="^:error /template/ Border#PART_Border">
       <Setter Property="BorderBrush" Value="{DynamicResource EnigmaErrorBrush}" />
     </Style>
@@ -141,7 +142,7 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
 
-    <!-- Disabled state -->
+    <!-- Disabled -->
     <Style Selector="^:disabled">
       <Setter Property="Opacity" Value="0.5" />
     </Style>

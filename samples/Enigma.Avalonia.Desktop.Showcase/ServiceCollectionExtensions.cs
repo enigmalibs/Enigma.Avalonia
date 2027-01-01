@@ -28,7 +28,7 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<IFolderDialogService, FolderDialogService>();
         }
 
-        /// <summary>Registers the main window, the page factory, the failure reporter, and every page View and ViewModel.</summary>
+        /// <summary>Registers the main window, the page factory, the failure reporter, the shell settings and regions, and every page View and ViewModel.</summary>
         /// <remarks>
         /// Views are transient and ViewModels are singletons, deliberately: navigating back to a page
         /// builds a fresh Control but re-attaches the ViewModel it had before, so a page's state
@@ -39,6 +39,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<MainWindow>();
             services.AddSingleton<IPageFactory, PageFactory>();
             services.AddSingleton<FailureReporter>();
+            services.AddSingleton<ShellSettings>();
+            services.AddSingleton<ShellRegions>();
 
             services.AddTransient<HomePageView>();
             services.AddTransient<BaseControlsPageView>();
@@ -48,6 +50,7 @@ public static class ServiceCollectionExtensions
             services.AddTransient<RibbonTestingPageView>();
             services.AddTransient<DockingTestingPageView>();
             services.AddTransient<NavigationDemoPageView>();
+            services.AddTransient<ShellDemoPageView>();
             services.AddTransient<CollectionViewPageView>();
             services.AddTransient<ChartsPageView>();
             services.AddTransient<SettingsPageView>();
@@ -55,6 +58,9 @@ public static class ServiceCollectionExtensions
             // Reachable only from the Navigation page, so it has no rail item — but it is resolved the
             // same way, which is what makes NavigateToAsync work for a page the rail never lists.
             services.AddTransient<DummyPageView>();
+
+            // The content of the window's right panel: not a page, and created the same way.
+            services.AddTransient<PageInfoPanelView>();
 
             services.AddSingleton<MainWindowViewModel>();
             services.AddSingleton<HomePageViewModel>();
@@ -68,6 +74,8 @@ public static class ServiceCollectionExtensions
             services.AddSingleton<RibbonTestingPageViewModel>();
             services.AddSingleton<DockingTestingPageViewModel>();
             services.AddSingleton<NavigationDemoPageViewModel>();
+            services.AddSingleton<ShellDemoPageViewModel>();
+            services.AddSingleton<PageInfoViewModel>();
             services.AddSingleton<CollectionViewPageViewModel>();
             services.AddSingleton<ChartsPageViewModel>();
             services.AddSingleton<SettingsPageViewModel>();

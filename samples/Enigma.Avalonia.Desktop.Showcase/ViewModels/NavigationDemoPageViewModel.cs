@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Markup.Xaml.MarkupExtensions;
@@ -5,6 +7,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Enigma.Avalonia.Desktop.Controls.ContentDialog;
+using Enigma.Avalonia.Desktop.Controls.Navigation;
 using Enigma.Avalonia.Desktop.Services;
 using Enigma.Avalonia.Desktop.Showcase.Services;
 using Enigma.Avalonia.Desktop.Showcase.Views;
@@ -13,8 +16,12 @@ using Enigma.Icons.Phosphor;
 
 namespace Enigma.Avalonia.Desktop.Showcase.ViewModels;
 
-/// <summary>Backs the navigation page: programmatic navigation, and vetoing a navigation away.</summary>
+/// <summary>Backs the navigation page: the rail's display mode, programmatic navigation, and vetoing a navigation away.</summary>
 /// <remarks>
+/// <para>
+/// The display mode is set on <see cref="ShellSettings"/>, which the main window's rail is bound to: the
+/// page changes the shell without knowing the window.
+/// </para>
 /// <para>
 /// The rail is not the only way to change page. <c>INavigationService.NavigateToAsync</c> takes any
 /// Control, and afterwards the service looks for a navigation item whose <c>PageType</c> matches it:
@@ -47,20 +54,29 @@ public class NavigationDemoPageViewModel : ObservableObject, INavigationViewMode
     /// <param name="pageFactory">Creates the target pages.</param>
     /// <param name="navigation">The navigation service.</param>
     /// <param name="dialogService">The content dialog service.</param>
+    /// <param name="shell">What the pages change about the main window.</param>
     public NavigationDemoPageViewModel(
         IPageFactory pageFactory,
         INavigationService navigation,
-        IContentDialogService dialogService)
+        IContentDialogService dialogService,
+        ShellSettings shell)
     {
         _pageFactory = pageFactory;
         _navigation = navigation;
         _dialogService = dialogService;
+        Shell = shell;
 
         NavigateToSettingsCommand = new AsyncRelayCommand(OnNavigateToSettingsAsync);
         NavigateToUnlistedCommand = new AsyncRelayCommand(OnNavigateToUnlistedAsync);
         SaveCommand = new RelayCommand(OnSave, CanSaveOrDiscard);
         DiscardCommand = new RelayCommand(OnDiscard, CanSaveOrDiscard);
     }
+
+    /// <summary>Gets what this page changes about the main window: the display mode of its rail.</summary>
+    public ShellSettings Shell { get; }
+
+    /// <summary>Gets the four display modes, in the order the enum declares them.</summary>
+    public IReadOnlyList<NavigationDisplayMode> DisplayModes { get; } = Enum.GetValues<NavigationDisplayMode>();
 
     /// <summary>Gets the command navigating to the Settings page, which is on the rail's footer.</summary>
     public AsyncRelayCommand NavigateToSettingsCommand { get; }
