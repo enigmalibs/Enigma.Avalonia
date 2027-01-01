@@ -380,7 +380,7 @@ form to use when the regions bind to a ViewModel, or hold controls of your own: 
                         FooterItems="{Binding Navigation.FooterItems}"
                         SelectedItem="{Binding Navigation.SelectedItem}"
                         DisplayMode="LargeIconWithTooltip"
-                        BorderThickness="1,0,0,0" />
+                        BorderThickness="2,0,0,0" />
   </shell:ShellWindow.NavigationBar>
 
   <shell:ShellWindow.StatusBar>

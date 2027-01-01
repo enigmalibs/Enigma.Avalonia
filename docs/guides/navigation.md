@@ -407,18 +407,25 @@ clears the selection instead of highlighting the page it just opened. Put the en
   without invoking the factory at all.
 - `NavigationFailed` is raised on the thread the navigation started on, the UI thread in an application, so a
   handler may touch the UI in every phase.
-- The line between the rail and the content is the rail's own `BorderThickness`: `0,0,1,0` by default,
-  `0,1,0,0` when horizontal. Set it to move the line — `1,0,0,0` for a rail on the right of the content,
-  `0,0,0,1` for a bar above it — or to remove it.
+- The selected entry is marked with the accent: a bar on its left edge and a faint tint behind it,
+  between two neutral rules, with the title in semi-bold. In a horizontal rail the bar lies on the bottom
+  edge. The other entries stand back until the pointer is over them.
+- The line between the rail and the content is the rail's own `BorderThickness`: `0,0,2,0` by default,
+  `0,2,0,0` when horizontal. Set it to move the line — `2,0,0,0` for a rail on the right of the content,
+  `0,0,0,2` for a bar above it — or to remove it.
 - `Orientation` and `DisplayMode` can change while the rail is on screen; the entries stay, and so
   does the selection.
 - The template exposes `PART_Border`, `PART_Logo`, `PART_ItemsListBox` and `PART_FooterListBox`, and
-  both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. Entries sit
-  in plain `ListBox`es, so `ListBoxItem` selectors reach them; see [theming](theming.md) for the brush
-  keys.
-- An entry's own template exposes `PART_Root`, `PART_Icon` and `PART_Header`, and the entry carries one
-  pseudo-class for the rail's display mode: `:large-below`, `:large-tooltip`, `:small-beside` or
-  `:small-tooltip`. An entry fills its cell of the rail, and the cell's padding is the entry's `Padding`.
+  both the rail and every entry it owns carry a `:vertical` or `:horizontal` pseudo-class. See
+  [theming](theming.md) for the brush keys.
+- Entries sit in plain `ListBox`es, but the `ListBoxItem` around an entry paints nothing: the entry draws
+  its own hover and its own selection. Restyle them on the entry, which carries `:selected` while it is the
+  rail's `SelectedItem`, next to the usual `:pointerover`.
+- An entry's own template exposes `PART_Root`, `PART_Icon` and `PART_Header`, and what marks the entry:
+  `PART_Indicator` (the accent bar), `PART_Tint` (the accent tint) and `PART_Band` (the hover band, and the
+  two rules). It carries one pseudo-class for the rail's display mode: `:large-below`, `:large-tooltip`,
+  `:small-beside` or `:small-tooltip`. An entry fills its cell of the rail, and the cell's padding is the
+  entry's `Padding`.
 - `Items` and `FooterItems` may be filled or replaced once the rail is on screen, after a sign-in for
   example. An entry selected before it was in the rail is highlighted as soon as it arrives.
 - `NavigationItem` is a control, so an instance belongs to exactly one rail: never share one between

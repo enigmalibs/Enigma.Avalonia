@@ -51,7 +51,8 @@ internal static class ControlCatalog
         new("NavigationView",
             () => new NavigationView { Items = [new NavigationItem { Header = "Home" }], Logo = new TextBlock { Text = "Logo" } },
             ["PART_Border", "PART_Logo", "PART_ItemsListBox", "PART_FooterListBox"]),
-        new("NavigationItem", () => new NavigationItem { Header = "Home" }, ["PART_Root", "PART_Icon", "PART_Header"]),
+        new("NavigationItem", () => new NavigationItem { Header = "Home" },
+            ["PART_Root", "PART_Tint", "PART_Band", "PART_Indicator", "PART_Layout", "PART_Icon", "PART_Header"]),
 
         new("ContentDialog",
             () => new ContentDialog

@@ -81,10 +81,10 @@ public sealed class ShellWindowConfigurationTests
     /// <param name="right">The separator's thickness on the right.</param>
     /// <param name="bottom">The separator's thickness at the bottom.</param>
     [AvaloniaTheory]
-    [InlineData(Dock.Left, NavigationOrientation.Vertical, 0, 0, 1, 0)]
-    [InlineData(Dock.Right, NavigationOrientation.Vertical, 1, 0, 0, 0)]
-    [InlineData(Dock.Top, NavigationOrientation.Horizontal, 0, 0, 0, 1)]
-    [InlineData(Dock.Bottom, NavigationOrientation.Horizontal, 0, 1, 0, 0)]
+    [InlineData(Dock.Left, NavigationOrientation.Vertical, 0, 0, 2, 0)]
+    [InlineData(Dock.Right, NavigationOrientation.Vertical, 2, 0, 0, 0)]
+    [InlineData(Dock.Top, NavigationOrientation.Horizontal, 0, 0, 0, 2)]
+    [InlineData(Dock.Bottom, NavigationOrientation.Horizontal, 0, 2, 0, 0)]
     public void AddNavigationBar_ShapesTheRailForItsSide(Dock placement, NavigationOrientation orientation, double left, double top, double right, double bottom)
     {
         ShellWindow window = new() { Content = new Border() };
@@ -152,13 +152,13 @@ public sealed class ShellWindowConfigurationTests
         Settle(window);
 
         Assert.Equal(NavigationOrientation.Horizontal, rail.Orientation);
-        Assert.Equal(new Thickness(0, 0, 0, 1), rail.BorderThickness);
+        Assert.Equal(new Thickness(0, 0, 0, 2), rail.BorderThickness);
 
         window.NavigationBarPlacement = Dock.Right;
         Settle(window);
 
         Assert.Equal(NavigationOrientation.Vertical, rail.Orientation);
-        Assert.Equal(new Thickness(1, 0, 0, 0), rail.BorderThickness);
+        Assert.Equal(new Thickness(2, 0, 0, 0), rail.BorderThickness);
         Assert.Equal(Width, Area(window, rail).Right);
         window.Close();
     }
@@ -171,7 +171,7 @@ public sealed class ShellWindowConfigurationTests
         var window = Shown(new ShellWindow { NavigationBar = rail, NavigationBarPlacement = Dock.Top });
 
         Assert.Equal(NavigationOrientation.Vertical, rail.Orientation);
-        Assert.Equal(new Thickness(0, 0, 1, 0), rail.BorderThickness);
+        Assert.Equal(new Thickness(0, 0, 2, 0), rail.BorderThickness);
         window.Close();
     }
 

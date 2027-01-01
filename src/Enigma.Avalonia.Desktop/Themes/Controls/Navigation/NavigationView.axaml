@@ -5,12 +5,12 @@
   <ControlTheme x:Key="{x:Type controls:NavigationView}" TargetType="controls:NavigationView">
     <!-- The separator between the rail and the content: on the right by default, for a rail on the left.
          It is the control's own BorderThickness, so a rail placed elsewhere says where its line goes. -->
-    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="BorderThickness" Value="0,0,2,0" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border x:Name="PART_Border"
                 Background="{DynamicResource EnigmaSurfaceBrush}"
-                BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                BorderBrush="{DynamicResource EnigmaBorderBrush}"
                 BorderThickness="{TemplateBinding BorderThickness}"
                 Width="{TemplateBinding PaneSize}">
           <DockPanel>
@@ -22,17 +22,16 @@
                 <Setter Property="VerticalContentAlignment" Value="Stretch" />
                 <Setter Property="Padding" Value="0" />
               </Style>
+              <!-- The list item paints nothing: the entry draws its own hover and selection. Every other
+                   state of the list item is one of these three, or a combination of them. -->
               <Style Selector="ListBox.rail > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
               </Style>
               <Style Selector="ListBox.rail > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-              </Style>
-              <Style Selector="ListBox.rail > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
-              </Style>
-              <Style Selector="ListBox.rail > ListBoxItem:selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
-                <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+                <Setter Property="Background" Value="Transparent" />
               </Style>
               <!-- Horizontal orientation: the panel the entries are in lies down. It is not replaced by
                    another panel: an entry is a control, and a list that changes panel while it shows
@@ -84,7 +83,7 @@
 
     <!-- Horizontal orientation: the separator is at the top by default, for a bar at the bottom -->
     <Style Selector="^:horizontal">
-      <Setter Property="BorderThickness" Value="0,1,0,0" />
+      <Setter Property="BorderThickness" Value="0,2,0,0" />
     </Style>
 
     <!-- Horizontal orientation: horizontal layout -->

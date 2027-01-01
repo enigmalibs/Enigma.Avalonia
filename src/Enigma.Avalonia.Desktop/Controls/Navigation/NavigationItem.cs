@@ -9,6 +9,10 @@ namespace Enigma.Avalonia.Desktop.Controls.Navigation;
 /// <summary>
 /// Represents an item in a navigation control.
 /// </summary>
+/// <remarks>
+/// The rail an entry is in says how it is drawn, through pseudo-classes: one for the orientation, one for the
+/// display mode, and <c>:selected</c> on the rail's <see cref="NavigationView.SelectedItem"/>.
+/// </remarks>
 public class NavigationItem : TemplatedControl
 {
     /// <summary>
@@ -112,6 +116,10 @@ public class NavigationItem : TemplatedControl
         _headerIsToolTip = displayMode is NavigationDisplayMode.LargeIconWithTooltip or NavigationDisplayMode.SmallIconWithTooltip;
         UpdateToolTip();
     }
+
+    /// <summary>Marks the entry as the one its rail has selected, or not: the <c>:selected</c> pseudo-class.</summary>
+    /// <param name="selected"><see langword="true"/> when the entry is the rail's selected one.</param>
+    internal void ApplySelection(bool selected) => PseudoClasses.Set(":selected", selected);
 
     /// <summary>Keeps the tooltip in step with <see cref="Header"/> in the modes that show it as one.</summary>
     /// <param name="change">Details about the property that changed.</param>

@@ -190,10 +190,11 @@ public class NavigationView : TemplatedControl
 
         SyncListBoxSelection();
         ApplyPresentation();
+        ApplySelection();
     }
 
     /// <summary>
-    /// Responds to property changes by synchronizing list box selection when
+    /// Responds to property changes by synchronizing list box selection and marking the selected entry when
     /// <see cref="SelectedItem"/> changes, or updating the look of the rail and of its entries when
     /// <see cref="Orientation"/> or <see cref="DisplayMode"/> changes.
     /// </summary>
@@ -203,21 +204,26 @@ public class NavigationView : TemplatedControl
         base.OnPropertyChanged(change);
 
         if (change.Property == SelectedItemProperty)
+        {
             SyncListBoxSelection();
+            ApplySelection();
+        }
         else if (change.Property == OrientationProperty || change.Property == DisplayModeProperty)
             ApplyPresentation();
     }
 
     /// <summary>
-    /// Gives an entry the look of the current <see cref="Orientation"/> and <see cref="DisplayMode"/> when it is
-    /// about to be shown.
+    /// Gives an entry the look of the current <see cref="Orientation"/> and <see cref="DisplayMode"/>, and marks
+    /// it as selected or not, when it is about to be shown.
     /// </summary>
     /// <param name="sender">The list the entry is in.</param>
     /// <param name="e">The event data.</param>
     private void OnEntryPrepared(object? sender, ContainerPreparedEventArgs e)
     {
-        if (sender is ListBox list && list.ItemsView[e.Index] is NavigationItem item)
-            item.ApplyPresentation(Orientation == NavigationOrientation.Horizontal, DisplayMode);
+        if (sender is not ListBox list || list.ItemsView[e.Index] is not NavigationItem item) return;
+
+        item.ApplyPresentation(Orientation == NavigationOrientation.Horizontal, DisplayMode);
+        item.ApplySelection(ReferenceEquals(item, SelectedItem));
     }
 
     /// <summary>
@@ -319,6 +325,17 @@ public class NavigationView : TemplatedControl
 
         foreach (var item in items)
             item.ApplyPresentation(horizontal, DisplayMode);
+    }
+
+    /// <summary>Marks the selected entry, and no other entry of the rail.</summary>
+    /// <remarks>
+    /// Only the entries the rail holds are touched. The entry that was selected before may have left for
+    /// another rail, which has given it a state of its own.
+    /// </remarks>
+    private void ApplySelection()
+    {
+        foreach (var item in (Items ?? []).Concat(FooterItems ?? []))
+            item.ApplySelection(ReferenceEquals(item, SelectedItem));
     }
 
     /// <summary>

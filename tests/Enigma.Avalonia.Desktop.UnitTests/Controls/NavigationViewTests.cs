@@ -209,8 +209,8 @@ public sealed class NavigationViewTests
     /// <param name="right">The expected thickness on the right.</param>
     /// <param name="bottom">The expected thickness at the bottom.</param>
     [AvaloniaTheory]
-    [InlineData(NavigationOrientation.Vertical, 0, 0, 1, 0)]
-    [InlineData(NavigationOrientation.Horizontal, 0, 1, 0, 0)]
+    [InlineData(NavigationOrientation.Vertical, 0, 0, 2, 0)]
+    [InlineData(NavigationOrientation.Horizontal, 0, 2, 0, 0)]
     public void TheSeparator_IsTheRailsBorderThickness(NavigationOrientation orientation, double left, double top, double right, double bottom)
     {
         NavigationView rail = new() { Orientation = orientation, Items = new[] { new NavigationItem { Header = "Home" } } };
@@ -220,10 +220,10 @@ public sealed class NavigationViewTests
         Assert.Equal(new Thickness(left, top, right, bottom), rail.BorderThickness);
         Assert.Equal(rail.BorderThickness, border.BorderThickness);
 
-        rail.BorderThickness = new Thickness(2, 0, 0, 0);
+        rail.BorderThickness = new Thickness(1, 0, 0, 0);
         Settle(window);
 
-        Assert.Equal(new Thickness(2, 0, 0, 0), border.BorderThickness);
+        Assert.Equal(new Thickness(1, 0, 0, 0), border.BorderThickness);
         window.Close();
     }
 

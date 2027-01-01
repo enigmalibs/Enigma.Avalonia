@@ -1,6 +1,6 @@
 # FEATURE-0F3A — Chosen looks: navigation and editors
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-chosen-looks
 
@@ -50,7 +50,7 @@ every state, for the same reason.
 
 ## 4. PHASE01 — Navigation rail look
 
-**Status:** TODO
+**Status:** DONE
 
 1. `NavigationItem` gets `:selected`, set by its rail: when the selection changes, and when an entry
    arrives. A rail touches only the entries it holds, so an entry handed to another rail keeps the state
@@ -60,11 +60,11 @@ every state, for the same reason.
 3. Tests; `navigation.md`, `shell.md`, `theming.md`.
 
 **Acceptance**
-- [ ] Exactly the selected entry carries `:selected`: after a click in either list, a change in code, a
+- [x] Exactly the selected entry carries `:selected`: after a click in either list, a change in code, a
       late entry, a cleared selection, and when the entry moves to another rail.
-- [ ] The bar and the tint are visible on the selected entry only, and both use the accent brush.
-- [ ] The separator is 2 px on all four sides of a shell, and an application's own `BorderThickness` wins.
-- [ ] The four display modes hold in both orientations and both variants, checked on frames.
+- [x] The bar and the tint are visible on the selected entry only, and both use the accent brush.
+- [x] The separator is 2 px on all four sides of a shell, and an application's own `BorderThickness` wins.
+- [x] The four display modes hold in both orientations and both variants, checked on frames.
 
 ## 5. PHASE02 — Editors look
 

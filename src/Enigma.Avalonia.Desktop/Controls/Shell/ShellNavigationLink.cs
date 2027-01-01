@@ -22,6 +22,9 @@ namespace Enigma.Avalonia.Desktop.Controls.Shell;
 /// </remarks>
 internal sealed class ShellNavigationLink
 {
+    /// <summary>The thickness of the line between the rail and the content: the one the rail's theme gives it.</summary>
+    private const double SeparatorThickness = 2;
+
     /// <summary>The window the rail is in.</summary>
     private readonly ShellWindow _window;
 
@@ -95,10 +98,10 @@ internal sealed class ShellNavigationLink
             : NavigationOrientation.Vertical;
         _view.BorderThickness = placement switch
         {
-            Dock.Left => new Thickness(0, 0, 1, 0),
-            Dock.Right => new Thickness(1, 0, 0, 0),
-            Dock.Top => new Thickness(0, 0, 0, 1),
-            _ => new Thickness(0, 1, 0, 0),
+            Dock.Left => new Thickness(0, 0, SeparatorThickness, 0),
+            Dock.Right => new Thickness(SeparatorThickness, 0, 0, 0),
+            Dock.Top => new Thickness(0, 0, 0, SeparatorThickness),
+            _ => new Thickness(0, SeparatorThickness, 0, 0),
         };
     }
 
