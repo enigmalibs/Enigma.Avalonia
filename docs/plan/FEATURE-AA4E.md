@@ -81,15 +81,15 @@ look, not per family, so that a chosen look is one file to move into the library
 
 ## 6. PHASE03 — Navigation
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Rail`, `Pill`, `Glow` for `NavigationView` and `NavigationItem`, each previewed as a working rail
    with a footer entry.
 2. One selector on the tab switches every preview between the four display modes of `FEATURE-7D44`.
 
 **Acceptance**
-- [ ] Each suggestion shows selected, hover and normal entries in the four display modes.
-- [ ] The previews select independently of the application's rail.
+- [x] Each suggestion shows selected, hover and normal entries in the four display modes.
+- [x] The previews select independently of the application's rail.
 
 ## 7. PHASE04 — Editors
 

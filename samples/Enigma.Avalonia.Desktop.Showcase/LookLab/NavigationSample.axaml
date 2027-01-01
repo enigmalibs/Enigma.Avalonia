@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nav="using:Enigma.Avalonia.Desktop.Controls.Navigation"
+             xmlns:lab="using:Enigma.Avalonia.Desktop.Showcase.LookLab"
+             x:Class="Enigma.Avalonia.Desktop.Showcase.LookLab.NavigationSample"
+             x:DataType="lab:LookLabPageViewModel">
+
+  <!-- A window in miniature: a rail of its own on the left, and what it selected beside it. -->
+  <Border Height="360"
+          Background="{DynamicResource EnigmaBackgroundBrush}"
+          BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+          BorderThickness="1"
+          CornerRadius="8"
+          ClipToBounds="True">
+    <DockPanel>
+      <!-- Its entries are added in the code-behind: an entry is a control, so each rail needs its own. -->
+      <nav:NavigationView x:Name="Rail"
+                          DockPanel.Dock="Left"
+                          DisplayMode="{Binding SelectedDisplayMode.Mode}" />
+
+      <StackPanel Margin="20,16"
+                  Spacing="8">
+        <TextBlock Text="{Binding #Rail.SelectedItem.Header}"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   Foreground="{DynamicResource EnigmaForegroundBrush}" />
+        <TextBlock Classes="hint"
+                   Text="This rail is the preview's own. Click its entries, or move through them with the arrow keys: the window's rail does not follow." />
+      </StackPanel>
+    </DockPanel>
+  </Border>
+
+</UserControl>

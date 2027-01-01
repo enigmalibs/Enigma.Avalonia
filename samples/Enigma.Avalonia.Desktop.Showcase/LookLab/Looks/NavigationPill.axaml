@@ -1,0 +1,214 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:nav="using:Enigma.Avalonia.Desktop.Controls.Navigation">
+
+  <!-- Look lab, navigation: the Pill suggestion (Soft), for the rail and for its entries. Two
+       whole templates, because the library's write their look in themselves. They use the palette's
+       brushes only, keep the parts the rail looks up (PART_ItemsListBox, PART_FooterListBox) and the
+       other parts of the library's templates, and restate the four display modes and the horizontal
+       orientation.
+
+       What changes in the structure: the selection is drawn inside the entry, not on the list item
+       around it, whose own highlights are switched off. The entry therefore has to know that it is
+       selected. The library has no such state yet; the lab's sample sets a "selected" class, and a
+       look that is chosen needs the rail to set a pseudo-class in its place.
+       Temporary: deleted with the lab, or moved into the library if this look is chosen. -->
+
+  <!-- Each entry is a rounded pill set in from the rail's edges, filled with the selection colour when selected. The rail is a quieter tone with no line beside it, and a little wider where it shows icons only. -->
+  <ControlTheme x:Key="LookNavigationViewPill" TargetType="nav:NavigationView">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Border"
+                Background="{DynamicResource EnigmaSurfaceLowBrush}"
+                BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}"
+                Width="{TemplateBinding PaneSize}">
+          <DockPanel>
+            <DockPanel.Styles>
+              <Style Selector="ListBox.rail > ListBoxItem">
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
+              </Style>
+              <!-- The list item paints nothing: the entry draws its own hover and selection. Every
+                   other state of the list item is one of these three, or a combination of them. -->
+              <Style Selector="ListBox.rail > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <Style Selector="ListBox.rail > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+                <Setter Property="Background" Value="Transparent" />
+              </Style>
+              <!-- Horizontal orientation: the panel the entries are in lies down; it is not replaced. -->
+              <Style Selector="nav|NavigationView:horizontal ListBox.rail VirtualizingStackPanel">
+                <Setter Property="Orientation" Value="Horizontal" />
+              </Style>
+            </DockPanel.Styles>
+
+            <ContentPresenter x:Name="PART_Logo"
+                              Content="{TemplateBinding Logo}"
+                              DockPanel.Dock="Top"
+                              HorizontalAlignment="Center"
+                              Margin="0,12,0,8"
+                              IsVisible="{TemplateBinding Logo, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <ListBox Name="PART_FooterListBox"
+                     Classes="rail"
+                     DockPanel.Dock="Bottom"
+                     ItemsSource="{TemplateBinding FooterItems}"
+                     Background="Transparent"
+                     BorderThickness="0" />
+
+            <ListBox Name="PART_ItemsListBox"
+                     Classes="rail"
+                     ItemsSource="{TemplateBinding Items}"
+                     Background="Transparent"
+                     BorderThickness="0" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <!-- The size that fits each display mode other than the default, whose 90 is the property's own. -->
+    <Style Selector="^[DisplayMode=LargeIconWithTooltip]">
+      <Setter Property="PaneSize" Value="60" />
+    </Style>
+    <Style Selector="^[DisplayMode=SmallIconWithTitleBeside]">
+      <Setter Property="PaneSize" Value="220" />
+    </Style>
+    <Style Selector="^[DisplayMode=SmallIconWithTooltip]">
+      <Setter Property="PaneSize" Value="48" />
+    </Style>
+    <Style Selector="^:horizontal[DisplayMode=SmallIconWithTitleBeside]">
+      <Setter Property="PaneSize" Value="48" />
+    </Style>
+
+    <!-- Horizontal orientation, as in the library's theme. -->
+    <Style Selector="^:horizontal">
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="^:horizontal /template/ Border#PART_Border">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="MaxHeight" Value="{Binding PaneSize, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+    <Style Selector="^:horizontal /template/ ContentPresenter#PART_Logo">
+      <Setter Property="DockPanel.Dock" Value="Left" />
+    </Style>
+    <Style Selector="^:horizontal /template/ ListBox#PART_FooterListBox">
+      <Setter Property="DockPanel.Dock" Value="Right" />
+    </Style>
+    <Style Selector="^:horizontal /template/ ListBox">
+      <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto" />
+      <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    </Style>
+  </ControlTheme>
+
+  <!-- The entry. It fills its cell and is transparent, not empty, so that the pointer reaches it over
+       the whole cell. The layers, from the back: what marks the entry, then the icon and the title,
+       which keep the cell's padding. The template is the large icon with the title below; the three
+       other display modes are styles. -->
+  <ControlTheme x:Key="LookNavigationItemPill" TargetType="nav:NavigationItem">
+    <Setter Property="Padding" Value="10" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border x:Name="PART_Root"
+                Background="Transparent">
+          <Panel>
+            <!-- The pill: set in from the cell's edges, so that two of them never touch. -->
+            <Border x:Name="PART_Back"
+                    Margin="6,3"
+                    CornerRadius="10"
+                    Background="Transparent">
+              <Border.Transitions>
+                <Transitions>
+                  <BrushTransition Property="Background" Duration="0:0:0.12" />
+                </Transitions>
+              </Border.Transitions>
+            </Border>
+            <DockPanel x:Name="PART_Layout"
+                       Margin="{TemplateBinding Padding}"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center">
+              <PathIcon x:Name="PART_Icon"
+                        DockPanel.Dock="Top"
+                        Data="{TemplateBinding IconData}"
+                        Width="24"
+                        Height="24"
+                        Foreground="{DynamicResource EnigmaForegroundBrush}" />
+              <TextBlock x:Name="PART_Header"
+                         Text="{TemplateBinding Header}"
+                         Margin="0,4,0,0"
+                         FontSize="11"
+                         TextAlignment="Center"
+                         TextWrapping="Wrap"
+                         Foreground="{DynamicResource EnigmaForegroundBrush}" />
+            </DockPanel>
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <!-- Large icon, title below: the label is capped in a horizontal rail, where nothing else bounds it -->
+    <Style Selector="^:horizontal /template/ TextBlock#PART_Header">
+      <Setter Property="MaxWidth" Value="{Binding LabelMaxWidth, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+
+    <!-- Large icon, title as a tooltip -->
+    <Style Selector="^:large-tooltip /template/ TextBlock#PART_Header">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Small icon, title beside it -->
+    <Style Selector="^:small-beside">
+      <Setter Property="Padding" Value="18,10" />
+    </Style>
+    <Style Selector="^:small-beside /template/ DockPanel#PART_Layout">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="^:small-beside /template/ PathIcon#PART_Icon">
+      <Setter Property="DockPanel.Dock" Value="Left" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="^:small-beside /template/ TextBlock#PART_Header">
+      <Setter Property="Margin" Value="11,0,0,0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MaxWidth" Value="Infinity" />
+      <Setter Property="TextAlignment" Value="Left" />
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Small icon, title as a tooltip -->
+    <Style Selector="^:small-tooltip">
+      <Setter Property="Padding" Value="13,12" />
+    </Style>
+    <Style Selector="^:small-tooltip /template/ PathIcon#PART_Icon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="^:small-tooltip /template/ TextBlock#PART_Header">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Under the pointer -->
+    <Style Selector="^:pointerover /template/ Border#PART_Back">
+      <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+    </Style>
+
+    <!-- Selected: after the pointer's style, so that a selected entry looks the same under it -->
+    <Style Selector="^.selected /template/ Border#PART_Back">
+      <Setter Property="Background" Value="{DynamicResource EnigmaSelectionBrush}" />
+    </Style>
+
+    <!-- Horizontal orientation: the pill is set in from the top and the bottom instead -->
+    <Style Selector="^:horizontal /template/ Border#PART_Back">
+      <Setter Property="Margin" Value="3,6" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

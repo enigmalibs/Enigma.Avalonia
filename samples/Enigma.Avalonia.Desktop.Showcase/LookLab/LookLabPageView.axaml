@@ -76,6 +76,9 @@
       <TabItem Header="Info bar">
         <lab:InfoBarLookView />
       </TabItem>
+      <TabItem Header="Navigation">
+        <lab:NavigationLookView />
+      </TabItem>
     </TabControl>
 
   </DockPanel>
