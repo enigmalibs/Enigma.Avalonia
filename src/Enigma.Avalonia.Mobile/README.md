@@ -11,8 +11,8 @@ the framework's `TextBox` and `ComboBox`. It ships no controls and no services �
 screen keeps its FluentTheme template — and it is compiled from the very files the desktop library
 uses, so a view painted with these keys looks the same on a phone as in a desktop window.
 
-> **What's new in 1.4** — `AccentPalette` sets the accent of every control on the screen from one colour.
-> See RELEASENOTES.md in the repository.
+> **What's new in 1.5** — nothing changes in this package: it is released together with
+> Enigma.Avalonia.Desktop 1.5, so that both keep the same version. See RELEASENOTES.md in the repository.
 
 ## Features
 

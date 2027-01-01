@@ -1,6 +1,6 @@
 # FEATURE-24EC — Release 1.5.0 of both packages
 
-**Status:** TODO
+**Status:** DONE
 **Type:** FEATURE
 **Run:** feature/2027-01-01-release-1-5-0
 
@@ -40,13 +40,13 @@ maintainer, never run.
 
 ## 4. Acceptance criteria
 
-- [ ] Both packages carry 1.5.0 and accurate notes; Mobile's say that nothing changes in it.
-- [ ] Every change a consumer can notice since 1.4.0 is in the release notes.
-- [ ] No relative link in a packed README.
-- [ ] No public member of 1.4.0 is missing from 1.5.0, checked by a tool.
-- [ ] The scratch pack holds two valid packages and nothing else.
-- [ ] Zero warnings and the whole suite green in Release.
-- [ ] Nothing is tagged, pushed or published.
+- [x] Both packages carry 1.5.0 and accurate notes; Mobile's say that nothing changes in it.
+- [x] Every change a consumer can notice since 1.4.0 is in the release notes.
+- [x] No relative link in a packed README.
+- [x] No public member of 1.4.0 is missing from 1.5.0, checked by a tool.
+- [x] The scratch pack holds two valid packages and nothing else.
+- [x] Zero warnings and the whole suite green in Release.
+- [x] Nothing is tagged, pushed or published.
 
 ## 5. Out of scope
 
