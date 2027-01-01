@@ -94,8 +94,9 @@ public sealed class ControlTemplateTests
     }
 
     /// <summary>
-    /// Realising every control in one window at once catches interference the isolated cases cannot —
-    /// a duplicate resource key, or a template that only resolves when it is the sole child.
+    /// Realising every control at once catches interference the isolated cases cannot — a duplicate
+    /// resource key, or a template that only resolves when it is the sole child. They share one window,
+    /// except a control that is itself a window.
     /// </summary>
     [AvaloniaFact]
     public void EveryTemplatedControl_AppliesItsTemplateWhenAllAreHostedTogether()
@@ -103,12 +104,10 @@ public sealed class ControlTemplateTests
         var controls = ControlCatalog.All.Concat(ControlCatalog.Editors)
             .Select(entry => entry.Create())
             .ToArray();
-        StackPanel panel = new();
-        foreach (var control in controls) panel.Children.Add(control);
 
-        var window = ControlCatalog.Realise(panel);
+        var windows = ControlCatalog.RealiseTogether(controls);
 
         Assert.All(controls, control => Assert.NotEmpty(control.GetVisualChildren()));
-        window.Close();
+        foreach (var window in windows) window.Close();
     }
 }

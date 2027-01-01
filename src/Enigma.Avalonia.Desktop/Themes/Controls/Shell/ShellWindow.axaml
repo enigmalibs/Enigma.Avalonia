@@ -1,0 +1,170 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:chrome="using:Avalonia.Controls.Chrome"
+                    xmlns:shell="using:Enigma.Avalonia.Desktop.Controls.Shell">
+
+  <!-- The window asks the platform for a border and no title bar, and draws the title bar itself.
+       BorderOnly is the one setting under which no backend adds a title bar of its own: with Full, a
+       platform that draws none asks Avalonia to draw one above the content.
+
+       The theme is based on the platform theme's own window theme, which is where the font family and
+       the font size of every page come from; it replaces the colours and the template. The template's
+       transparency fallback, layer manager and content presenter are the three parts Avalonia looks
+       up by name in any window. -->
+  <ControlTheme x:Key="{x:Type shell:ShellWindow}"
+                TargetType="shell:ShellWindow"
+                BasedOn="{StaticResource {x:Type Window}}">
+    <Setter Property="WindowDecorations" Value="BorderOnly" />
+    <Setter Property="ExtendClientAreaToDecorationsHint" Value="True" />
+    <Setter Property="Background" Value="{DynamicResource EnigmaBackgroundBrush}" />
+    <Setter Property="TransparencyBackgroundFallback" Value="{DynamicResource EnigmaBackgroundBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border x:Name="PART_TransparencyFallback"
+                  IsHitTestVisible="False" />
+          <Border Background="{TemplateBinding Background}"
+                  IsHitTestVisible="False" />
+          <VisualLayerManager x:Name="PART_VisualLayerManager">
+            <!-- A maximized window can be larger than the screen: the margin keeps everything on it. -->
+            <DockPanel Margin="{TemplateBinding OffScreenMargin}">
+              <Border x:Name="PART_TitleBar"
+                      DockPanel.Dock="Top"
+                      Height="{TemplateBinding TitleBarHeight}"
+                      Background="{DynamicResource EnigmaSurfaceBrush}"
+                      BorderBrush="{DynamicResource EnigmaBorderSubtleBrush}"
+                      BorderThickness="0,0,0,1">
+                <DockPanel>
+                  <StackPanel DockPanel.Dock="Right"
+                              Orientation="Horizontal">
+                    <!-- The buttons carry the platform's roles, which is what lets Windows 11 offer its snap
+                         layouts over the maximize button. They are not tab stops, as the system's are not. -->
+                    <StackPanel.Styles>
+                      <Style Selector="Button.caption">
+                        <Setter Property="Width" Value="46" />
+                        <Setter Property="VerticalAlignment" Value="Stretch" />
+                        <Setter Property="HorizontalContentAlignment" Value="Center" />
+                        <Setter Property="VerticalContentAlignment" Value="Center" />
+                        <Setter Property="Padding" Value="0" />
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="BorderThickness" Value="0" />
+                        <Setter Property="CornerRadius" Value="0" />
+                        <Setter Property="Focusable" Value="False" />
+                      </Style>
+                      <Style Selector="Button.caption Path">
+                        <Setter Property="Stroke" Value="{DynamicResource EnigmaForegroundBrush}" />
+                        <Setter Property="StrokeThickness" Value="1" />
+                        <Setter Property="Width" Value="10" />
+                        <Setter Property="Height" Value="10" />
+                      </Style>
+                      <Style Selector="Button.caption /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                      </Style>
+                      <Style Selector="Button.caption:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+                      </Style>
+                      <Style Selector="Button.caption:pressed /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
+                      </Style>
+                      <Style Selector="Button.caption:pressed">
+                        <Setter Property="RenderTransform" Value="none" />
+                      </Style>
+                      <Style Selector="Button.caption.close:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource EnigmaErrorBrush}" />
+                      </Style>
+                      <Style Selector="Button.caption.close:pointerover Path">
+                        <Setter Property="Stroke" Value="White" />
+                      </Style>
+                    </StackPanel.Styles>
+
+                    <Button x:Name="PART_MinimizeButton"
+                            Classes="caption"
+                            chrome:WindowDecorationProperties.ElementRole="MinimizeButton"
+                            AutomationProperties.Name="Minimize"
+                            IsVisible="{TemplateBinding CanMinimize}">
+                      <Path Data="M0.5,5.5 H9.5" />
+                    </Button>
+                    <Button x:Name="PART_MaximizeButton"
+                            Classes="caption"
+                            chrome:WindowDecorationProperties.ElementRole="MaximizeButton"
+                            AutomationProperties.Name="Maximize"
+                            IsVisible="{TemplateBinding CanMaximize}">
+                      <Panel>
+                        <Path Classes="maximize"
+                              Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" />
+                        <Path Classes="restore"
+                              IsVisible="False"
+                              Data="M0.5,2.5 H7.5 V9.5 H0.5 Z M2.5,2.5 V0.5 H9.5 V7.5 H7.5" />
+                      </Panel>
+                    </Button>
+                    <Button x:Name="PART_CloseButton"
+                            Classes="caption close"
+                            chrome:WindowDecorationProperties.ElementRole="CloseButton"
+                            AutomationProperties.Name="Close">
+                      <Path Data="M0.5,0.5 L9.5,9.5 M9.5,0.5 L0.5,9.5" />
+                    </Button>
+                  </StackPanel>
+
+                  <ContentPresenter x:Name="PART_TitleBarTrailingContent"
+                                    DockPanel.Dock="Right"
+                                    Margin="8,0"
+                                    VerticalContentAlignment="Center"
+                                    Content="{TemplateBinding TitleBarTrailingContent}"
+                                    IsVisible="{TemplateBinding TitleBarTrailingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                  <ContentPresenter x:Name="PART_TitleBarIcon"
+                                    DockPanel.Dock="Left"
+                                    Margin="12,0,0,0"
+                                    VerticalContentAlignment="Center"
+                                    Content="{TemplateBinding TitleBarIcon}"
+                                    IsVisible="{TemplateBinding TitleBarIcon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+                  <TextBlock x:Name="PART_Title"
+                             DockPanel.Dock="Left"
+                             Margin="12,0,0,0"
+                             VerticalAlignment="Center"
+                             FontSize="12"
+                             Text="{TemplateBinding Title}"
+                             TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource EnigmaForegroundBrush}"
+                             IsVisible="{TemplateBinding IsTitleVisible}" />
+
+                  <ContentPresenter x:Name="PART_TitleBarLeadingContent"
+                                    Margin="12,0,0,0"
+                                    VerticalContentAlignment="Center"
+                                    Content="{TemplateBinding TitleBarLeadingContent}"
+                                    IsVisible="{TemplateBinding TitleBarLeadingContent, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </DockPanel>
+              </Border>
+
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Content="{TemplateBinding Content}"
+                                Margin="{TemplateBinding Padding}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+            </DockPanel>
+          </VisualLayerManager>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+
+    <!-- The title steps back while another window has the focus -->
+    <Style Selector="^[IsActive=False] /template/ TextBlock#PART_Title">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
+    </Style>
+
+    <!-- Maximized: the button restores, and says so -->
+    <Style Selector="^:maximized /template/ Path.maximize">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="^:maximized /template/ Path.restore">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:maximized /template/ Button#PART_MaximizeButton">
+      <Setter Property="AutomationProperties.Name" Value="Restore" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

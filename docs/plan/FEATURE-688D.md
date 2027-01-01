@@ -1,6 +1,6 @@
 # FEATURE-688D — Shell window with custom title bar
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-nav-look
 
@@ -107,7 +107,7 @@ it for the placement.
 
 ## 4. PHASE01 — Window and custom title bar
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Controls/Shell/ShellWindow.cs`: the title bar properties, caption button and drag handling,
    `:maximized` pseudo-class.
@@ -117,9 +117,9 @@ it for the placement.
    the content presented. `ControlCatalog` learns to realise a window.
 
 **Acceptance**
-- [ ] A `ShellWindow` with only `Title` and `Content` shows a title bar with three working buttons.
-- [ ] Nothing of the system title bar is requested (`BorderOnly`, client area extended).
-- [ ] Re-applying the template does not double a handler.
+- [x] A `ShellWindow` with only `Title` and `Content` shows a title bar with three working buttons.
+- [x] Nothing of the system title bar is requested (`BorderOnly`, client area extended).
+- [x] Re-applying the template does not double a handler.
 
 ## 5. PHASE02 — Menu, navigation, status, right panel
 
