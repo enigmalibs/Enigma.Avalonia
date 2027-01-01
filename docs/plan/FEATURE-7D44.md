@@ -1,6 +1,6 @@
 # FEATURE-7D44 — Navigation display modes
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-nav-look
 
@@ -46,7 +46,7 @@ title below it. The last one is what the rail draws today, and stays the default
 
 ## 4. PHASE01 — Display mode enum, rail and item
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Controls/Navigation/NavigationDisplayMode.cs`.
 2. `NavigationView`: the `DisplayMode` property; the mode pushed to the entries with the orientation,
@@ -59,10 +59,10 @@ title below it. The last one is what the rail draws today, and stays the default
    winning; label visibility and icon size per mode; the default unchanged. `ControlCatalog` updated.
 
 **Acceptance**
-- [ ] The four modes render as the table says, vertical and horizontal.
-- [ ] A rail that sets nothing looks and measures as before: same parts, 90 wide, icon over label.
-- [ ] An explicit `PaneSize` is kept in every mode.
-- [ ] Switching the mode at run time updates every entry, and an entry added later follows it.
+- [x] The four modes render as the table says, vertical and horizontal.
+- [x] A rail that sets nothing looks and measures as before: same parts, 90 wide, icon over label.
+- [x] An explicit `PaneSize` is kept in every mode.
+- [x] Switching the mode at run time updates every entry, and an entry added later follows it.
 
 ## 5. PHASE02 — Showcase switch and guide
 

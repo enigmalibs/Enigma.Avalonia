@@ -53,6 +53,12 @@ public class NavigationView : TemplatedControl
         AvaloniaProperty.Register<NavigationView, double>(nameof(PaneSize), 90d);
 
     /// <summary>
+    /// Defines the <see cref="DisplayMode"/> property.
+    /// </summary>
+    public static readonly StyledProperty<NavigationDisplayMode> DisplayModeProperty =
+        AvaloniaProperty.Register<NavigationView, NavigationDisplayMode>(nameof(DisplayMode), NavigationDisplayMode.LargeIconWithTitleBelow);
+
+    /// <summary>
     /// The <see cref="ListBox"/> used for main navigation items.
     /// </summary>
     private ListBox? _itemsListBox;
@@ -121,10 +127,24 @@ public class NavigationView : TemplatedControl
     /// Gets or sets the cross-axis extent of the navigation rail — its width when
     /// <see cref="Orientation"/> is vertical, and its maximum height when horizontal. Defaults to 90.
     /// </summary>
+    /// <remarks>
+    /// The theme gives every <see cref="DisplayMode"/> other than the default a size that fits it. A value set
+    /// here wins over the theme's in every mode.
+    /// </remarks>
     public double PaneSize
     {
         get => GetValue(PaneSizeProperty);
         set => SetValue(PaneSizeProperty, value);
+    }
+
+    /// <summary>
+    /// Gets or sets how the entries are drawn: a large or a small icon, with the title below it, beside it, or
+    /// as a tooltip. Defaults to <see cref="NavigationDisplayMode.LargeIconWithTitleBelow"/>.
+    /// </summary>
+    public NavigationDisplayMode DisplayMode
+    {
+        get => GetValue(DisplayModeProperty);
+        set => SetValue(DisplayModeProperty, value);
     }
 
     /// <summary>
@@ -169,12 +189,13 @@ public class NavigationView : TemplatedControl
         }
 
         SyncListBoxSelection();
-        ApplyOrientationLayout();
+        ApplyPresentation();
     }
 
     /// <summary>
     /// Responds to property changes by synchronizing list box selection when
-    /// <see cref="SelectedItem"/> changes, or updating layout when <see cref="Orientation"/> changes.
+    /// <see cref="SelectedItem"/> changes, or updating the look of the rail and of its entries when
+    /// <see cref="Orientation"/> or <see cref="DisplayMode"/> changes.
     /// </summary>
     /// <param name="change">Details about the property that changed.</param>
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -183,19 +204,20 @@ public class NavigationView : TemplatedControl
 
         if (change.Property == SelectedItemProperty)
             SyncListBoxSelection();
-        else if (change.Property == OrientationProperty)
-            ApplyOrientationLayout();
+        else if (change.Property == OrientationProperty || change.Property == DisplayModeProperty)
+            ApplyPresentation();
     }
 
     /// <summary>
-    /// Gives an entry the pseudo-class of the current <see cref="Orientation"/> when it is about to be shown.
+    /// Gives an entry the look of the current <see cref="Orientation"/> and <see cref="DisplayMode"/> when it is
+    /// about to be shown.
     /// </summary>
     /// <param name="sender">The list the entry is in.</param>
     /// <param name="e">The event data.</param>
     private void OnEntryPrepared(object? sender, ContainerPreparedEventArgs e)
     {
         if (sender is ListBox list && list.ItemsView[e.Index] is NavigationItem item)
-            ApplyOrientationClass(item, Orientation == NavigationOrientation.Horizontal);
+            item.ApplyPresentation(Orientation == NavigationOrientation.Horizontal, DisplayMode);
     }
 
     /// <summary>
@@ -274,42 +296,29 @@ public class NavigationView : TemplatedControl
     }
 
     /// <summary>
-    /// Updates the pseudo-classes of the navigation control and its items based on the current <see cref="Orientation"/>.
+    /// Updates the pseudo-classes of the rail from the current <see cref="Orientation"/>, and gives every entry
+    /// the look of the current <see cref="Orientation"/> and <see cref="DisplayMode"/>.
     /// </summary>
-    private void ApplyOrientationLayout()
+    private void ApplyPresentation()
     {
         bool horizontal = Orientation == NavigationOrientation.Horizontal;
 
         PseudoClasses.Set(":vertical", !horizontal);
         PseudoClasses.Set(":horizontal", horizontal);
 
-        ApplyItemOrientationClasses(Items, horizontal);
-        ApplyItemOrientationClasses(FooterItems, horizontal);
+        ApplyPresentation(Items, horizontal);
+        ApplyPresentation(FooterItems, horizontal);
     }
 
-    /// <summary>
-    /// Applies <c>:horizontal</c> and <c>:vertical</c> pseudo-classes to a collection of
-    /// <see cref="NavigationItem"/> instances based on the current orientation.
-    /// </summary>
-    /// <param name="items">The items to update, or <see langword="null"/> to skip.</param>
+    /// <summary>Gives each entry of a collection the look of the rail.</summary>
+    /// <param name="items">The entries to update, or <see langword="null"/> to skip.</param>
     /// <param name="horizontal"><see langword="true"/> when the orientation is horizontal.</param>
-    private static void ApplyItemOrientationClasses(IReadOnlyList<NavigationItem>? items, bool horizontal)
+    private void ApplyPresentation(IReadOnlyList<NavigationItem>? items, bool horizontal)
     {
         if (items == null) return;
 
         foreach (var item in items)
-            ApplyOrientationClass(item, horizontal);
-    }
-
-    /// <summary>
-    /// Applies the <c>:horizontal</c> or the <c>:vertical</c> pseudo-class to an entry.
-    /// </summary>
-    /// <param name="item">The entry to update.</param>
-    /// <param name="horizontal"><see langword="true"/> when the orientation is horizontal.</param>
-    private static void ApplyOrientationClass(NavigationItem item, bool horizontal)
-    {
-        ((IPseudoClasses)item.Classes).Set(":horizontal", horizontal);
-        ((IPseudoClasses)item.Classes).Set(":vertical", !horizontal);
+            item.ApplyPresentation(horizontal, DisplayMode);
     }
 
     /// <summary>

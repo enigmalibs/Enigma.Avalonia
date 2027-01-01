@@ -11,12 +11,13 @@
                 BorderThickness="0,0,1,0"
                 Width="{TemplateBinding PaneSize}">
           <DockPanel>
-            <!-- For the two lists only: the logo is the application's own content. -->
+            <!-- For the two lists only: the logo is the application's own content.
+                 An entry fills its cell and carries the padding itself (NavigationItem.axaml). -->
             <DockPanel.Styles>
               <Style Selector="ListBox.rail > ListBoxItem">
-                <Setter Property="HorizontalContentAlignment" Value="Center" />
-                <Setter Property="VerticalContentAlignment" Value="Center" />
-                <Setter Property="Padding" Value="8" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Stretch" />
+                <Setter Property="Padding" Value="0" />
               </Style>
               <Style Selector="ListBox.rail > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
                 <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
@@ -55,6 +56,22 @@
         </Border>
       </ControlTemplate>
     </Setter>
+
+    <!-- The size that fits each display mode other than the default, whose 90 is the property's own
+         default. These are the theme's values: a PaneSize set on the control wins over them. A horizontal
+         bar is as high as the entries need, and only the title below the icon needs more than 44. -->
+    <Style Selector="^[DisplayMode=LargeIconWithTooltip]">
+      <Setter Property="PaneSize" Value="56" />
+    </Style>
+    <Style Selector="^[DisplayMode=SmallIconWithTitleBeside]">
+      <Setter Property="PaneSize" Value="220" />
+    </Style>
+    <Style Selector="^[DisplayMode=SmallIconWithTooltip]">
+      <Setter Property="PaneSize" Value="44" />
+    </Style>
+    <Style Selector="^:horizontal[DisplayMode=SmallIconWithTitleBeside]">
+      <Setter Property="PaneSize" Value="44" />
+    </Style>
 
     <!-- Horizontal orientation: border on bottom, horizontal layout -->
     <Style Selector="^:horizontal /template/ Border#PART_Border">

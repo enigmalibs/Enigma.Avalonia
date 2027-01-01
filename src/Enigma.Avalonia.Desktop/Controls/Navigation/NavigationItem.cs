@@ -1,5 +1,6 @@
 using System;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 
@@ -40,6 +41,12 @@ public class NavigationItem : TemplatedControl
     public static readonly StyledProperty<double> LabelMaxWidthProperty =
         AvaloniaProperty.Register<NavigationItem, double>(nameof(LabelMaxWidth), 72d);
 
+    /// <summary>Whether the rail's display mode shows <see cref="Header"/> as a tooltip rather than as a label.</summary>
+    private bool _headerIsToolTip;
+
+    /// <summary>Whether the tooltip on this entry was set here, and is therefore this entry's to replace or remove.</summary>
+    private bool _ownsToolTip;
+
     /// <summary>
     /// Gets or sets the header text for the navigation item.
     /// </summary>
@@ -77,11 +84,62 @@ public class NavigationItem : TemplatedControl
     }
 
     /// <summary>
-    /// Gets or sets the maximum width of the item's label in horizontal orientation. Defaults to 72.
+    /// Gets or sets the maximum width of the item's label in horizontal orientation, where the label is below
+    /// the icon. Defaults to 72.
     /// </summary>
     public double LabelMaxWidth
     {
         get => GetValue(LabelMaxWidthProperty);
         set => SetValue(LabelMaxWidthProperty, value);
+    }
+
+    /// <summary>
+    /// Gives the entry the look its rail asks for: the pseudo-class of the orientation, the pseudo-class of the
+    /// display mode, and <see cref="Header"/> as a tooltip in the modes that draw no label.
+    /// </summary>
+    /// <param name="horizontal"><see langword="true"/> when the rail is horizontal.</param>
+    /// <param name="displayMode">The rail's display mode.</param>
+    internal void ApplyPresentation(bool horizontal, NavigationDisplayMode displayMode)
+    {
+        PseudoClasses.Set(":horizontal", horizontal);
+        PseudoClasses.Set(":vertical", !horizontal);
+
+        PseudoClasses.Set(":large-below", displayMode == NavigationDisplayMode.LargeIconWithTitleBelow);
+        PseudoClasses.Set(":large-tooltip", displayMode == NavigationDisplayMode.LargeIconWithTooltip);
+        PseudoClasses.Set(":small-beside", displayMode == NavigationDisplayMode.SmallIconWithTitleBeside);
+        PseudoClasses.Set(":small-tooltip", displayMode == NavigationDisplayMode.SmallIconWithTooltip);
+
+        _headerIsToolTip = displayMode is NavigationDisplayMode.LargeIconWithTooltip or NavigationDisplayMode.SmallIconWithTooltip;
+        UpdateToolTip();
+    }
+
+    /// <summary>Keeps the tooltip in step with <see cref="Header"/> in the modes that show it as one.</summary>
+    /// <param name="change">Details about the property that changed.</param>
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == HeaderProperty)
+            UpdateToolTip();
+    }
+
+    /// <summary>
+    /// Shows <see cref="Header"/> as the tooltip, or removes it. A tooltip the application set itself is left
+    /// alone: it is neither replaced nor removed.
+    /// </summary>
+    private void UpdateToolTip()
+    {
+        var tip = _headerIsToolTip && !string.IsNullOrEmpty(Header) ? Header : null;
+
+        if (tip is not null && (_ownsToolTip || !IsSet(ToolTip.TipProperty)))
+        {
+            ToolTip.SetTip(this, tip);
+            _ownsToolTip = true;
+        }
+        else if (tip is null && _ownsToolTip)
+        {
+            ClearValue(ToolTip.TipProperty);
+            _ownsToolTip = false;
+        }
     }
 }

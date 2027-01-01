@@ -9,28 +9,80 @@
     </Border>
   </Design.PreviewWith>
 
+  <!-- The entry fills its cell of the rail and is transparent, not empty: the pointer reaches it over the
+       whole cell, which a tooltip needs. The cell's padding is therefore here, not on the ListBoxItem.
+
+       The template itself is the large icon with the title below it. The rail gives the entry one
+       pseudo-class per display mode, and the three other layouts are the styles below. -->
   <ControlTheme x:Key="{x:Type controls:NavigationItem}" TargetType="controls:NavigationItem">
-    <Setter Property="Margin" Value="1" />
+    <Setter Property="Padding" Value="10" />
     <Setter Property="Template">
       <ControlTemplate>
-        <StackPanel Orientation="Vertical"
-                    HorizontalAlignment="Center"
-                    Spacing="4"
-                    Margin="{TemplateBinding Margin}">
-          <PathIcon Data="{TemplateBinding IconData}"
-                    Width="24"
-                    Height="24"
-                    Foreground="{DynamicResource EnigmaForegroundBrush}" />
-          <TextBlock Text="{TemplateBinding Header}"
-                     FontSize="11"
-                     TextAlignment="Center"
-                     TextWrapping="Wrap"
-                     Foreground="{DynamicResource EnigmaForegroundBrush}" />
-        </StackPanel>
+        <Border x:Name="PART_Root"
+                Background="Transparent"
+                Padding="{TemplateBinding Padding}">
+          <DockPanel HorizontalAlignment="Center"
+                     VerticalAlignment="Center">
+            <PathIcon x:Name="PART_Icon"
+                      DockPanel.Dock="Top"
+                      Data="{TemplateBinding IconData}"
+                      Width="24"
+                      Height="24"
+                      Foreground="{DynamicResource EnigmaForegroundBrush}" />
+            <TextBlock x:Name="PART_Header"
+                       Text="{TemplateBinding Header}"
+                       Margin="0,4,0,0"
+                       FontSize="11"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Foreground="{DynamicResource EnigmaForegroundBrush}" />
+          </DockPanel>
+        </Border>
       </ControlTemplate>
     </Setter>
-    <Style Selector="^:horizontal /template/ StackPanel">
+
+    <!-- Large icon, title below: the label is capped in a horizontal rail, where nothing else bounds it -->
+    <Style Selector="^:horizontal /template/ TextBlock#PART_Header">
       <Setter Property="MaxWidth" Value="{Binding LabelMaxWidth, RelativeSource={RelativeSource TemplatedParent}}" />
+    </Style>
+
+    <!-- Large icon, title as a tooltip -->
+    <Style Selector="^:large-tooltip /template/ TextBlock#PART_Header">
+      <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Small icon, title beside it -->
+    <Style Selector="^:small-beside">
+      <Setter Property="Padding" Value="13,9" />
+    </Style>
+    <Style Selector="^:small-beside /template/ DockPanel">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="^:small-beside /template/ PathIcon#PART_Icon">
+      <Setter Property="DockPanel.Dock" Value="Left" />
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="^:small-beside /template/ TextBlock#PART_Header">
+      <Setter Property="Margin" Value="11,0,0,0" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="MaxWidth" Value="Infinity" />
+      <Setter Property="TextAlignment" Value="Left" />
+      <Setter Property="TextWrapping" Value="NoWrap" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Small icon, title as a tooltip -->
+    <Style Selector="^:small-tooltip">
+      <Setter Property="Padding" Value="11" />
+    </Style>
+    <Style Selector="^:small-tooltip /template/ PathIcon#PART_Icon">
+      <Setter Property="Width" Value="18" />
+      <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="^:small-tooltip /template/ TextBlock#PART_Header">
+      <Setter Property="IsVisible" Value="False" />
     </Style>
   </ControlTheme>
 
