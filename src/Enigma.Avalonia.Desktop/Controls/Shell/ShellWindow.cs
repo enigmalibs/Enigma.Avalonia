@@ -264,8 +264,9 @@ public class ShellWindow : Window
     }
 
     /// <summary>
-    /// Gets or sets the application's own items after the title, such as a search box or a few buttons. They
-    /// take the room left between the title and <see cref="TitleBarTrailingContent"/>.
+    /// Gets or sets the application's own items after the title, such as a search box or a few
+    /// <see cref="ShellTitleBarButton"/>s. They take the room left between the title and
+    /// <see cref="TitleBarTrailingContent"/>.
     /// </summary>
     public object? TitleBarLeadingContent
     {
@@ -274,7 +275,8 @@ public class ShellWindow : Window
     }
 
     /// <summary>
-    /// Gets or sets the application's own items before the window buttons, such as an account button.
+    /// Gets or sets the application's own items before the window buttons, such as an account button: a
+    /// <see cref="ShellTitleBarButton"/> is as high as the bar, like the window buttons beside it.
     /// </summary>
     public object? TitleBarTrailingContent
     {

@@ -121,7 +121,7 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | FEATURE-7918     | Shell frame and title bar buttons                                         | IN PROGRESS | docs/plan/FEATURE-7918.md     |
 | - PHASE01        | Window corners of radius 8                                                | DONE        | (in FEATURE-7918.md)          |
 | - PHASE02        | Wider, darker window shadow                                               | DONE        | (in FEATURE-7918.md)          |
-| - PHASE03        | Title bar button control                                                  | TODO        | (in FEATURE-7918.md)          |
+| - PHASE03        | Title bar button control                                                  | DONE        | (in FEATURE-7918.md)          |
 | - PHASE04        | Showcase uses the title bar button                                        | TODO        | (in FEATURE-7918.md)          |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,

@@ -116,6 +116,7 @@ internal static class ControlCatalog
                 "PART_RightPanel", "PART_RightPanelTitle", "PART_RightPanelCloseButton", "PART_RightPanelContent",
                 "PART_DialogHost", "PART_OverlayHost", "PART_InfoBarHost",
             ]),
+        new("ShellTitleBarButton", () => new ShellTitleBarButton { Content = "Help" }, ["PART_ContentPresenter"]),
         new("ShellStatusBar",
             () => new ShellStatusBar { LeftItems = { new TextBlock { Text = "Ready" } }, RightItems = { new TextBlock { Text = "UTF-8" } } },
             ["PART_LeftItems", "PART_RightItems"]),

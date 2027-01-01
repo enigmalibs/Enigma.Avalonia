@@ -72,8 +72,10 @@ A control of the library's, `ShellTitleBarButton`, in `Enigma.Avalonia.Desktop.C
   merged by `Fluent.axaml`. Flat and square; `EnigmaHoverBrush` under the pointer and
   `EnigmaPressedBrush` when pressed, as for the window's own buttons; foreground
   `EnigmaForegroundBrush`, `EnigmaForegroundTertiaryBrush` when disabled, with no fill; at least 46
-  wide, the width of a window button; padding 12,0; font size 12; content centred; not a tab stop.
-  The template is one `ContentPresenter`, `PART_ContentPresenter`.
+  wide, the width of a window button; padding 12,0; font size 12; content centred; not a tab stop;
+  as wide as its content, at the left of the room it is given, so that in the leading slot, which
+  takes all the room the bar has left, the rest of the bar still moves the window. The template is
+  one `ContentPresenter`, `PART_ContentPresenter`, which carries the fill.
 - It is as high as the bar: while its `VerticalAlignment` is `Stretch`, which is the default, it asks
   for all the height it is offered, when that height is finite. A presenter that centres its content
   then arranges it over the whole height, and so does a panel that passes the height on (a horizontal
@@ -125,7 +127,7 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 
 ## 6. PHASE03 — Title bar button control
 
-**Status:** TODO
+**Status:** DONE
 
 1. `Controls/Shell/ShellTitleBarButton.cs`, `Themes/Controls/Shell/ShellTitleBarButton.axaml`, the
    `ResourceInclude` in `Fluent.axaml`.
@@ -142,14 +144,14 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
    block; the key types; a note on how it takes its height.
 
 **Acceptance**
-- [ ] A `ShellTitleBarButton` in either slot of a `ShellWindow` is as high as the panel button, and
+- [x] A `ShellTitleBarButton` in either slot of a `ShellWindow` is as high as the panel button, and
       starts at the same height.
-- [ ] Several of them in a horizontal panel are each that high.
-- [ ] It needs no style of the application's to be flat, to react to the pointer, and to stay flat
+- [x] Several of them in a horizontal panel are each that high.
+- [x] It needs no style of the application's to be flat, to react to the pointer, and to stay flat
       while disabled.
-- [ ] Content already in a slot (text, a text box) is laid out as before.
-- [ ] Zero warnings, `AVLN` included; the new type is documented.
-- [ ] The guide shows the control, and no longer the style block.
+- [x] Content already in a slot (text, a text box) is laid out as before.
+- [x] Zero warnings, `AVLN` included; the new type is documented.
+- [x] The guide shows the control, and no longer the style block.
 
 ## 7. PHASE04 — Showcase uses the title bar button
 

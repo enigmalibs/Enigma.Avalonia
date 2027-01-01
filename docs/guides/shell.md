@@ -31,8 +31,8 @@ The window's own properties, beyond those of `Window`:
 |----------|------|---------|------|
 | `TitleBarIcon` | `object?` | `null` | Drawn before the title: an `Image`, a `PathIcon`, any content. `Window.Icon` is the task bar's icon and cannot be drawn in a window. |
 | `IsTitleVisible` | `bool` | `true` | Whether `Title` is written in the title bar. |
-| `TitleBarLeadingContent` | `object?` | `null` | Your items after the title: a search box, a few buttons. Takes the room left before the trailing content. |
-| `TitleBarTrailingContent` | `object?` | `null` | Your items before the window buttons: an account button, a help button. |
+| `TitleBarLeadingContent` | `object?` | `null` | Your items after the title: a search box, a few `ShellTitleBarButton`s. Takes the room left before the trailing content. |
+| `TitleBarTrailingContent` | `object?` | `null` | Your items before the window buttons: an account button, a help button, as `ShellTitleBarButton`s. |
 | `TitleBarHeight` | `double` | `44` | Height of the title bar. |
 | `CornerRadius` | `CornerRadius` | `8` | Inherited from `Window`; the shell's theme sets it to the radius of the library's cards and dialogs. The radius of the window's corners where Avalonia draws the frame itself; see the notes. |
 | `MenuBar` | `object?` | `null` | The menu bar, usually a `Menu`. |
@@ -67,6 +67,7 @@ Avalonia's `Menu` or of the library's `NavigationView` is hidden behind it.
 | `ShellWindow` | `Enigma.Avalonia.Desktop.Controls.Shell` | The window. Derive your main window from it. |
 | `ShellWindowExtensions` | `Enigma.Avalonia.Desktop.Controls.Shell` | The four `Add…` methods, as extension members of `ShellWindow`. |
 | `ShellMenuBarPlacement` | `Enigma.Avalonia.Desktop.Controls.Shell` | `BelowTitleBar` or `InTitleBar`. |
+| `ShellTitleBarButton` | `Enigma.Avalonia.Desktop.Controls.Shell` | A `Button` for the title bar's two slots: flat, and as high as the bar, like the window's own buttons. |
 | `ShellStatusBar` | `Enigma.Avalonia.Desktop.Controls.Shell` | A bar with items at its two ends: `LeftItems` (its XAML content) and `RightItems`. |
 | `ShellMenuBarOptions`, `ShellNavigationBarOptions`, `ShellStatusBarOptions`, `ShellRightPanelOptions` | `Enigma.Avalonia.Desktop.Controls.Shell` | What the four methods hand to your action. |
 
@@ -255,28 +256,6 @@ title, and a slot before the window buttons. All three are content, so they are 
                    Width="1100"
                    Height="700">
 
-  <shell:ShellWindow.Styles>
-    <!-- A button of yours in the title bar: flat like the window buttons beside it, and still flat
-         while a dialog disables it. -->
-    <Style Selector="Button.title-bar">
-      <Setter Property="VerticalAlignment" Value="Stretch" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Padding" Value="14,0" />
-      <Setter Property="Background" Value="Transparent" />
-      <Setter Property="BorderThickness" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
-    </Style>
-    <Style Selector="Button.title-bar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
-    </Style>
-    <Style Selector="Button.title-bar:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
-    </Style>
-    <Style Selector="Button.title-bar:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent" />
-    </Style>
-  </shell:ShellWindow.Styles>
-
   <shell:ShellWindow.TitleBarIcon>
     <PathIcon Data="M12,2L2,7L12,12L22,7L12,2Z"
               Width="16"
@@ -293,14 +272,20 @@ title, and a slot before the window buttons. All three are content, so they are 
              VerticalAlignment="Center" />
   </shell:ShellWindow.TitleBarLeadingContent>
 
+  <!-- Buttons made for the title bar: flat and as high as the bar, like the window buttons beside
+       them, with no style of yours. One goes in a slot as it is; several go in a horizontal panel. -->
   <shell:ShellWindow.TitleBarTrailingContent>
-    <Button Classes="title-bar"
-            Command="{Binding HelpCommand}"
-            ToolTip.Tip="Help">
-      <PathIcon Data="M11,7H13V9H11V7M11,11H13V17H11V11M12,2A10,10 0 1,0 12,22A10,10 0 1,0 12,2Z"
-                Width="16"
-                Height="16" />
-    </Button>
+    <StackPanel Orientation="Horizontal">
+      <shell:ShellTitleBarButton Command="{Binding HelpCommand}"
+                                 ToolTip.Tip="Help"
+                                 AutomationProperties.Name="Help">
+        <PathIcon Data="M11,7H13V9H11V7M11,11H13V17H11V11M12,2A10,10 0 1,0 12,22A10,10 0 1,0 12,2Z"
+                  Width="16"
+                  Height="16" />
+      </shell:ShellTitleBarButton>
+      <shell:ShellTitleBarButton Content="Account"
+                                 Command="{Binding AccountCommand}" />
+    </StackPanel>
   </shell:ShellWindow.TitleBarTrailingContent>
 
   <TextBlock Text="{Binding SearchText}"
@@ -310,11 +295,22 @@ title, and a slot before the window buttons. All three are content, so they are 
 </shell:ShellWindow>
 ```
 
+A `ShellTitleBarButton` is a `Button` — `Command`, `Content`, `Click` and `Flyout` are the button's —
+with the look of the window's own buttons: no fill at rest, their fill under the pointer and when
+pressed, at least as wide as one of them (46), and as high as the bar whatever `TitleBarHeight` is.
+It needs no style. While a dialog or an overlay is open it is disabled with your other items, and
+stays flat. Like the window's buttons it is not a tab stop, and a click on it leaves the keyboard
+focus in the page; set `Focusable="True"` to make it one. Give an icon-only button a tooltip and an
+`AutomationProperties.Name`: the library cannot know what it does.
+
+Anything else in a slot is centred at its own height: the search box above is as high as a text box,
+and a plain `Button` is as high as a button. That is why the title bar has a button of its own.
+
 Dragging the title bar moves the window and double-clicking it maximizes or restores it — but a
-press on something that can take the keyboard focus is that control's own. The search box and the
-button above work as they do anywhere else, and so does a menu placed in the title bar. An element
-that cannot take the focus and still has to keep its presses — a `Border` with a pointer handler —
-opts out with Avalonia's own attached property:
+press on a button, or on something that can take the keyboard focus, is that control's own. The
+search box and the buttons above work as they do anywhere else, and so does a menu placed in the
+title bar. An element that cannot take the focus and still has to keep its presses — a `Border` with
+a pointer handler — opts out with Avalonia's own attached property:
 
 ```xml
 <shell:ShellWindow xmlns="https://github.com/avaloniaui"
@@ -502,7 +498,7 @@ working, and what has not.
 
 | Where | What was run | Result |
 |-------|--------------|--------|
-| Avalonia's headless platform | The library's test suite, and rendered frames of every region in the Dark and Light variants | All regions, both menu places, the four rail sides, the hosts, the title bar's press rule, maximize and restore, the two-way panel binding. |
+| Avalonia's headless platform | The library's test suite, and rendered frames of every region in the Dark and Light variants | All regions, both menu places, the four rail sides, the hosts, the title bar's press rule, maximize and restore, the two-way panel binding. Title bar buttons in both slots: at rest, under the pointer, pressed, and disabled by a dialog. |
 | Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 40 px, in both variants. The corners of the border, of the shadow and of the content are rounded, square while the window is maximized, and rounded again once it is restored; a `CornerRadius` changed while the window is shown is followed. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
 | Linux, X11 | Dragging the title bar, double-clicking it, resizing by the border, with a real pointer | **Not exercised.** The code path is covered on the headless platform only. |
 | Windows | — | **Not run.** |
@@ -521,6 +517,13 @@ ship there.
   `WindowDecorationProperties.ElementRole="User"`, or the title bar itself — which then moves the
   window, or maximizes it on a double-click. A press in a popup opened from the title bar, a menu's
   for instance, never reaches the title bar.
+- A `ShellTitleBarButton` asks for all the height it is offered while its `VerticalAlignment` is
+  `Stretch`, its default: the slots centre their content, so that is what makes it as high as the
+  bar, alone or in a horizontal panel. With another alignment, or a `Height`, it is a smaller button
+  centred in the bar. It is as wide as its content and sits at the left of the room it is given
+  (`HorizontalAlignment="Left"`): the leading slot takes all the room the bar has left, and the rest
+  of it still moves the window. Its template has one part, `PART_ContentPresenter`, which carries
+  the fill; the `Background` you set is its colour at rest.
 - While a dialog or an overlay is open, your items in the title bar and the panel button are
   disabled, and so is a menu placed there. The window can still be moved, minimized, maximized and
   closed: the hosts cover everything *below* the title bar. The window carries the `:modal`
