@@ -114,7 +114,7 @@ public sealed class ShellWindowTests
 
         Assert.Equal("Shell", title.Text);
         Assert.True(title.IsVisible);
-        Assert.Equal(40d, titleBar.Bounds.Height);
+        Assert.Equal(44d, titleBar.Bounds.Height);
         Assert.Equal(900d, titleBar.Bounds.Width);
         var top = content.TranslatePoint(default, window);
         Assert.NotNull(top);
@@ -135,6 +135,17 @@ public sealed class ShellWindowTests
         window.IsTitleVisible = false;
         Settle(window);
         Assert.False(title.IsVisible);
+        window.Close();
+    }
+
+    /// <summary>Left alone, the title bar is 44 high: room for a control of the usual 32, and a little air.</summary>
+    [AvaloniaFact]
+    public void TheTitleBar_Is44High_WhenTheApplicationSetsNothing()
+    {
+        var window = Shown(new ShellWindow());
+
+        Assert.Equal(44d, window.TitleBarHeight);
+        Assert.Equal(44d, Part<Border>(window, "PART_TitleBar").Bounds.Height);
         window.Close();
     }
 

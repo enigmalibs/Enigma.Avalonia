@@ -125,7 +125,7 @@ public class ShellWindow : Window
     /// Defines the <see cref="TitleBarHeight"/> property.
     /// </summary>
     public static readonly StyledProperty<double> TitleBarHeightProperty =
-        AvaloniaProperty.Register<ShellWindow, double>(nameof(TitleBarHeight), 40d);
+        AvaloniaProperty.Register<ShellWindow, double>(nameof(TitleBarHeight), 44d);
 
     /// <summary>
     /// Defines the <see cref="MenuBar"/> property.
@@ -266,7 +266,7 @@ public class ShellWindow : Window
     }
 
     /// <summary>
-    /// Gets or sets the height of the title bar. Defaults to 40.
+    /// Gets or sets the height of the title bar. Defaults to 44.
     /// </summary>
     public double TitleBarHeight
     {

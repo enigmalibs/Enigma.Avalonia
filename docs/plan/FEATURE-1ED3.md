@@ -1,6 +1,6 @@
 # FEATURE-1ED3 — Shell window corners, shadow, title bar
 
-**Status:** TODO
+**Status:** IN PROGRESS
 **Type:** FEATURE
 **Run:** feature/2027-01-01-shell-frame-polish
 
@@ -79,16 +79,16 @@ Invariants the final values keep, and the tests check: every layer fits its marg
 
 ## 4. PHASE01 — Taller title bar
 
-**Status:** TODO
+**Status:** DONE
 
 1. Default of `TitleBarHeightProperty`: 44. XML doc of `TitleBarHeight`.
 2. Test: a shell that sets nothing has a 44 px title bar.
 3. `docs/guides/shell.md`: the property table.
 
 **Acceptance**
-- [ ] A `ShellWindow` that does not set `TitleBarHeight` has a title bar 44 high.
-- [ ] A height the application sets is still the one used.
-- [ ] The guide gives 44 as the default.
+- [x] A `ShellWindow` that does not set `TitleBarHeight` has a title bar 44 high.
+- [x] A height the application sets is still the one used.
+- [x] The guide gives 44 as the default.
 
 ## 5. PHASE02 — Larger, softer window shadow
 

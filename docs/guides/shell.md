@@ -33,7 +33,7 @@ The window's own properties, beyond those of `Window`:
 | `IsTitleVisible` | `bool` | `true` | Whether `Title` is written in the title bar. |
 | `TitleBarLeadingContent` | `object?` | `null` | Your items after the title: a search box, a few buttons. Takes the room left before the trailing content. |
 | `TitleBarTrailingContent` | `object?` | `null` | Your items before the window buttons: an account button, a help button. |
-| `TitleBarHeight` | `double` | `40` | Height of the title bar. |
+| `TitleBarHeight` | `double` | `44` | Height of the title bar. |
 | `MenuBar` | `object?` | `null` | The menu bar, usually a `Menu`. |
 | `MenuBarPlacement` | `ShellMenuBarPlacement` | `BelowTitleBar` | `BelowTitleBar` or `InTitleBar`. |
 | `NavigationBar` | `object?` | `null` | The navigation bar, usually a `NavigationView`. |
