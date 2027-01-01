@@ -21,23 +21,26 @@ namespace Enigma.Avalonia.Desktop.Controls.Shell;
 internal static class ShellChrome
 {
     /// <summary>
-    /// The room Avalonia keeps on every side of the window for the shadow it draws itself. The platform
-    /// theme keeps 8, which its own shadow does not fit in.
+    /// The room Avalonia keeps on every side of the window for the shadow it draws itself: about what a
+    /// desktop gives the shadow of its own windows. The platform theme keeps 8, which its own shadow does
+    /// not fit in.
     /// </summary>
     /// <remarks>
     /// The room is part of the platform window: the X11 backend does not tell the window manager where the
-    /// shadow is, so the window is resized from anywhere in it, and snaps by its outer edge.
+    /// shadow is, so the window is resized from anywhere in it, and snaps by its outer edge. A wider
+    /// shadow needs a wider room, at that price.
     /// </remarks>
-    public const double DrawnShadowRoom = 24;
+    public const double DrawnShadowRoom = 40;
 
     /// <summary>
     /// The shadow Avalonia draws itself: a faint one close to the edge, and a wide one that falls below the
-    /// window. Each ends inside <see cref="DrawnShadowRoom"/>, so neither is cut off by the edge of the
-    /// platform window, which is what makes a shadow look hard.
+    /// window, about as dark at the window's edge as the shadow a desktop draws. Each ends inside
+    /// <see cref="DrawnShadowRoom"/>, so neither is cut off by the edge of the platform window, which is
+    /// what makes a shadow look hard.
     /// </summary>
     public static readonly BoxShadows DrawnShadow = new(
-        new BoxShadow { OffsetY = 1, Blur = 6, Color = Color.FromArgb(0x1A, 0, 0, 0) },
-        [new BoxShadow { OffsetY = 4, Blur = 32, Color = Color.FromArgb(0x4D, 0, 0, 0) }]);
+        new BoxShadow { OffsetY = 2, Blur = 8, Color = Color.FromArgb(0x26, 0, 0, 0) },
+        [new BoxShadow { OffsetY = 8, Blur = 48, Color = Color.FromArgb(0x66, 0, 0, 0) }]);
 
     /// <summary>
     /// Builds the theme of what Avalonia draws itself around the window, where the platform draws none of

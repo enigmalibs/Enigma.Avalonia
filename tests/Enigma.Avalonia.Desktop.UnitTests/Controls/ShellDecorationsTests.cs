@@ -63,7 +63,7 @@ public sealed class ShellDecorationsTests
     }
 
     /// <summary>
-    /// Decorations styled with the theme keep 24 px for the shadow on every side, where the platform
+    /// Decorations styled with the theme keep 40 px for the shadow on every side, where the platform
     /// theme keeps 8; everything the shell does not change still comes from the platform theme.
     /// </summary>
     [AvaloniaFact]
@@ -74,7 +74,7 @@ public sealed class ShellDecorationsTests
 
         decorations.ApplyStyling();
 
-        Assert.Equal(24d, ShellChrome.DrawnShadowRoom);
+        Assert.Equal(40d, ShellChrome.DrawnShadowRoom);
         Assert.Equal(new Thickness(ShellChrome.DrawnShadowRoom), decorations.DefaultShadowThickness);
         Assert.Equal(new Thickness(1), decorations.DefaultFrameThickness);
         Assert.NotNull(decorations.Template);
@@ -105,12 +105,32 @@ public sealed class ShellDecorationsTests
         }
     }
 
-    /// <summary>The shadow is faint: no layer is more than a third opaque. The platform theme's is half black.</summary>
+    /// <summary>
+    /// The shadow stays soft: no layer is more than two fifths opaque. The platform theme's is half black.
+    /// </summary>
     [Fact]
-    public void NoLayerOfTheShadow_IsMoreThanAThirdOpaque()
+    public void NoLayerOfTheShadow_IsMoreThanTwoFifthsOpaque()
     {
         foreach (var layer in ShellChrome.DrawnShadow)
-            Assert.InRange(layer.Color.A, 1, 85);
+            Assert.InRange(layer.Color.A, 1, 102);
+    }
+
+    /// <summary>
+    /// The room is not wider than the shadow needs: it is an invisible part of the window on X11, so the
+    /// widest layer reaches at least three quarters of it, on the side it is moved towards.
+    /// </summary>
+    [Fact]
+    public void TheShadow_UsesItsRoom()
+    {
+        var widest = 0d;
+
+        foreach (var layer in ShellChrome.DrawnShadow)
+        {
+            var reach = layer.Spread + Math.Max(Math.Abs(layer.OffsetX), Math.Abs(layer.OffsetY)) + 2 * (0.288675 * layer.Blur + 0.5);
+            widest = Math.Max(widest, reach);
+        }
+
+        Assert.True(widest >= 0.75 * ShellChrome.DrawnShadowRoom, $"The widest layer reaches {widest} px of a room of {ShellChrome.DrawnShadowRoom} px.");
     }
 
     /// <summary>A decorations theme the application gave the window is its own: the shell does not replace it.</summary>

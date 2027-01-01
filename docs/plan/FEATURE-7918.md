@@ -53,11 +53,13 @@ the border follows through its binding, and the content is clipped to 7.5.
 ### 3.2 Shadow
 
 - `DrawnShadowRoom` becomes 40, uniform.
-- `DrawnShadow` stays two layers, wider and darker. Starting values: `0 2 8 #26000000` close to the
-  edge, `0 8 52 #66000000` below the window. The final values are set on the X11 backend beside a
-  system-decorated window, and the done doc records the measurements.
+- `DrawnShadow` stays two layers, wider and darker: `0 2 8 #26000000` close to the edge, and
+  `0 8 48 #66000000` below the window. They were set on the X11 backend beside a system-decorated
+  window (PHASE02's done doc has the measurements, and why the blur is 48 and not the 52 first
+  planned).
 - Invariants, checked by the tests: every layer ends inside its room (the rule of `FEATURE-1ED3`,
-  unchanged); no layer is more than 40 % opaque (it was a third).
+  unchanged); no layer is more than 40 % opaque (it was a third); the widest layer reaches at least
+  three quarters of the room, which is not kept wider than the shadow needs.
 - Aim: at the window's edge about as dark as the system's shadow, still visible 24 px out, nothing left
   at 40.
 
@@ -103,7 +105,7 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 
 ## 5. PHASE02 — Wider, darker window shadow
 
-**Status:** TODO
+**Status:** DONE
 
 1. `ShellChrome`: `DrawnShadowRoom` 40; `DrawnShadow` as in §3.2; the XML docs of both.
 2. Tests: the room; the cap of 40 %; the rule that every layer ends inside its room still holds.
@@ -113,13 +115,13 @@ The About button is a `ShellTitleBarButton`; the window's `Button.title-bar` sty
 4. `docs/guides/shell.md`: the room in the note and in the verification row.
 
 **Acceptance**
-- [ ] Where Avalonia draws the frame, the shadow's room is 40 px on every side.
-- [ ] No layer is cut off by the edge of the platform window, and none is more than 40 % opaque.
-- [ ] Measured on X11, the shadow is darker than `FEATURE-1ED3`'s at the edge and at 8, 16 and 24 px,
+- [x] Where Avalonia draws the frame, the shadow's room is 40 px on every side.
+- [x] No layer is cut off by the edge of the platform window, and none is more than 40 % opaque.
+- [x] Measured on X11, the shadow is darker than `FEATURE-1ED3`'s at the edge and at 8, 16 and 24 px,
       on every side.
-- [ ] The client area keeps the size the application asked for.
-- [ ] A `WindowDecorationsTheme` the application sets is still kept as it is.
-- [ ] The guide gives the new room.
+- [x] The client area keeps the size the application asked for.
+- [x] A `WindowDecorationsTheme` the application sets is still kept as it is.
+- [x] The guide gives the new room.
 
 ## 6. PHASE03 — Title bar button control
 

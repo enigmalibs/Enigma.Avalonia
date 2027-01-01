@@ -503,7 +503,7 @@ working, and what has not.
 | Where | What was run | Result |
 |-------|--------------|--------|
 | Avalonia's headless platform | The library's test suite, and rendered frames of every region in the Dark and Light variants | All regions, both menu places, the four rail sides, the hosts, the title bar's press rule, maximize and restore, the two-way panel binding. |
-| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 24 px, in both variants. The corners of the border, of the shadow and of the content are rounded, square while the window is maximized, and rounded again once it is restored; a `CornerRadius` changed while the window is shown is followed. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
+| Linux, X11 (Avalonia's X11 backend under KWin 6.8, through XWayland) | A shell with every region, and the showcase application, on a real window | No system title bar is drawn; Avalonia draws the border and the shadow, and the shadow fades out inside its 40 px, in both variants. The corners of the border, of the shadow and of the content are rounded, square while the window is maximized, and rounded again once it is restored; a `CornerRadius` changed while the window is shown is followed. The minimize, maximize, restore and close buttons act on the window. Menus open in real popups, a dialog opens over the content, the panel opens and closes. |
 | Linux, X11 | Dragging the title bar, double-clicking it, resizing by the border, with a real pointer | **Not exercised.** The code path is covered on the headless platform only. |
 | Windows | — | **Not run.** |
 | macOS | — | **Not run.** |
@@ -549,9 +549,9 @@ ship there.
   `MainWindow` needs no theme of its own.
 - The title bar stays in full screen; dragging and double-clicking it do nothing there.
 - On X11 Avalonia draws the window's border and its shadow itself, and the shell themes both: the
-  border takes `EnigmaBorderBrush`, and the shadow is a soft one with 24 px of room on every side.
+  border takes `EnigmaBorderBrush`, and the shadow is a soft one with 40 px of room on every side.
   That room is part of the platform window, because Avalonia's X11 backend does not tell the window
-  manager where the shadow is. The window is resized from anywhere in those 24 px, a click there does
+  manager where the shadow is. The window is resized from anywhere in those 40 px, a click there does
   not reach a window behind, and the window manager places, snaps and tiles the window by its outer
   edge, shadow included. A maximized window has neither border nor shadow.
 - Where Avalonia draws the frame, the window has rounded corners: `CornerRadius`, 8 by default as
