@@ -13,18 +13,18 @@ of the services drive a host control you hand over at startup — the shell wind
 and two need the window's storage provider; past that, nothing in the library asks a ViewModel to
 know about a `Window`.
 
-> **What's new in 1.5** — a shell window with its own title bar, menu, navigation, status bar and right
-> panel; four display modes for the navigation rail; a new look for the rail and the editors. See
-> RELEASENOTES.md in the repository.
+> **What's new in 1.6** — a button made for the shell window's title bar, and rounded corners and a soft
+> shadow for that window on Linux with X11. See RELEASENOTES.md in the repository.
 
 ## Features
 
 - **Shell window** — `ShellWindow` draws its own title bar (icon, title, two slots for your own items,
-  minimize, maximize and close buttons) and offers four optional regions around your content: a menu
-  bar, below the title bar or in it, a navigation bar on any side, a status bar, and a right panel
-  the user opens and closes. Each is one line at startup — `AddTopMenuBar`, `AddNavigationBar`,
-  `AddStatusBar`, `AddRightPanel` — or plain XAML, and a window that adds none is a title bar above
-  whatever you put in it. The dialog, overlay and info bar hosts are built in.
+  minimize, maximize and close buttons), with `ShellTitleBarButton` for buttons of your own that match
+  the window's, and offers four optional regions around your content: a menu bar, below the title bar
+  or in it, a navigation bar on any side, a status bar, and a right panel the user opens and closes.
+  Each is one line at startup — `AddTopMenuBar`, `AddNavigationBar`, `AddStatusBar`, `AddRightPanel` —
+  or plain XAML, and a window that adds none is a title bar above whatever you put in it. The dialog,
+  overlay and info bar hosts are built in.
 - **Navigation** — `NavigationView` and `NavigationItem` with vertical or horizontal
   `Orientation`, four display modes (a large or a small icon, with the title below it, beside it, or as
   a tooltip), a configurable `PaneSize`, a logo slot and footer items; `INavigationService` drives

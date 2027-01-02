@@ -31,7 +31,7 @@
        one file per package, the .nupkg. -->
   <PropertyGroup>
     <PackageId>Enigma.Avalonia.Mobile</PackageId>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <Title>Enigma.Avalonia.Mobile — the Enigma theme for Avalonia mobile apps</Title>
     <Description>Enigma.Avalonia.Mobile gives Avalonia 12 mobile applications, Android first and iOS alike, the look of Enigma.Avalonia.Desktop: the same 31-colour palette in Dark and Light variants, the same 28 brushes that follow the active variant at runtime, and the same re-colouring of the framework TextBox and ComboBox, all merged from one resource dictionary, with an accent colour of your choice. It ships no controls and no services, and it is compiled from the very files the desktop library uses, so both packages resolve identical keys and values at the same version.</Description>
     <PackageTags>avalonia avaloniaui mobile android ios theme palette fluent dark light colors brushes ui dotnet</PackageTags>
@@ -43,7 +43,7 @@
     <PackageProjectUrl>https://github.com/enigmalibs/Enigma.Avalonia</PackageProjectUrl>
     <!-- Mirrors the top of RELEASENOTES.md; the closing sentence is fixed by the house standard and
          must stay exactly "See RELEASENOTES.md for the full details." -->
-    <PackageReleaseNotes>Nothing changes in this package: same palette, same AccentPalette, same dependencies as 1.4.0. It is released together with Enigma.Avalonia.Desktop 1.5.0, so that both packages keep the same version. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
+    <PackageReleaseNotes>Nothing changes in this package: same palette, same AccentPalette, same dependencies as 1.5.0. It is released together with Enigma.Avalonia.Desktop 1.6.0, so that both packages keep the same version. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
   </PropertyGroup>
 
   <!-- The package's own README (the root README.md is the desktop package's landing page), the

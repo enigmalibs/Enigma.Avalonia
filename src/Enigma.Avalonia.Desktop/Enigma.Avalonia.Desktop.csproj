@@ -30,7 +30,7 @@
        one file, the .nupkg, and there is no symbol package, not even as an option. -->
   <PropertyGroup>
     <PackageId>Enigma.Avalonia.Desktop</PackageId>
-    <Version>1.5.0</Version>
+    <Version>1.6.0</Version>
     <Title>Enigma.Avalonia.Desktop — Avalonia desktop controls</Title>
     <Description>Enigma.Avalonia.Desktop is a control library for Avalonia 12 desktop applications. It ships a shell window with its own title bar, a navigation rail, a docking host, a ribbon, thirteen typed editors covering text, nine numeric types and byte arrays as Base64 or hexadecimal text, a content dialog, an overlay and an info bar each driven by its own service, settings cards, file and folder picker services, the CollectionView data subsystem for sorting, filtering and grouping, and one Fluent theme dictionary with Dark and Light variants that styles the whole set, with an accent colour of your choice.</Description>
     <PackageTags>avalonia avaloniaui controls desktop shell window titlebar navigation docking ribbon editors mvvm fluent ui dialog settings collectionview overlay infobar dotnet</PackageTags>
@@ -42,7 +42,7 @@
     <PackageProjectUrl>https://github.com/enigmalibs/Enigma.Avalonia</PackageProjectUrl>
     <!-- Mirrors the top of RELEASENOTES.md; the closing sentence is fixed by the house standard and
          must stay exactly "See RELEASENOTES.md for the full details." -->
-    <PackageReleaseNotes>A feature release. ShellWindow is a window with its own title bar and four optional regions: a menu bar, a navigation bar, a status bar and a right panel, each added with one line at startup, with the dialog, overlay and info bar hosts built in. It has been run on Linux with X11, not on Windows or macOS yet. NavigationView has four display modes: a large or a small icon, with the title below it, beside it or as a tooltip. The navigation rail and the editors have a new look: if you restyle them, read Changed Looks and Migration. Turning a rail that shows entries no longer throws. No public member was removed or renamed, and the dependencies are unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
+    <PackageReleaseNotes>A feature release about the shell window. ShellTitleBarButton is a button made for the title bar: flat, and as high as the bar, like the window's own buttons. On Linux with X11 the window has rounded corners, a soft shadow that is no longer cut off, and corners that are easier to grab. The title bar is 44 px high instead of 40, and on X11 the shadow takes 40 px around the window instead of 8: read Changed Looks and Migration. The window has not been run on Windows or macOS yet. No public member was removed or renamed, and the dependencies are unchanged. See RELEASENOTES.md for the full details.</PackageReleaseNotes>
   </PropertyGroup>
 
   <!-- PackageReadmeFile, PackageLicenseFile and PackageIcon only name the files; this is what actually
