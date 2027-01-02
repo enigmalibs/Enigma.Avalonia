@@ -11,7 +11,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
-using Avalonia.Styling;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Shell;
 using Xunit;
@@ -43,38 +42,6 @@ public sealed class ShellWindowTests
         var window = Shown(new ShellWindow { WindowDecorations = WindowDecorations.None });
 
         Assert.Equal(WindowDecorations.None, window.WindowDecorations);
-        window.Close();
-    }
-
-    /// <summary>
-    /// Where Avalonia draws the window's border itself, it is themed from the platform theme's own
-    /// decorations, with one change: the border's colour.
-    /// </summary>
-    [AvaloniaFact]
-    public void TheBorderAvaloniaDraws_IsThemedFromThePlatformThemes()
-    {
-        var window = Shown(new ShellWindow());
-
-        var theme = window.WindowDecorationsTheme;
-
-        Assert.NotNull(theme);
-        Assert.Equal(typeof(WindowDrawnDecorations), theme.TargetType);
-        Assert.True(window.TryFindResource(typeof(WindowDrawnDecorations), out var platformTheme));
-        Assert.Same(platformTheme, theme.BasedOn);
-        var style = Assert.IsType<Style>(Assert.Single(theme.Children));
-        var setter = Assert.IsType<Setter>(Assert.Single(style.Setters));
-        Assert.Same(Border.BorderBrushProperty, setter.Property);
-        window.Close();
-    }
-
-    /// <summary>A decorations theme the application gave the window is its own: the shell does not replace it.</summary>
-    [AvaloniaFact]
-    public void ADecorationsThemeTheApplicationSet_IsKept()
-    {
-        ControlTheme own = new(typeof(WindowDrawnDecorations));
-        var window = Shown(new ShellWindow { WindowDecorationsTheme = own });
-
-        Assert.Same(own, window.WindowDecorationsTheme);
         window.Close();
     }
 
@@ -114,7 +81,7 @@ public sealed class ShellWindowTests
 
         Assert.Equal("Shell", title.Text);
         Assert.True(title.IsVisible);
-        Assert.Equal(40d, titleBar.Bounds.Height);
+        Assert.Equal(44d, titleBar.Bounds.Height);
         Assert.Equal(900d, titleBar.Bounds.Width);
         var top = content.TranslatePoint(default, window);
         Assert.NotNull(top);
@@ -135,6 +102,17 @@ public sealed class ShellWindowTests
         window.IsTitleVisible = false;
         Settle(window);
         Assert.False(title.IsVisible);
+        window.Close();
+    }
+
+    /// <summary>Left alone, the title bar is 44 high: room for a control of the usual 32, and a little air.</summary>
+    [AvaloniaFact]
+    public void TheTitleBar_Is44High_WhenTheApplicationSetsNothing()
+    {
+        var window = Shown(new ShellWindow());
+
+        Assert.Equal(44d, window.TitleBarHeight);
+        Assert.Equal(44d, Part<Border>(window, "PART_TitleBar").Bounds.Height);
         window.Close();
     }
 

@@ -114,6 +114,19 @@ Row order is the intended build order — `/build` surfaces the topmost `TODO` f
 | - PHASE02        | Editors look                                                              | DONE   | (in FEATURE-0F3A.md)          |
 | - PHASE03        | Remove the look lab                                                       | DONE   | (in FEATURE-0F3A.md)          |
 | FEATURE-24EC     | Release 1.5.0 of both packages                                            | DONE   | docs/plan/FEATURE-24EC.md     |
+| FEATURE-1ED3     | Shell window corners, shadow, title bar                                   | DONE   | docs/plan/FEATURE-1ED3.md     |
+| - PHASE01        | Taller title bar                                                          | DONE   | (in FEATURE-1ED3.md)          |
+| - PHASE02        | Larger, softer window shadow                                              | DONE   | (in FEATURE-1ED3.md)          |
+| - PHASE03        | Rounded window corners                                                    | DONE   | (in FEATURE-1ED3.md)          |
+| FEATURE-7918     | Shell frame and title bar buttons                                         | DONE   | docs/plan/FEATURE-7918.md     |
+| - PHASE01        | Window corners of radius 8                                                | DONE   | (in FEATURE-7918.md)          |
+| - PHASE02        | Wider, darker window shadow                                               | DONE   | (in FEATURE-7918.md)          |
+| - PHASE03        | Title bar button control                                                  | DONE   | (in FEATURE-7918.md)          |
+| - PHASE04        | Showcase uses the title bar button                                        | DONE   | (in FEATURE-7918.md)          |
+| FEATURE-BADB     | Narrower shell resize band                                                | DONE   | docs/plan/FEATURE-BADB.md     |
+| - PHASE01        | Resize band of 8 px                                                       | DONE   | (in FEATURE-BADB.md)          |
+| - PHASE02        | Corner grips along the edges                                              | DONE   | (in FEATURE-BADB.md)          |
+| FEATURE-65F8     | Release 1.6.0 of both packages                                            | DONE   | docs/plan/FEATURE-65F8.md     |
 
 `FEATURE-16A9`, `FEATURE-66EB`, `FEATURE-726D`, `FEATURE-5ED6`, `FEATURE-0DB5`, `FEATURE-2501`,
 `FEATURE-39BB`, `FEATURE-8763` and `FEATURE-D792` are single-phase items — no phase rows. Everything

@@ -1,3 +1,76 @@
+# Enigma.Avalonia.Desktop and Enigma.Avalonia.Mobile v1.6.0 Release Notes
+
+A feature release of the desktop package, all of it about the shell window. There is a button made for the
+title bar, and on Linux with X11 the window has rounded corners and a soft shadow. The title bar is also
+slightly higher: if you laid something out against it, read *Changed Looks & Migration* before you update. No
+public member was removed or renamed.
+
+**Enigma.Avalonia.Mobile does not change.** It is released at 1.6.0 so that both packages keep the same version.
+
+## New Features
+
+- **A button for the title bar.** `ShellTitleBarButton`, in `Enigma.Avalonia.Desktop.Controls.Shell`, is flat
+  and as high as the title bar, like the window's own buttons, and needs no style of yours. Put one in
+  `TitleBarLeadingContent` or `TitleBarTrailingContent`, or several in a horizontal panel:
+
+  ```xml
+  <shell:ShellWindow.TitleBarTrailingContent>
+    <shell:ShellTitleBarButton Content="Help"
+                               Command="{Binding HelpCommand}" />
+  </shell:ShellWindow.TitleBarTrailingContent>
+  ```
+
+  It is a `Button`: its command, click, content and flyout work as usual. Like the window's buttons, it is not
+  a tab stop; set `Focusable="True"` to make it one.
+- **Rounded corners on X11.** The window has corners of radius 8, and square ones while it is maximized or in
+  full screen. Set `CornerRadius` on the window for another radius, or `0` for square corners.
+- **Corners that are easier to grab on X11.** A corner now resizes the window from up to 16 px along each of its
+  two edges. The edges are grabbed as before, from the border and the 8 px next to it.
+
+The last two apply where Avalonia draws the window's frame, which is on X11. On Windows and macOS the system
+draws it, and the corners are the system's. **The window has still not been run on Windows or macOS:** try your
+application there before you ship it.
+
+## Fixes
+
+- On X11 the shadow of the shell window was cut off at its outer edge, which made it look hard. It is now wider
+  and softer, and fades out completely.
+
+## Changed Looks & Migration
+
+- **The title bar is 44 px high, 4 more than before.** Set `TitleBarHeight="40"` on the window for the previous
+  height.
+- **On X11 the shadow takes 40 px on every side of the window, instead of 8.** This room is an invisible part of
+  the window. A click in it does not reach the window behind, and the window manager places, snaps and tiles the
+  window by its outer edge, so a tiled window has a gap of 40 px around it. A maximized window has no shadow and
+  no gap. To draw another border and shadow, set `WindowDecorationsTheme` on the window; the end of
+  `docs/guides/shell.md` explains it.
+- **A style for title bar buttons copied from the 1.5 guide** still works, but it leaves the button shorter than
+  the bar. Use `ShellTitleBarButton` and remove the style.
+- **If you replaced the template of `ShellWindow`:** its root is now `PART_Frame`, a `Border` with
+  `ClipToBounds`, which rounds the content to fit the window's corners. Add it to your template, or set
+  `CornerRadius="0"`.
+
+## Dependencies
+
+- No dependency changes. Enigma.Avalonia.Desktop brings `Avalonia` and `Avalonia.Themes.Fluent` **12.1.4** and
+  `CommunityToolkit.Mvvm` **8.4.2**; Enigma.Avalonia.Mobile brings the first two.
+- The Avalonia set is still held at **12.1.4** although 12.2.2 is out: this version is the minimum your
+  application needs, and the library needs nothing newer.
+- Repository-only, not in either package, and also held: `Microsoft.Extensions.Hosting` at **10.0.16** (11.x is
+  not an LTS release) and `xunit.v3` at **3.2.2** (`Avalonia.Headless.XUnit` does not accept 4.x yet).
+
+## Compatibility
+
+- Both packages target **.NET 10.0**, and the Avalonia minimum is **12.1.4**: unchanged.
+- No theme key was added, renamed, removed or given another value.
+- In a solution that uses both packages, keep them on the same version.
+
+## Version
+
+- Released: Enigma.Avalonia.Desktop **1.6.0** and Enigma.Avalonia.Mobile **1.6.0**. A minor release under
+  Semantic Versioning: a new control, and no API removed or changed.
+
 # Enigma.Avalonia.Desktop and Enigma.Avalonia.Mobile v1.5.0 Release Notes
 
 A feature release of the desktop package. It adds a shell window that draws its own title bar and holds the

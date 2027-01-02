@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:shell="using:Enigma.Avalonia.Desktop.Controls.Shell">
+
+  <Design.PreviewWith>
+    <Border Height="44"
+            Background="{DynamicResource EnigmaSurfaceBrush}">
+      <StackPanel Orientation="Horizontal">
+        <shell:ShellTitleBarButton Content="?" />
+        <shell:ShellTitleBarButton Content="Account" />
+        <shell:ShellTitleBarButton Content="Sync"
+                                   IsEnabled="False" />
+      </StackPanel>
+    </Border>
+  </Design.PreviewWith>
+
+  <!-- A button of the application's in the shell's title bar. It looks like the window's own buttons:
+       flat and square, the hover and pressed fills of the window buttons, and at least as wide as one
+       of them, so an icon button has their pitch. The class makes it as high as the bar.
+
+       The fills are set on the presenter and the rest colour is the control's own Background: a button
+       the application gives a Background of its own still answers to the pointer. Foreground is set on
+       the control and inherited by its content, so text and a PathIcon follow it, disabled too.
+
+       It is as wide as its content, at the left of the room it is given: the leading slot of the title
+       bar gives it all the room the bar has left, and a button over the whole of it would leave nothing
+       to drag the window by. It is not a tab stop, as the window's buttons are not. -->
+  <ControlTheme x:Key="{x:Type shell:ShellTitleBarButton}"
+                TargetType="shell:ShellTitleBarButton">
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="MinWidth" Value="46" />
+    <Setter Property="Padding" Value="12,0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundBrush}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter x:Name="PART_ContentPresenter"
+                          Background="{TemplateBinding Background}"
+                          BorderBrush="{TemplateBinding BorderBrush}"
+                          BorderThickness="{TemplateBinding BorderThickness}"
+                          CornerRadius="{TemplateBinding CornerRadius}"
+                          Padding="{TemplateBinding Padding}"
+                          Content="{TemplateBinding Content}"
+                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                          RecognizesAccessKey="True" />
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource EnigmaHoverBrush}" />
+    </Style>
+
+    <Style Selector="^:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource EnigmaPressedBrush}" />
+    </Style>
+
+    <!-- Disabled, as while a dialog is open: no fill of its own, and the content steps back -->
+    <Style Selector="^:disabled">
+      <Setter Property="Foreground" Value="{DynamicResource EnigmaForegroundTertiaryBrush}" />
+    </Style>
+  </ControlTheme>
+
+</ResourceDictionary>

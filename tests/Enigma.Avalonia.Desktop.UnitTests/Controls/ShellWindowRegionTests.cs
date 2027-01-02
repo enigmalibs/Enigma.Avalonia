@@ -25,7 +25,7 @@ namespace Enigma.Avalonia.Desktop.UnitTests.Controls;
 public sealed class ShellWindowRegionTests
 {
     /// <summary>The height of the title bar, which every region is below.</summary>
-    private const double TitleBar = 40;
+    private const double TitleBar = 44;
 
     /// <summary>Builds content of a fixed size, so its place can be told from its bounds.</summary>
     /// <param name="width">The width, or <see cref="double.NaN"/> to fill.</param>

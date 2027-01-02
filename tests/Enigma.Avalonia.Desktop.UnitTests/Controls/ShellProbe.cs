@@ -1,9 +1,11 @@
+using System;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Enigma.Avalonia.Desktop.Controls.Shell;
@@ -86,5 +88,27 @@ internal static class ShellProbe
         }
 
         Settle(window);
+    }
+
+    /// <summary>Writes a style's selector as text.</summary>
+    /// <param name="style">The style.</param>
+    /// <returns>The selector, or an empty string when the style has none.</returns>
+    public static string SelectorOf(Style style) => style.Selector?.ToString() ?? string.Empty;
+
+    /// <summary>
+    /// Gets the one setter the window's decorations theme has for a property of the border Avalonia draws
+    /// around a window, in the style that applies in a given state of the decorations.
+    /// </summary>
+    /// <param name="window">The window.</param>
+    /// <param name="state">The pseudo-class of the state.</param>
+    /// <param name="property">The property that is set.</param>
+    /// <returns>The setter.</returns>
+    public static Setter DecorationSetter(ShellWindow window, string state, AvaloniaProperty property)
+    {
+        var theme = window.WindowDecorationsTheme;
+        Assert.NotNull(theme);
+
+        var style = Assert.Single(theme.Children.OfType<Style>(), candidate => SelectorOf(candidate).Contains(state, StringComparison.Ordinal));
+        return Assert.Single(style.Setters.OfType<Setter>(), setter => ReferenceEquals(setter.Property, property));
     }
 }
